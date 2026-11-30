@@ -1,6 +1,7 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="nojs">
 <head>
+<script>document.documentElement.className="js"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alex Buckner</title>
@@ -94,9 +95,34 @@ footer{padding-top:24px;padding-bottom:64px}
 footer .write{font:400 clamp(25px,3.6vw,33px)/1.28 var(--serif);margin-bottom:10px}
 footer .colophon{margin-top:40px}
 
+/* film negative frame: plate + edge printing, like a contact sheet strip */
+.neg{position:relative;background:#1C1A16;padding:0 0 0;overflow:hidden}
+.neg img{transform-origin:50% 60%}
+.edge{display:flex;justify-content:space-between;gap:12px;padding:5px 10px 6px;background:#1C1A16;color:#E8A33A;font:600 10px/1 var(--sans);letter-spacing:.14em;white-space:nowrap;overflow:hidden}
+.edge span:nth-child(3){display:none}
+@media(min-width:620px){.edge span:nth-child(3){display:inline}}
+/* plate counter, bottom right, like a frame counter */
+.counter{position:fixed;right:14px;bottom:14px;z-index:5;display:flex;align-items:center;gap:10px;padding:7px 10px;background:rgba(246,242,234,.9);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--rule);border-radius:999px;font:500 12px/1 var(--sans);color:var(--muted);opacity:0;transition:opacity .3s ease}
+.counter.on{opacity:1}
+.counter b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.ticks{display:flex;gap:3px;align-items:flex-end;height:10px}
+.ticks i{display:block;width:2px;height:6px;background:var(--rule);border-radius:1px;transition:background .2s,height .2s}
+.ticks i.on{background:var(--red);height:10px}
+@media(max-width:420px){.ticks{display:none}}
+
 @media (prefers-reduced-motion:no-preference){
-  .plate img{animation:arrive .7s cubic-bezier(.23,1,.32,1) both}
-  @keyframes arrive{from{opacity:0}}
+  /* plates develop like a print in the tray: soft, flat and grey, then sharp and in colour */
+  .js .neg img{filter:blur(10px) grayscale(1) contrast(.55) brightness(1.18);transform:scale(1.035);transition:filter 1.5s cubic-bezier(.23,1,.32,1),transform 2.4s cubic-bezier(.23,1,.32,1)}
+  .js .neg.dev img{filter:none;transform:none}
+  .js .edge span{opacity:0;transform:translateY(4px);transition:opacity .4s ease-out,transform .4s cubic-bezier(.23,1,.32,1)}
+  .js .neg.dev .edge span{opacity:1;transform:none}
+  .js .neg.dev .edge span:nth-child(2){transition-delay:.12s}.js .neg.dev .edge span:nth-child(3){transition-delay:.24s}.js .neg.dev .edge span:nth-child(4){transition-delay:.36s}
+  /* the record builds row by row */
+  .js .spec{opacity:0;transform:translateY(10px);transition:opacity .5s ease-out,transform .6s cubic-bezier(.23,1,.32,1)}
+  .js .spec.in{opacity:1;transform:none}
+  /* hero drifts very slowly after it develops */
+  .js .hero .neg.dev img{animation:drift 14s cubic-bezier(.23,1,.32,1) 1.2s both}
+  @keyframes drift{from{transform:scale(1)}to{transform:scale(1.025)}}
 }
 </style>
 </head>
@@ -114,7 +140,7 @@ footer .colophon{margin-top:40px}
 </section>
 
 <figure class="plate hero wide">
-  <img src="img/canal-centre.jpg" width="979" height="1200" alt="A red pagoda-style building at the corner of Canal and Centre Streets, with people crossing in summer light.">
+  <div class="neg"><img src="img/canal-centre.jpg" width="979" height="1200" alt="A red pagoda-style building at the corner of Canal and Centre Streets, with people crossing in summer light."><div class="edge" aria-hidden="true"><span>KODAK 800</span><span>▸ 01</span><span>6X7</span><span>▸ 01A</span></div></div>
   <figcaption><span class="t">Canal and Centre Streets, New York.</span><span class="label">Plate 1 · 6×7 · Kodak 800</span></figcaption>
 </figure>
 
@@ -139,7 +165,7 @@ footer .colophon{margin-top:40px}
     <h3>Chef and organic farmer</h3>
     <p>Ten years in kitchens and fields. I learned that good products start with inputs, and that a business is a set of systems.</p>
     <figure class="plate">
-      <img src="img/farm-rows.jpg" width="1200" height="795" loading="lazy" alt="Rows of young greens on a farm in low evening light.">
+      <div class="neg"><img src="img/farm-rows.jpg" width="1200" height="795" loading="lazy" alt="Rows of young greens on a farm in low evening light."><div class="edge" aria-hidden="true"><span>PORTRA 800</span><span>▸ 02</span><span>35mm</span><span>▸ 02A</span></div></div>
       <figcaption><span class="t">Vegetable rows, evening.</span><span class="label">Plate 2 · 35mm · Portra 800</span></figcaption>
     </figure>
   </div>
@@ -149,7 +175,7 @@ footer .colophon{margin-top:40px}
     <h3>Hemp manufacturing</h3>
     <p>With my partner, I built a hemp manufacturing company to seven-figure revenue, launched a brand of our own, and made dozens of products for other brands.</p>
     <figure class="plate">
-      <img src="img/hoop-house.jpg" width="1200" height="795" loading="lazy" alt="A grower kneeling between tall plants inside a hoop house.">
+      <div class="neg"><img src="img/hoop-house.jpg" width="1200" height="795" loading="lazy" alt="A grower kneeling between tall plants inside a hoop house."><div class="edge" aria-hidden="true"><span>KODAK GOLD 200</span><span>▸ 03</span><span>35mm</span><span>▸ 03A</span></div></div>
       <figcaption><span class="t">Hoop house.</span><span class="label">Plate 3 · 35mm · Kodak Gold 200</span></figcaption>
     </figure>
   </div>
@@ -159,7 +185,7 @@ footer .colophon{margin-top:40px}
     <h3>New York</h3>
     <p>Building a vertically integrated consumer-products company in New York's regulated market: the brands, the facility and the software that runs it.</p>
     <figure class="plate">
-      <img src="img/court-square.jpg" width="1200" height="979" loading="lazy" alt="An elevated subway platform at Court Square in warm evening light, a train arriving.">
+      <div class="neg"><img src="img/court-square.jpg" width="1200" height="979" loading="lazy" alt="An elevated subway platform at Court Square in warm evening light, a train arriving."><div class="edge" aria-hidden="true"><span>KODAK 800</span><span>▸ 04</span><span>6X7</span><span>▸ 04A</span></div></div>
       <figcaption><span class="t">Court Square, Queens.</span><span class="label">Plate 4 · 6×7 · Kodak 800</span></figcaption>
     </figure>
   </div>
@@ -181,12 +207,12 @@ footer .colophon{margin-top:40px}
     <p class="label">Photographs on 120 and 35mm film.</p>
   </div>
   <div class="plates">
-    <figure class="plate full"><img src="img/fruit-stand.jpg" width="1200" height="979" loading="lazy" alt="A fruit stand on a crowded Chinatown street, a woman walking toward the camera."><figcaption><span class="t">Fruit stand, Chinatown.</span><span class="label">Plate 5 · 6×7</span></figcaption></figure>
-    <figure class="plate"><img src="img/wing-fat.jpg" width="1200" height="795" loading="lazy" alt="The storefront of Wing Fat Company with a red awning and dried goods outside."><figcaption><span class="t">Wing Fat Company, Chinatown.</span><span class="label">Plate 6 · 35mm</span></figcaption></figure>
-    <figure class="plate"><img src="img/skyline.jpg" width="1200" height="796" loading="lazy" alt="The Midtown Manhattan skyline under heavy clouds at dusk, seen across the East River."><figcaption><span class="t">Midtown from across the East River.</span><span class="label">Plate 7 · 35mm</span></figcaption></figure>
-    <figure class="plate full"><img src="img/oak-crowd.jpg" width="1200" height="979" loading="lazy" alt="A black-and-white photograph of a large crowd gathered under the branches of an old oak."><figcaption><span class="t">Crowd under an oak.</span><span class="label">Plate 8 · 6×7 · Ilford 400</span></figcaption></figure>
-    <figure class="plate"><img src="img/shore-break.jpg" width="1200" height="979" loading="lazy" alt="A wave breaking on a pale sand beach under a clear sky."><figcaption><span class="t">Shore break.</span><span class="label">Plate 9 · 6×7 · Portra 160</span></figcaption></figure>
-    <figure class="plate"><img src="img/two-dogs.jpg" width="1200" height="795" loading="lazy" alt="Two dogs in a dry golden field in late afternoon light beside an oak."><figcaption><span class="t">Two dogs, late light.</span><span class="label">Plate 10 · 35mm · Portra 800</span></figcaption></figure>
+    <figure class="plate full"><div class="neg"><img src="img/fruit-stand.jpg" width="1200" height="979" loading="lazy" alt="A fruit stand on a crowded Chinatown street, a woman walking toward the camera."><div class="edge" aria-hidden="true"><span>FILM</span><span>▸ 05</span><span>6X7</span><span>▸ 05A</span></div></div><figcaption><span class="t">Fruit stand, Chinatown.</span><span class="label">Plate 5 · 6×7</span></figcaption></figure>
+    <figure class="plate"><div class="neg"><img src="img/wing-fat.jpg" width="1200" height="795" loading="lazy" alt="The storefront of Wing Fat Company with a red awning and dried goods outside."><div class="edge" aria-hidden="true"><span>FILM</span><span>▸ 06</span><span>35mm</span><span>▸ 06A</span></div></div><figcaption><span class="t">Wing Fat Company, Chinatown.</span><span class="label">Plate 6 · 35mm</span></figcaption></figure>
+    <figure class="plate"><div class="neg"><img src="img/skyline.jpg" width="1200" height="796" loading="lazy" alt="The Midtown Manhattan skyline under heavy clouds at dusk, seen across the East River."><div class="edge" aria-hidden="true"><span>FILM</span><span>▸ 07</span><span>35mm</span><span>▸ 07A</span></div></div><figcaption><span class="t">Midtown from across the East River.</span><span class="label">Plate 7 · 35mm</span></figcaption></figure>
+    <figure class="plate full"><div class="neg"><img src="img/oak-crowd.jpg" width="1200" height="979" loading="lazy" alt="A black-and-white photograph of a large crowd gathered under the branches of an old oak."><div class="edge" aria-hidden="true"><span>ILFORD 400</span><span>▸ 08</span><span>6X7</span><span>▸ 08A</span></div></div><figcaption><span class="t">Crowd under an oak.</span><span class="label">Plate 8 · 6×7 · Ilford 400</span></figcaption></figure>
+    <figure class="plate"><div class="neg"><img src="img/shore-break.jpg" width="1200" height="979" loading="lazy" alt="A wave breaking on a pale sand beach under a clear sky."><div class="edge" aria-hidden="true"><span>PORTRA 160</span><span>▸ 09</span><span>6X7</span><span>▸ 09A</span></div></div><figcaption><span class="t">Shore break.</span><span class="label">Plate 9 · 6×7 · Portra 160</span></figcaption></figure>
+    <figure class="plate"><div class="neg"><img src="img/two-dogs.jpg" width="1200" height="795" loading="lazy" alt="Two dogs in a dry golden field in late afternoon light beside an oak."><div class="edge" aria-hidden="true"><span>PORTRA 800</span><span>▸ 10</span><span>35mm</span><span>▸ 10A</span></div></div><figcaption><span class="t">Two dogs, late light.</span><span class="label">Plate 10 · 35mm · Portra 800</span></figcaption></figure>
   </div>
 </section>
 </main>
@@ -198,5 +224,7 @@ footer .colophon{margin-top:40px}
   <p class="label colophon">Set in Newsreader and Hanken Grotesk. All photographs by Alex Buckner.</p>
 </footer>
 
+<div class="counter" aria-hidden="true"><span class="ct">Plate <b data-plate>01</b> / 10</span><span class="ticks" data-ticks></span></div>
+<script src="motion.js" defer></script>
 </body>
 </html>
