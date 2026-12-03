@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>document.documentElement.className="js"</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alex Buckner | Products, brands, and the systems behind them</title>
+<meta name="description" content="Alex Buckner. Products, brands, and the systems behind them. Brooklyn, New York.">
+<meta name="theme-color" content="#ffffff">
+<meta name="contact-endpoint" content="/api/contact">
+<link rel="canonical" href="https://alexbuckner.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alexbuckner.com/">
+<meta property="og:site_name" content="Alex Buckner">
+<meta property="og:title" content="Alex Buckner">
+<meta property="og:description" content="Products, brands, and the systems behind them. Brooklyn, New York.">
+<meta property="og:image" content="https://alexbuckner.com/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Alex Buckner, set over his photograph of the Court Square subway platform.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Alex Buckner","url":"https://alexbuckner.com/","description":"Products, brands, and the systems behind them.","address":{"@type":"PostalAddress","addressLocality":"Brooklyn","addressRegion":"NY","addressCountry":"US"}}</script>
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/*
+VOICE: a founder showing the work. Short claims, then the thing itself, full screen.
+IDEA: a film in chapters. Every image fills the screen; type sits on top of it and names where you are.
+PICTURE: the arc of a product in six full-screen scenes, two brands, and medium-format photographs you travel across.
+COLOUR and TYPE: white pages between scenes, near-black type, one signal red. Archivo, tight and very large. Newsreader italic for captions.
+LAYOUT: full-bleed scenes pinned while the next one wipes in. Type builds the structure: giant chapter words, a running index, one line per scene.
+*/
+@font-face{font-family:'Archivo';src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:'Newsreader';src:url(fonts/newsreader-italic-400.woff2) format('woff2');font-style:italic;font-weight:400;font-display:swap}
+:root{--ink:#0B0B0C;--muted:#6B6B70;--rule:#E3E3E6;--red:#E5402A;--g:clamp(1.125rem,4vw,3.5rem);--L:max(var(--g),calc((100vw - 85rem)/2 + var(--g)));--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;overflow-x:clip;font-size:clamp(16px,8.2px + .54vw,36px)}
+body{margin:0;background:#fff;color:var(--ink);font:400 1.125rem/1.5 'Archivo',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+p,h1,h2,h3,figure,ol,ul{margin:0;padding:0}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+img,video{display:block;width:100%;height:100%;object-fit:cover}
+.wrap{max-width:85rem;margin:0 auto;padding:0 var(--g)}
+.cap{font:italic 400 1rem/1.4 'Newsreader',Georgia,serif}
+
+.bar{position:fixed;inset:0 0 auto 0;height:3px;background:var(--red);transform-origin:0 50%;transform:scaleX(var(--page,0));z-index:30}
+.nav{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.9rem var(--g);color:#fff;mix-blend-mode:difference}
+.nav .me{font-weight:700;font-stretch:108%;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
+@media(max-width:560px){.nav nav a:nth-child(2),.nav nav a:nth-child(3){display:none}}
+.nav nav{display:flex;gap:clamp(.75rem,2.4vw,1.75rem);font-size:.94rem;font-weight:500}
+.nav nav a{text-decoration:none}
+
+/* opening type */
+.hero{min-height:74svh;display:flex;flex-direction:column;justify-content:flex-end;padding:7.5rem var(--L) clamp(1.25rem,4vh,2.75rem)}
+.h{font-weight:600;font-size:clamp(2.56rem,min(8.3vw,17vh),12rem);line-height:.95;letter-spacing:-.047em;text-wrap:balance}
+.hero .h{max-width:13.5em}
+.hero .sub{margin-top:clamp(1.1rem,3vh,2rem);font-size:clamp(1.06rem,1.5vw,1.3rem);color:var(--muted);font-weight:500}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.w>i{display:inline-block;font-style:normal}
+
+/* a full-screen scene */
+.full{position:relative;height:100vh;overflow:hidden;background:#111;color:#fff}
+.full .media{position:absolute;inset:0}
+.full .media img,.full .media video{object-position:50% calc(100%*var(--p,.5))}
+.full .scrim{position:absolute;inset:0;background:radial-gradient(120% 100% at calc(var(--L) + 10%) 100%,rgba(0,0,0,.8),rgba(0,0,0,.3) 44%,rgba(0,0,0,0) 70%)}
+.full .on h3{font-weight:700;font-stretch:108%;font-size:clamp(2.2rem,min(7.4vw,16vh),10rem);line-height:.92;letter-spacing:-.05em;margin-bottom:.22em}
+.full .on .sp{font-size:clamp(1.1rem,1.7vw,1.8rem);line-height:1.22;font-weight:500;max-width:27em;letter-spacing:-.015em;margin-bottom:1.1em}
+.full .on{position:absolute;left:var(--L);right:var(--g);bottom:clamp(1.5rem,6vh,4rem)}
+.full .cap{color:rgba(255,255,255,.86)}
+
+/* the opening photograph: a print that becomes the whole screen */
+.scene{height:230vh}
+.pin{position:sticky;top:0;height:100vh;overflow:hidden}
+.open{position:absolute;inset:0;clip-path:inset(calc((1 - var(--p,1))*16vh) calc((1 - var(--p,1))*31vw) calc((1 - var(--p,1))*20vh) calc((1 - var(--p,1))*31vw));will-change:clip-path}
+.open img{object-position:50% calc(40% + 30%*var(--p,1));transform:scale(calc(1.22 - .22*var(--p,1)))}
+.pin .cap{position:absolute;left:var(--L);bottom:clamp(1.25rem,5vh,3rem);color:#fff;opacity:calc((var(--p,1) - .85)*7);text-shadow:0 1px 12px rgba(0,0,0,.5)}
+
+/* the claim, read as you scroll */
+.claim{padding:clamp(5rem,22vh,14rem) var(--L)}
+.claim p{font-weight:600;font-size:clamp(1.9rem,min(5.2vw,11vh),7rem);line-height:1.02;letter-spacing:-.04em;max-width:16em}
+.claim .wd{opacity:.14}
+
+/* the arc: six scenes, pinned, each wiping over the last */
+.arc{position:relative}
+.arcpin{position:sticky;top:0;height:100vh;overflow:hidden;background:#111}
+.slide{position:absolute;inset:0;color:#fff;clip-path:inset(calc((1 - var(--r,1))*100%) 0 0 0);will-change:clip-path}
+.slide .media{position:absolute;inset:0;transform:scale(calc(1.14 - .14*var(--r,1)))}
+.slide.dark{background:#0B0B0C}
+.slide .media img,.slide .media video{object-position:calc(42% + 16%*var(--t,.5)) calc(6% + 88%*var(--t,.5))}
+.slide .scrim{position:absolute;inset:0;background:radial-gradient(120% 100% at calc(var(--L) + 10%) 100%,rgba(0,0,0,.82),rgba(0,0,0,.32) 44%,rgba(0,0,0,0) 70%)}
+.slide.dark .media{opacity:.42}
+.slide.dark .scrim{background:linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,.25))}
+.slide .txt{position:absolute;left:var(--L);right:var(--g);bottom:clamp(1.5rem,7vh,4.5rem)}
+.slide .n{font-weight:600;font-size:.95rem;letter-spacing:.01em;opacity:.85}
+.slide h3{font-weight:700;font-stretch:108%;font-size:clamp(2.6rem,min(10.5vw,22vh),15rem);line-height:.9;letter-spacing:-.05em;margin:.12em 0 .16em}
+.slide p{font-size:clamp(1.1rem,1.9vw,2rem);line-height:1.2;font-weight:500;max-width:26em;letter-spacing:-.015em}
+.index{position:absolute;right:var(--g);top:50%;transform:translateY(-50%);z-index:3;list-style:none;color:#fff;font-weight:600;font-size:1.05rem;text-align:right;display:grid;gap:.55rem;text-shadow:0 1px 10px rgba(0,0,0,.45)}
+.index li{opacity:.4;transition:opacity .3s,transform .4s var(--ease)}
+.index li.on{opacity:1;transform:translateX(-.6rem)}
+.index li.on::after{content:"";display:inline-block;width:.45rem;height:.45rem;background:var(--red);border-radius:50%;margin-left:.5rem;vertical-align:.1em}
+@media(max-width:820px){.index{display:none}}
+.ticker{position:absolute;z-index:2;inset:0 0 34% 0;display:flex;flex-wrap:wrap;gap:.1em .4em;align-content:center;padding:0 var(--L);font-weight:700;font-stretch:108%;font-size:clamp(2rem,min(7vw,12vh),9rem);line-height:1;letter-spacing:-.05em}
+.ticker span{color:rgba(255,255,255,.3);transition:color .35s}
+.ticker span.on{color:#fff}
+
+/* chapter word on white */
+.big{font-weight:700;font-stretch:112%;font-size:clamp(3.25rem,min(14.2vw,40vh),30rem);line-height:.9;letter-spacing:-.055em;white-space:nowrap;padding:.3em var(--g) .14em var(--L);transform:translateX(calc((.62 - var(--p,.5))*16vw));will-change:transform}
+.big em{font-style:normal;color:var(--red)}
+.big.long{font-size:clamp(2.5rem,min(10.6vw,27vh),23rem)}
+.lead{font-weight:500;font-size:clamp(1.5rem,3.1vw,2.75rem);line-height:1.12;letter-spacing:-.025em;max-width:calc(24em + var(--L));padding:clamp(1rem,3vh,2.5rem) var(--g) clamp(2rem,7vh,5rem) var(--L)}
+.lead .dim{color:var(--muted)}
+
+/* a photograph you travel across */
+.pan{position:relative;height:190vh}
+.pan .stage{position:sticky;top:0;height:100vh;overflow:hidden;background:#111}
+.pan img{height:auto;min-height:100%;object-position:calc(30% + 40%*var(--p,.5)) 50%;will-change:transform}
+.pan .cap{position:absolute;left:var(--L);bottom:clamp(1.25rem,5vh,3rem);color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.55)}
+
+.claim h3{font-weight:600;font-size:1.05rem;color:var(--red);margin-bottom:1.4rem;letter-spacing:0}
+
+/* a run of photographs that plays like film */
+.reel{position:relative;height:100vh;background:#0B0B0C;overflow:hidden;color:#fff}
+.reel .gate{position:absolute;top:0;bottom:0;left:50%;width:min(100vw,160vh);transform:translateX(-50%);overflow:hidden}
+.reel.pair .gate{width:100vw}
+.reel .gate::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(70% 60% at 0% 100%,rgba(0,0,0,.6),rgba(0,0,0,.22) 45%,rgba(0,0,0,0) 72%)}
+.reel figure{position:absolute;inset:0;opacity:0;overflow:hidden}
+.reel figure.on,.reel figure.nx{opacity:1}
+.reel figure.on{z-index:2}.reel figure.nx{z-index:1}
+.reel.pair figure{right:calc(50% + 1px)}
+.reel.pair figure.r{left:calc(50% + 1px);right:0}
+.reel .count{position:absolute;left:var(--L);bottom:clamp(1.25rem,5vh,3rem);font-weight:700;font-stretch:108%;font-size:clamp(2rem,min(6vw,13vh),7rem);line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-shadow:0 1px 14px rgba(0,0,0,.5)}
+.reel .count small{font-size:.36em;font-weight:600;letter-spacing:0;opacity:.8;margin-left:.5em}
+.reel .count .stock{display:block;margin:.6em 0 0 .06em;font-size:.26em;font-weight:500;opacity:.78;min-height:1.2em}
+.reelbtn{position:absolute;right:var(--g);bottom:clamp(1.25rem,5vh,3rem);background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.7);color:#fff;font:600 .9rem/1 'Archivo',system-ui,sans-serif;padding:.6rem 1rem;border-radius:99rem;cursor:pointer}
+.reelbtn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@keyframes push{from{transform:scale(1)}to{transform:scale(1.07)}}
+
+/* Version 3: the reel shows whole frames on white, two at a time on wide screens */
+.reel.paper{background:#fff;color:var(--ink)}
+.reel.paper .gate,.reel.paper.pair .gate{top:clamp(4.25rem,10vh,7rem);bottom:clamp(6rem,15vh,9.5rem);left:var(--g);right:var(--g);width:auto;transform:none}
+.reel.paper .gate::after{display:none}
+.reel.paper figure{background:#fff}
+.reel.paper figure img{object-fit:contain}
+.reel.paper figure.on img{animation:none}
+.reel.paper.pair figure{right:calc(50% + .75rem)}
+.reel.paper.pair figure.r{left:calc(50% + .75rem);right:0}
+.reel.paper.pair figure:not(.r) img{object-position:100% 50%}
+.reel.paper.pair figure.r img{object-position:0 50%}
+.reel.paper .count{text-shadow:none;font-size:clamp(1.75rem,min(3.6vw,7.5vh),4.5rem)}
+.reel.paper .reelbtn{background:#fff;border-color:var(--ink);color:var(--ink)}
+
+/* two across, edge to edge */
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.duo figure{position:relative;aspect-ratio:3/2;overflow:hidden;background:#111}
+.duo figure:has(figcaption)::after{content:"";position:absolute;inset:45% 0 0 0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,0))}
+.duo figcaption{z-index:1;font-size:1.1rem;position:absolute;left:clamp(1rem,2.4vw,2.25rem);right:clamp(1rem,2.4vw,2.25rem);bottom:clamp(1rem,3vh,2rem);color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.7);max-width:34em}
+@media(max-width:760px){.duo{grid-template-columns:minmax(0,1fr)}}
+
+/* three across, edge to edge */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.strip figure{aspect-ratio:4/3;overflow:hidden}
+@media(max-width:760px){.strip{grid-template-columns:minmax(0,1fr)}}
+.wide{aspect-ratio:16/10;max-height:100vh;width:100%;overflow:hidden;background:#fff}
+.wide video{object-position:50% calc(100%*var(--p,.5))}
+@media (min-aspect-ratio:2/1){.slide h3{font-size:min(8.4vw,17vh)}.slide p{font-size:min(1.5vw,3.4vh)}.slide .txt{bottom:clamp(1.25rem,5vh,3rem)}.hero{min-height:66svh}}
+
+/* record */
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.75rem,4vw,3.5rem) var(--g);padding-top:clamp(1rem,4vh,3rem);padding-bottom:clamp(4rem,14vh,9rem)}
+.fact{border-top:2px solid var(--ink);padding-top:1rem}
+.fact b{display:block;font-weight:600;font-size:clamp(2.5rem,7vw,7rem);line-height:1;letter-spacing:-.045em}
+.fact span{display:block;margin-top:.75rem;color:var(--muted);max-width:30ch;font-weight:500;font-size:clamp(1rem,1.5vw,1.3rem)}
+@media(max-width:640px){.facts{grid-template-columns:minmax(0,1fr)}.fact b{font-size:3.25rem}}
+
+.end{padding:clamp(3rem,12vh,8rem) var(--L) 3.5rem;border-top:1px solid var(--rule)}
+.end .mail{display:inline-block;margin-top:clamp(1.25rem,4vh,2.5rem);font-size:clamp(1.25rem,2.6vw,2.25rem);font-weight:500;letter-spacing:-.02em;text-decoration-thickness:2px;text-underline-offset:.2em;overflow-wrap:anywhere}
+.end .mail:hover{color:var(--red)}
+.end .foot{margin-top:4rem;font-size:.875rem;color:var(--muted)}
+
+@media (prefers-reduced-motion:no-preference){
+  .js .w>i{transform:translateY(110%);transition:transform .9s var(--ease);transition-delay:calc(var(--i)*45ms)}
+  .js .split.in .w>i{transform:none}
+  .js .rv{opacity:0;transform:translateY(2.1rem);transition:opacity .7s ease-out,transform .9s var(--ease);transition-delay:calc(var(--d,0)*90ms)}
+  .js .rv.in{opacity:1;transform:none}
+  .reel figure.on img{animation:push 1.5s linear both}
+  .js .zoom .media,.js .zoom>img,.js .zoom>video{transform:scale(1.14);transition:transform 2.2s var(--ease)}
+  .js .zoom.in .media,.js .zoom.in>img,.js .zoom.in>video{transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .scene,.pan{height:auto}.pin,.pan .stage{position:relative}
+  .open{clip-path:none}.open img,.big,.slide .media{transform:none!important}
+  .pin .cap{opacity:1}.claim .wd{opacity:1!important}
+  .arc{height:auto!important}.arcpin{position:static;height:auto;overflow:visible}
+  .slide{position:relative;height:100vh;clip-path:none}.index{display:none}
+  .pan img{height:100%;transform:none!important}
+  .reel{height:auto}.reel .gate{position:static;width:auto;transform:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reel figure{position:static;opacity:1;aspect-ratio:4/3}.reel .count,.reelbtn{display:none}
+  .reel.paper .gate{gap:1.5rem;padding:2rem var(--g)}
+}
+/* Version 4 */
+.hero .h.name{font-size:clamp(3.1rem,min(14.6vw,30vh),21rem);font-weight:700;font-stretch:110%;letter-spacing:-.055em;line-height:.9;white-space:nowrap;max-width:none;margin-left:-.035em}
+.hero .sub{font-size:clamp(1.2rem,2.2vw,2.1rem);color:var(--ink);letter-spacing:-.02em;line-height:1.18}
+.hero .sub .dim{display:block;color:var(--muted)}
+.claim h2{font-weight:600;font-size:1.05rem;color:var(--red);margin-bottom:1.4rem;letter-spacing:0}
+.slide .n .tag{display:inline-block;margin-left:.55em;padding:.2em .6em .22em;border:1px solid currentColor;border-radius:99rem;font-size:.86em;font-weight:500;letter-spacing:.01em;vertical-align:.06em}
+.js .nav .me{transition:opacity .35s}
+.js .nav.top .me{opacity:0;pointer-events:none}
+/* Operations: light slide, dark type, isometric robot cell on the right */
+.slide.light{background:#F4F6F3;color:var(--ink)}
+.slide.light .scrim{display:none}
+.slide.light .ticker{inset:0 auto 38% 0;width:min(100%,calc(var(--L) + 46vw));padding:0 0 0 var(--L);font-size:clamp(1.9rem,min(5vw,9.5vh),7rem)}
+.slide.light .ticker span{color:rgba(11,11,12,.18)}
+.slide.light .ticker span.on{color:var(--ink)}
+.slide.light h3{max-width:none}
+.slide p.shown{margin-top:.9em;font-size:.9rem;font-weight:500;opacity:.7;letter-spacing:0}
+.arcpin.lite .index{color:var(--ink);text-shadow:none}
+@media (min-aspect-ratio:2/1){.slide.light .media video{object-fit:contain;object-position:100% 50%}}
+@media(max-width:820px){.slide.light{color:#fff}.slide.light .scrim{display:block}
+  .slide.light .ticker{inset:4.25rem 0 auto 0;width:auto;padding:0 var(--L);align-content:flex-start}
+  .slide.light .media video{object-position:calc(76% + 10%*var(--t,.5)) 50%}}
+/* Version 6 */
+.claim p.note{font-size:clamp(.95rem,1.25vw,1.3rem);font-weight:500;line-height:1.35;letter-spacing:0;color:var(--muted);max-width:none;margin-top:clamp(1.5rem,4.5vh,3rem)}
+.claim.long p{font-size:clamp(1.6rem,min(4vw,8.6vh),5.5rem);line-height:1.04;max-width:19em}
+.farm .on .sp{font-size:clamp(1.05rem,1.5vw,1.65rem);max-width:31em}
+.fact span{max-width:38ch}
+.fact b{text-wrap:balance}
+@media (min-aspect-ratio:2/1){.claim p{font-size:min(4.6vw,8.8vh)}.claim.long p{font-size:min(3.6vw,7vh)}}
+/* Version 7: the contact call to action and the note */
+.end .ask{font-weight:600;font-size:clamp(2.1rem,min(5.4vw,10.5vh),7rem);line-height:1;letter-spacing:-.045em;max-width:14.5em;text-wrap:balance}
+.reach{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.75rem;margin-top:clamp(1.75rem,5vh,3.25rem)}
+.cta{appearance:none;border:0;border-radius:99rem;background:var(--ink);color:#fff;font:600 clamp(1.05rem,1.4vw,1.3rem)/1 'Archivo',system-ui,sans-serif;letter-spacing:-.01em;padding:1em 1.55em;min-height:48px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;transition:background .2s}
+.cta:hover{background:var(--red)}
+.cta:focus-visible,.back:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.cta[disabled]{opacity:.55;cursor:default}
+.cta[hidden],.back[hidden]{display:none}
+.alt{color:var(--muted);font-size:1rem}
+.end .alt .mail{display:inline;margin:0;font-size:inherit;color:var(--ink)}
+.tell{margin-top:clamp(1.75rem,5vh,3rem);max-width:44rem}
+.tell.rise{animation:rise .55s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.tell .count{font-size:.95rem;font-weight:500;color:var(--muted);margin-bottom:1rem}
+.tell fieldset{border:0;margin:0;padding:0;min-width:0}
+.tell legend{padding:0;font-weight:600;font-size:clamp(1.6rem,3vw,2.6rem);line-height:1.05;letter-spacing:-.035em;margin-bottom:1.1rem}
+.tell textarea,.tell .f input{display:block;width:100%;font:500 1.2rem/1.4 'Archivo',system-ui,sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:.55rem 0;margin:0}
+.tell textarea{resize:vertical;min-height:5.5rem}
+.tell textarea:focus,.tell .f input:focus{outline:0;border-bottom-color:var(--red);box-shadow:0 1px 0 var(--red)}
+.tell textarea::placeholder{color:#9A9AA0}
+.tell .f{display:block;margin-top:1.1rem;font-size:.95rem;font-weight:500;color:var(--muted)}
+.tell .f:first-of-type{margin-top:0}
+.tell .opt{font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:.7rem}
+.chip{position:relative;cursor:pointer}
+.chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:48px;padding:.75em 1.15em;border:1.5px solid var(--ink);border-radius:99rem;font-weight:500;font-size:1.05rem;line-height:1.1}
+.chip input:checked+span{background:var(--ink);color:#fff}
+.chip input:focus-visible+span{outline:3px solid var(--red);outline-offset:3px}
+.tell .err{margin-top:1rem;color:var(--red);font-weight:500}
+.steps-nav,.fail-do{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;margin-top:clamp(1.4rem,4vh,2.1rem)}
+.back{appearance:none;background:none;border:0;font:500 1.05rem/1 'Archivo',system-ui,sans-serif;color:var(--muted);text-decoration:underline;text-underline-offset:.22em;padding:.75em .2em;min-height:44px;cursor:pointer}
+.back:hover{color:var(--ink)}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.fail{margin-top:clamp(1.5rem,4vh,2.25rem);max-width:44rem;padding-top:1.25rem;border-top:1px solid var(--rule);font-weight:500}
+.fail .fail-do{margin-top:1rem}
+.fail .alt{margin-top:.9rem}
+.done{margin-top:clamp(1.75rem,5vh,3rem);outline:0}
+.done .thanks{font-weight:600;font-size:clamp(1.9rem,3.6vw,3.25rem);line-height:1.05;letter-spacing:-.04em}
+.done p+p{margin-top:.6rem;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){.tell.rise{animation:none}}
+/* Version 8: the final pass */
+::selection{background:var(--red);color:#fff}
+html{-webkit-tap-highlight-color:transparent}
+picture{display:contents}
+.lead,.slide p,.full .on .sp,.fact span,.duo figcaption,.tell legend{text-wrap:pretty}
+.skip{position:fixed;left:var(--g);top:-5rem;z-index:40;background:var(--ink);color:#fff;padding:.75rem 1.1rem;border-radius:.5rem;font-weight:600;text-decoration:none;transition:top .2s}
+.skip:focus{top:.7rem}
+
+/* The bar: plain ink on a soft white band. It steps aside while you scroll down and returns when you scroll up. */
+.nav{color:var(--ink);mix-blend-mode:normal;padding:.3rem var(--g);transition:transform .5s var(--ease),background-color .3s,box-shadow .3s}
+.nav.solid{background:rgba(255,255,255,.86);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);box-shadow:0 1px 0 rgba(11,11,12,.07)}
+.nav.away{transform:translateY(-115%)}
+.nav:focus-within{transform:none}
+.nav .me,.nav nav a{display:inline-flex;align-items:center;min-height:44px;position:relative}
+.nav nav a::after{content:"";position:absolute;left:0;right:0;bottom:.6rem;height:1.5px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .35s var(--ease)}
+.nav nav a:hover::after,.nav nav a:focus-visible::after{transform:scaleX(1)}
+html:not(.js) .nav{background:rgba(255,255,255,.92)}
+
+/* The name spans the page exactly, margin to margin. */
+.hero .h.name{font-size:clamp(3.1rem,min(calc((100vw - 2*var(--L))/6.34),30vh),21rem)}
+
+/* Concept to Product: the photograph travels down onto the pouch. motion.js places it; these are its resting rules. */
+.slide.photo.fly .media{transform:none}
+.slide.photo.fly .media img{position:absolute;left:0;top:0;max-width:none;object-fit:fill;transform-origin:0 0;will-change:transform}
+.slide.photo.flying{z-index:2}
+.slide.photo .scrim{opacity:calc(1 - var(--m,0)*4)}
+.slide.photo .txt{opacity:calc(1 - var(--m,0)*5)}
+.slide.pack{--pw:min(60vw,98vh);background:#E2D0BE url(media/mm-plate.png) 50% 50%/100% 100% no-repeat;color:var(--ink)}
+.slide.pack .media{inset:auto;top:calc(7vh - var(--pw)*.1035);right:calc(var(--g) + max(13vw,10rem) - var(--pw)*.095);width:var(--pw);height:calc(var(--pw)*.75);transform:none}
+.slide.pack .media img{object-position:50% 50%;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);mask-composite:intersect}
+@media (min-aspect-ratio:2/1){.slide.pack{--pw:min(52vw,128vh)}.slide.pack .media{top:calc(50vh - var(--pw)*.375);right:calc(var(--g) + max(10vw,10rem) - var(--pw)*.095)}}
+@media (max-aspect-ratio:1/1){.slide.pack{--pw:min(112vw,80vh)}.slide.pack .media{right:calc(50vw - var(--pw)/2);top:calc(30vh - var(--pw)*.1035)}}
+
+/* Chapter words slide in from the right and settle on the margin. */
+.big{transform:translateX(calc(max(0,.55 - var(--p,.5))*22vw))}
+
+/* Food and farming on a phone: the film first, then the words on white. */
+@media(max-width:760px){
+  .full.farm{height:auto;background:#fff;color:var(--ink)}
+  .full.farm .media{position:relative;inset:auto;height:64svh;overflow:hidden}
+  .full.farm .scrim{display:none}
+  .full.farm .on{position:static;padding:1.6rem var(--g) 2.75rem var(--L)}
+  .full.farm .on h3{font-size:clamp(2.3rem,11.5vw,3.6rem)}
+  .full.farm .on .sp{font-size:1.15rem;line-height:1.32;font-weight:500;margin-bottom:1em}
+  .full.farm .cap{color:var(--muted)}
+  .js .zoom.farm .media{transform:none}
+}
+
+/* The foot of the page */
+.end{padding-bottom:0}
+.base{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.25rem 2rem;margin-top:clamp(3.5rem,13vh,8rem);padding-top:.9rem;border-top:1px solid var(--rule)}
+.end .base .foot{margin:0}
+.motionbtn{appearance:none;background:none;border:0;padding:.6rem 0;min-height:44px;font:500 .875rem/1 'Archivo',system-ui,sans-serif;color:var(--muted);text-decoration:underline;text-underline-offset:.22em;cursor:pointer}
+.motionbtn:hover{color:var(--ink)}
+.motionbtn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.motionbtn[hidden]{display:none}
+.sign{font-weight:700;font-stretch:110%;font-size:calc((100vw - 2*var(--L))/6.34);line-height:.82;letter-spacing:-.055em;white-space:nowrap;color:#ECECEF;margin:clamp(1.25rem,5vh,3rem) 0 0 -.035em;padding-bottom:clamp(1rem,3.5vh,2.25rem);-webkit-user-select:none;user-select:none}
+
+@media (prefers-reduced-motion:no-preference){
+  /* arrival */
+  @keyframes navin{from{opacity:0;transform:translateY(-.7rem)}}
+  .js .nav{animation:navin .8s var(--ease) .6s backwards}
+  @keyframes peek{from{opacity:0;transform:translateY(6vh)}}
+  .js .scene .open{animation:peek 1.4s var(--ease) .3s backwards}
+  /* a scene's words arrive once the scene holds the screen */
+  .js .slide .txt>*{opacity:0;transform:translateY(1.8rem);transition:opacity .45s ease-out,transform .8s var(--ease)}
+  .js .slide.cur .txt>*{opacity:1;transform:none}
+  .js .slide.cur .txt>*:nth-child(2){transition-delay:.07s}
+  .js .slide.cur .txt>*:nth-child(3){transition-delay:.15s}
+  .js .slide.cur .txt>*:nth-child(4){transition-delay:.22s}
+  .js .slide.cur .txt>p.shown{opacity:.7}
+}
+/* Without scripts the scenes stack and everything still reads. */
+html:not(.js) .scene,html:not(.js) .pan{height:auto}
+html:not(.js) .pin,html:not(.js) .pan .stage{position:relative}
+html:not(.js) .open{clip-path:none}
+html:not(.js) .arcpin{position:static;height:auto;overflow:visible}
+html:not(.js) .slide{position:relative;height:100vh;clip-path:none}
+html:not(.js) .index{display:none}
+/* small red words get a slightly deeper red so they pass the contrast standard; the big dots keep the signal red */
+:root{--red-text:#D43620}
+.claim h2,.claim h3,.tell .err{color:var(--red-text)}
+.tell textarea::placeholder{color:var(--muted)}
+
+/* Phones held upright */
+@media (max-width:600px) and (orientation:portrait){
+  /* The name, stacked and large, so it holds the first screen. The opening photograph shows sooner. */
+  .hero{min-height:58svh;padding-bottom:1.5rem}
+  .hero .h.name{font-size:calc((100vw - 2*var(--L))/4.12);line-height:.86}
+  .hero .h.name .w{display:block}
+  /* Pictures framed on what matters: the pack's name, the jar, the carton's wordmark. */
+  .slide .media img[src*="mm-collection"]{object-position:28% 50%}
+  .full .media video{object-position:40% calc(100%*var(--p,.5))}
+  .full .media img[src*="mm-box"]{object-position:64% calc(100%*var(--p,.5))}
+  /* The film reel: edge to edge, without the empty white above and below. */
+  .reel.paper{height:calc(100vw*.92 + 10.5rem)}
+  .reel.paper .gate,.reel.paper.pair .gate{top:3.25rem;bottom:7rem;left:0;right:0}
+  /* Fingertip-sized targets */
+  .reelbtn{min-height:44px;padding:.75rem 1.15rem}
+  .alt a{display:inline-block;padding:.65rem 0}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bar" aria-hidden="true"></div>
+<header class="nav top">
+  <a class="me" href="/">Alex Buckner</a>
+  <nav aria-label="Main"><a href="#arc">Work</a><a href="#brands">Brands</a><a href="#think">How I think</a><a href="#photographs">Photography</a><a href="#contact">Contact</a></nav>
+</header>
+
+<main id="main">
+<section class="hero">
+  <h1 class="h name split">Alex Buckner</h1>
+  <p class="sub rv" style="--d:3">Products, brands, and the systems behind them. <span class="dim">Brooklyn, New York.</span></p>
+</section>
+
+<section class="scene" data-scrub="pin" aria-label="Photograph">
+  <div class="pin">
+    <figure class="open"><picture><source type="image/avif" srcset="img/court-square-900.avif 900w, img/court-square-1600.avif 1600w, img/court-square-2400.avif 2400w, img/court-square.avif 3200w" sizes="(max-width: 820px) 62vh, (max-aspect-ratio: 1/1) 125vh, (min-resolution: 1.5dppx) 80vw, 100vw"><img src="img/court-square.jpg" srcset="img/court-square-900.jpg 900w, img/court-square-1600.jpg 1600w, img/court-square-2400.jpg 2400w, img/court-square.jpg 3200w" sizes="(max-width: 820px) 62vh, (max-aspect-ratio: 1/1) 125vh, (min-resolution: 1.5dppx) 80vw, 100vw" width="3200" height="2611" fetchpriority="high" alt="An elevated subway platform at Court Square in warm evening light as a train pulls in."></picture></figure>
+    <p class="cap">Court Square, Queens. My photograph, on 6×7 film.</p>
+  </div>
+</section>
+
+<section class="claim" data-words>
+  <h2>Systems architecture</h2>
+  <p>I design organizations that combine frontier intelligence, trusted company data and human judgment. It expands what a small team can do, and connects the full arc from first idea to a product that scales.</p>
+  <p class="note rv">Certificates in generative and agentic AI, MIT Professional Education.</p>
+</section>
+
+<section class="arc" id="arc" aria-label="The full arc, in seven stages">
+  <div class="arcpin">
+    <article class="slide photo"><div class="media"><picture><source type="image/avif" srcset="img/oak-crowd-900.avif 900w, img/oak-crowd-1600.avif 1600w, img/oak-crowd.avif 2200w" sizes="(max-width: 820px) 62vh, (max-aspect-ratio: 1/1) 125vh, (min-resolution: 1.5dppx) 80vw, 100vw"><img src="img/oak-crowd.jpg" srcset="img/oak-crowd-900.jpg 900w, img/oak-crowd-1600.jpg 1600w, img/oak-crowd.jpg 2200w" sizes="(max-width: 820px) 62vh, (max-aspect-ratio: 1/1) 125vh, (min-resolution: 1.5dppx) 80vw, 100vw" width="2200" height="1795" loading="lazy" decoding="async" alt="A black-and-white photograph of a crowd gathered under an old oak."></picture></div><div class="scrim"></div>
+      <div class="txt"><p class="n">1 of 7</p><h3>Concept</h3><p>Who it is for, what it is, and why it should exist. This photograph became a pack.</p></div></article>
+    <article class="slide pack" data-label="250,257.5,627,552" data-photo="200.7,243.8,0.32472"><div class="media"><picture><source type="image/avif" srcset="media/mm-crowd.avif"><img src="media/mm-crowd.jpg" width="1448" height="1086" loading="lazy" decoding="async" alt="A Meadow Maker gummies pouch. The same crowd photograph is printed on the front."></picture></div>
+      <div class="txt"><p class="n">2 of 7</p><h3>Product</h3><p>Formula, format, packaging and cost, taken to a spec a factory can run.</p></div></article>
+    <article class="slide"><div class="media"><img src="media/hashsnob-family.jpg" loading="lazy" alt="Hash Snob cartons holding a ceramic vape and three glass cartridges."></div><div class="scrim"></div>
+      <div class="txt"><p class="n">3 of 7</p><h3>Supply chain</h3><p>Hardware, packaging and inputs. Suppliers found, vetted and priced.</p></div></article>
+    <article class="slide"><div class="media"><video muted loop playsinline preload="none" width="1920" height="866" data-poster="media/line-robot.jpg" aria-label="A 3D model of a production line. A robot arm loads trays into a filling machine."><source src="media/line-robot.mp4" type="video/mp4"></video></div><div class="scrim"></div>
+      <div class="txt"><p class="n">4 of 7 <span class="tag">In design</span></p><h3>Manufacturing</h3><p>The floor, the lines and the compliance paperwork. Each line runs as a 3D model first, so problems show up before money is spent.</p></div></article>
+    <article class="slide"><div class="media"><video muted loop playsinline preload="none" width="1920" height="1014" data-poster="media/line-gantry.jpg" aria-label="A 3D model of an automated packing cell picking filled devices from trays."><source src="media/line-gantry.mp4" type="video/mp4"></video></div><div class="scrim"></div>
+      <div class="txt"><p class="n">5 of 7 <span class="tag">In design</span></p><h3>Automation</h3><p>Robot and gantry cells, designed in the same model. Reach, timing and clearances are settled before equipment is ordered.</p></div></article>
+    <article class="slide light"><div class="media"><video muted loop playsinline preload="none" width="1920" height="1080" data-poster="media/cell-robot.jpg" aria-label="An isometric 3D model of a robot arm loading a filling machine and a press."><source src="media/cell-robot.mp4" type="video/mp4"></video></div><div class="scrim"></div><div class="ticker" data-ticker aria-hidden="true"><span>Capture.</span><span>Check.</span><span>Record.</span><span>Decide.</span><span>Act.</span><span>Verify.</span></div>
+      <div class="txt"><p class="n">6 of 7 <span class="tag">In daily use</span></p><h3>Operations</h3><p>Projects, people and money in one record. Frontier AI does the routine work. I approve what matters.</p><p class="shown">Pictured: a robot cell study, in design.</p></div></article>
+    <article class="slide"><div class="media"><img src="media/mm-collection.jpg" loading="lazy" alt="Meadow Maker gummy and pre-roll pouches with an open tin of pre-rolls."></div><div class="scrim"></div>
+      <div class="txt"><p class="n">7 of 7</p><h3>Brand</h3><p>Name, identity, packaging, website and film. A finished product, ready for the shelf.</p></div></article>
+    <ol class="index" aria-hidden="true"><li>Concept</li><li>Product</li><li>Supply chain</li><li>Manufacturing</li><li>Automation</li><li>Operations</li><li>Brand</li></ol>
+  </div>
+</section>
+
+<div id="brands">
+<section aria-labelledby="b1">
+  <h2 id="b1" class="big" data-scrub="view">Hash Snob<em>.</em></h2>
+  <p class="lead rv">A hash brand built in-house: the name, the jar, the packaging, the website and the film. <span class="dim">In licensed New York dispensaries in 2027.</span></p>
+  <div class="full zoom" data-scrub="view"><div class="media"><video muted loop playsinline preload="none" data-poster="media/hashsnob-jar.jpg" aria-label="A hand picks up a white Hash Snob jar from a wooden table."><source src="media/hashsnob-jar.mp4" type="video/mp4"></video></div><div class="scrim"></div><p class="on cap">From the brand film.</p></div>
+  <div class="wide zoom" data-scrub="view"><video muted loop playsinline preload="none" data-poster="media/hashsnob-site.jpg" aria-label="A recording of the Hash Snob website scrolling."><source src="media/hashsnob-site.mp4" type="video/mp4"></video></div>
+</section>
+
+<section aria-labelledby="b2">
+  <h2 id="b2" class="big long" data-scrub="view">Meadow Maker<em>.</em></h2>
+  <p class="lead rv">An everyday brand. <span class="dim">The pictures on the packs are my own photographs.</span></p>
+  <div class="full zoom" data-scrub="view"><div class="media"><img src="media/mm-box.jpg" loading="lazy" alt="A kraft Meadow Maker carton with a photograph of a mountain chapel on the front."></div></div>
+  <div class="duo">
+    <figure class="zoom"><img src="media/mm-peach.jpg" loading="lazy" alt="Three Meadow Maker gummies pouches, each with a different photograph."></figure>
+    <figure class="zoom"><img src="media/mm-tin.jpg" loading="lazy" alt="An open tin of Meadow Maker plum gummies. The lid carries the crowd photograph."></figure>
+  </div>
+</section>
+</div>
+
+<section id="think" aria-labelledby="th">
+  <h2 id="th" class="big long" data-scrub="view">How I think<em>.</em></h2>
+  <p class="lead rv">I design a business as a set of systems.</p>
+  <div class="full zoom farm" data-scrub="view"><div class="media"><video muted loop playsinline preload="none" width="1920" height="1080" data-poster="media/greenhouse-loop.jpg" aria-label="A slow glide just above the plant canopy of a very large greenhouse, grow lights overhead."><source src="media/greenhouse-loop-720.mp4" type='video/mp4; codecs="avc1.640028"' media="(max-width: 820px)"><source src="media/greenhouse-loop-av1.mp4" type='video/mp4; codecs="av01.0.08M.08"'><source src="media/greenhouse-loop-hevc.mp4" type='video/mp4; codecs="hvc1.1.6.L120.90"'><source src="media/greenhouse-loop-720.mp4" type='video/mp4; codecs="avc1.640028"'></video></div><div class="scrim"></div>
+    <div class="on"><h3>Food and farming.</h3><p class="sp">My early career as a chef and a regenerative farmer taught me to think in systems. Improve the soil and you improve the food. Improve the food and you improve people’s health. Design it well and it strengthens a whole regional economy. It taught me to see the connections between people, process and market. That shaped everything I’ve built since.</p><p class="cap">A greenhouse I ran in Oregon.</p></div></div>
+  <div class="duo">
+    <figure class="zoom"><img src="img/local-215.jpg" loading="lazy" alt="Guests at an outdoor wedding being served from the Local 215 food truck under trees."><figcaption class="cap">Local 215, the food truck and catering company I ran in Philadelphia. Ingredients came from family farms within 100 miles.</figcaption></figure>
+    <figure class="zoom"><img src="img/farm-rows.jpg" loading="lazy" alt="Long rows of vegetables on a farm in low evening light."></figure>
+  </div>
+  <div class="claim long" data-words>
+    <h3>Systems design</h3>
+    <p>Strong systems architecture lets frontier AI work over well-organized information. That moves an operator up a level. Instead of improving a process, you improve a whole subsystem. Link the subsystems and the organization becomes far more dynamic. Link organizations and you reach a new level of efficiency.</p>
+  </div>
+</section>
+
+<section id="photographs" aria-labelledby="ph">
+  <h2 id="ph" class="big long" data-scrub="view">Photography<em>.</em></h2>
+  <p class="lead rv">Film.</p>
+  <div class="pan" data-pan><div class="stage"><picture><source type="image/avif" srcset="img/andes-range-900.avif 900w, img/andes-range-1600.avif 1600w, img/andes-range.avif 2576w" sizes="(max-width: 820px) 75vh, (max-aspect-ratio: 1/1) 150vh, (min-resolution: 1.5dppx) 80vw, 100vw"><img src="img/andes-range.jpg" srcset="img/andes-range-900.jpg 900w, img/andes-range-1600.jpg 1600w, img/andes-range.jpg 2576w" sizes="(max-width: 820px) 75vh, (max-aspect-ratio: 1/1) 150vh, (min-resolution: 1.5dppx) 80vw, 100vw" width="2576" height="1708" loading="lazy" alt="Rock and snow peaks above a bright green slope, cloud over the summits."></picture><p class="cap">The Andes.</p></div></div>
+  <div class="reel paper" data-reel>
+    <div class="gate">
+      <figure class="on"><img src="img/andes/01-loading-horses.jpg" srcset="img/andes/01-loading-horses-1200.jpg 1200w, img/andes/01-loading-horses.jpg 2048w" sizes="(min-aspect-ratio: 2/1) 50vw, 100vw" width="2048" height="2048" loading="lazy" decoding="async" alt="Pack horses and mules being loaded at a camp, cloud low over the mountains."></figure>
+      <figure><img src="img/andes/02-camp.jpg" srcset="img/andes/02-camp-1200.jpg 1200w, img/andes/02-camp.jpg 2048w" sizes="(min-aspect-ratio: 2/1) 50vw, 100vw" width="2048" height="1358" loading="lazy" decoding="async" alt="Yellow tents in a wide grassy valley, dry mountains behind."></figure>
+      <figure><img src="img/andes/03-valley.jpg" srcset="img/andes/03-valley-1200.jpg 1200w, img/andes/03-valley.jpg 2048w" sizes="(min-aspect-ratio: 2/1) 50vw, 100vw" width="2048" height="1358" loading="lazy" decoding="async" alt="A green valley rising to snow peaks, a red light leak along the left edge."></figure>
+      <figure><img src="img/andes/04-hiker.jpg" srcset="img/andes/04-hiker-1200.jpg 1200w, img/andes/04-hiker.jpg 2048w" sizes="(min-aspect-ratio: 2/1) 50vw, 100vw" width="2048" height="1358" loading="lazy" decoding="async" alt="A hiker with poles and a large pack on a ridge below snow peaks and a glacier."></figure>
+      <figure><img src="img/andes/05-hut.jpg" srcset="img/andes/05-hut-1200.jpg 1200w, img/andes/05-hut.jpg 2048w" sizes="(min-aspect-ratio: 2/1) 50vw, 100vw" width="2048" height="2048" loading="lazy" decoding="async" alt="A man beside a mud-brick hut with a thatched roof, glaciers and peaks behind it."></figure>
+      <figure><img src="img/andes/06-calf.jpg" srcset="img/andes/06-calf-1200.jpg 1200w, img/andes/06-calf.jpg 2048w" sizes="(min-aspect-ratio: 2/1) 50vw, 100vw" width="2048" height="2048" loading="lazy" decoding="async" alt="A young brown calf on a grassy ridge in front of jagged snow peaks."></figure>
+      <figure><img src="img/andes/07-lake.jpg" srcset="img/andes/07-lake-1200.jpg 1200w, img/andes/07-lake.jpg 2048w" sizes="(min-aspect-ratio: 2/1) 50vw, 100vw" width="2048" height="1358" loading="lazy" decoding="async" alt="A turquoise lake at the foot of a rock wall streaked with waterfalls."></figure>
+      <figure><img src="img/andes/08-down-the-valley.jpg" srcset="img/andes/08-down-the-valley-1200.jpg 1200w, img/andes/08-down-the-valley.jpg 2048w" sizes="(min-aspect-ratio: 2/1) 50vw, 100vw" width="2048" height="1358" loading="lazy" decoding="async" alt="A woman in a cap looks down a long, dry mountain valley."></figure>
+      <figure><img src="img/andes/09-a-hand-up.jpg" srcset="img/andes/09-a-hand-up-1200.jpg 1200w, img/andes/09-a-hand-up.jpg 2048w" sizes="(min-aspect-ratio: 2/1) 50vw, 100vw" width="2048" height="2048" loading="lazy" decoding="async" alt="A man reaches down to pull a seated hiker up, mountains all around."></figure>
+      <figure><img src="img/andes/10-peak-in-cloud.jpg" srcset="img/andes/10-peak-in-cloud-1200.jpg 1200w, img/andes/10-peak-in-cloud.jpg 2048w" sizes="(min-aspect-ratio: 2/1) 50vw, 100vw" width="2048" height="2048" loading="lazy" decoding="async" alt="A snow peak half hidden in cloud."></figure>
+      <figure><img src="img/andes/11-evening.jpg" srcset="img/andes/11-evening-1200.jpg 1200w, img/andes/11-evening.jpg 2048w" sizes="(min-aspect-ratio: 2/1) 50vw, 100vw" width="2048" height="1358" loading="lazy" decoding="async" alt="Orange evening clouds over the dark slope of a mountain."></figure>
+      <figure><img src="img/andes/12-evening-cloud.jpg" srcset="img/andes/12-evening-cloud-1200.jpg 1200w, img/andes/12-evening-cloud.jpg 2048w" sizes="(min-aspect-ratio: 2/1) 50vw, 100vw" width="2048" height="1358" loading="lazy" decoding="async" alt="A cloud lit orange against a blue evening sky above a dark ridge."></figure>
+    </div>
+    <p class="count" aria-hidden="true"><span data-reel-n>01</span><small>of 12</small></p>
+    <button type="button" class="reelbtn" data-reel-btn aria-pressed="false">Pause</button>
+  </div>
+  <div class="pan" data-pan><div class="stage"><picture><source type="image/avif" srcset="img/stone-house-900.avif 900w, img/stone-house-1600.avif 1600w, img/stone-house-2400.avif 2400w, img/stone-house.avif 3200w" sizes="(max-width: 820px) 62vh, (max-aspect-ratio: 1/1) 125vh, (min-resolution: 1.5dppx) 80vw, 100vw"><img src="img/stone-house.jpg" srcset="img/stone-house-900.jpg 900w, img/stone-house-1600.jpg 1600w, img/stone-house-2400.jpg 2400w, img/stone-house.jpg 3200w" sizes="(max-width: 820px) 62vh, (max-aspect-ratio: 1/1) 125vh, (min-resolution: 1.5dppx) 80vw, 100vw" width="3200" height="2611" loading="lazy" alt="A woman in the doorway of a small stone house as a white sheet blows off the wall."></picture><p class="cap">Stone house, wind.</p></div></div>
+  <div class="pan" data-pan><div class="stage"><picture><source type="image/avif" srcset="img/hawk-900.avif 900w, img/hawk-1600.avif 1600w, img/hawk.avif 2048w" sizes="(max-width: 820px) 62vh, (max-aspect-ratio: 1/1) 125vh, (min-resolution: 1.5dppx) 80vw, 100vw"><img src="img/hawk.jpg" srcset="img/hawk-900.jpg 900w, img/hawk-1600.jpg 1600w, img/hawk.jpg 2048w" sizes="(max-width: 820px) 62vh, (max-aspect-ratio: 1/1) 125vh, (min-resolution: 1.5dppx) 80vw, 100vw" width="2048" height="1671" loading="lazy" alt="A red-tailed hawk on a park bench among daffodils, the film’s burnt edge down the right side."></picture></div></div>
+</section>
+
+<section aria-labelledby="rec">
+  <h2 id="rec" class="big" data-scrub="view">The record<em>.</em></h2>
+  <div class="facts wrap">
+    <div class="fact rv" style="--d:0"><b>$10M+</b><span>Meadow Maker revenue.</span></div>
+    <div class="fact rv" style="--d:1"><b>Dozens</b><span>Products developed and made for other brands.</span></div>
+    <div class="fact rv" style="--d:2"><b>5 facilities</b><span>Stood up and operated in Grass Valley and Santa Rosa, California; Cottage Grove and Hood River, Oregon; and now New York.</span></div>
+    <div class="fact rv" style="--d:3"><b>0 outside engineers</b><span>Everything you see here, I built.</span></div>
+  </div>
+</section>
+</main>
+
+<footer id="contact" class="end" aria-labelledby="ct">
+  <h2 id="ct" class="ask split">If you’re working on something interesting, I’d love to hear about it.</h2>
+  <div class="reach rv">
+    <button type="button" class="cta" data-open aria-expanded="false" aria-controls="tell">Tell me about it</button>
+    <p class="alt">Or email <a class="mail" href="mailto:alex.buckner@cgoperations.com">alex.buckner@cgoperations.com</a></p>
+  </div>
+  <form id="tell" class="tell" hidden novalidate aria-label="A note to Alex">
+    <p class="count"><span data-n>1</span> of 3</p>
+    <fieldset class="step">
+      <legend id="q1">What are you working on?</legend>
+      <textarea name="what" rows="3" maxlength="2000" aria-labelledby="q1" placeholder="A sentence or two is plenty."></textarea>
+    </fieldset>
+    <fieldset class="step" hidden>
+      <legend>Where could I help?</legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="help" value="Joining your team"><span>Joining your team</span></label>
+        <label class="chip"><input type="radio" name="help" value="Part-time or a project"><span>Part-time or a project</span></label>
+        <label class="chip"><input type="radio" name="help" value="Investing or partnering"><span>Investing or partnering</span></label>
+        <label class="chip"><input type="radio" name="help" value="Something else"><span>Something else</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="step" hidden>
+      <legend>How do I reach you?</legend>
+      <label class="f">Name<input name="name" autocomplete="name" maxlength="120"></label>
+      <label class="f">Email<input name="email" type="email" autocomplete="email" maxlength="200"></label>
+      <label class="f">Company or website <span class="opt">(optional)</span><input name="company" autocomplete="organization" maxlength="200"></label>
+      <label class="hp" aria-hidden="true">Leave this empty<input class="hp-in" name="website" tabindex="-1" autocomplete="off"></label>
+    </fieldset>
+    <p class="err" role="alert" data-err hidden></p>
+    <div class="steps-nav">
+      <button type="submit" class="cta" data-next>Next</button>
+      <button type="button" class="back" data-back hidden>Back</button>
+    </div>
+  </form>
+  <div class="fail" data-fail hidden>
+    <p data-fail-msg></p>
+    <p class="fail-do"><a class="cta" data-mailto href="mailto:alex.buckner@cgoperations.com">Open in email</a><button type="button" class="back" data-copy>Copy note</button></p>
+    <p class="alt">alex.buckner@cgoperations.com</p>
+  </div>
+  <div class="done" data-done hidden tabindex="-1">
+    <p class="thanks">Thank you<span data-who></span>.</p>
+    <p>I’ll be in touch.</p>
+  </div>
+  <div class="base">
+    <p class="foot">Alex Buckner, Brooklyn, New York. All photographs are my own.</p>
+    <button type="button" class="motionbtn" data-motion aria-pressed="false">Pause motion</button>
+  </div>
+  <p class="sign rv" aria-hidden="true">Alex Buckner</p>
+</footer>
+
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script src="motion.js" defer></script>
+<script src="contact.js" defer></script>
+</body>
+</html>
