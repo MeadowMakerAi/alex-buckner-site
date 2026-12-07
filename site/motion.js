@@ -227,6 +227,193 @@
     v.addEventListener('seeked', follow);
   })();
 
+  // 5e. Operations: the record itself, drawn from its real shape with every name left out.
+  // One mark per job, company, licence, person or goal. Lines join jobs that wait on each other.
+  // The specks around it are the licensed New York market. The counts and links come from the record; no text does.
+  (function () {
+    var cv = document.querySelector('[data-record]'), src = document.getElementById('record');
+    if (!cv || !src || !cv.getContext) return;
+    var D; try { D = JSON.parse(src.textContent); } catch (e) { return; }
+    var slide = cv.closest ? cv.closest('.slide') : null, ctx = cv.getContext('2d');
+    var TAU = Math.PI * 2, nodes = [];
+    var INK = '#0B0B0C', RED = '#D43620', ORANGE = '#E8590C', GREY = '#B9B9C0';
+    function N(o) { o.kids = []; nodes.push(o); if (o.parent) o.parent.kids.push(o); return o; }
+    function leaf(n) { return n.type === 'task' || n.type === 'ms'; }
+
+    // ---- the record as one tree
+    var hub = N({ type: 'hub' }), i;
+    var work = N({ type: 'sector', parent: hub }), P = {};
+    var pend = D.P.split(',').map(function (s) { var a = s.split(':'); return { n: +a[0], par: +a[1], done: +a[2] }; });
+    for (var guard = 0; pend.length && guard < 12; guard++) {
+      pend = pend.filter(function (p) {
+        var par = p.par ? P[p.par] : work; if (!par) return true;
+        P[p.n] = N({ type: 'project', parent: par, done: p.done }); return false;
+      });
+    }
+    var loose = N({ type: 'sector', parent: hub, done: D.L });
+    var T = D.T.split(',').map(function (s) {
+      var m = /^([a-z])(L?)(c?)(\d+)$/.exec(s);
+      return N({ type: 'task', s: m[1], late: !!m[2], c: !!m[3], parent: P[+m[4]] || loose });
+    });
+    var goals = N({ type: 'sector', parent: hub });
+    D.M.split(',').forEach(function (s) { N({ type: 'ms', s: s.charAt(0), late: s.length > 1, parent: goals }); });
+    var ents = N({ type: 'sector', parent: hub }), E = [];
+    D.E.forEach(function (e) { E.push(N({ type: e[0] ? 'license' : 'company', solid: !!e[2], parent: e[1] < 0 ? ents : E[e[1]] })); });
+    var people = N({ type: 'sector', parent: hub });
+    for (i = 0; i < D.H[0]; i++) N({ type: 'person', parent: people });
+    for (i = 0; i < D.H[1]; i++) N({ type: 'agent', parent: people });
+    var brands = N({ type: 'sector', parent: hub });
+    for (i = 0; i < D.B; i++) N({ type: 'brand', parent: brands });
+    var WEB = [];
+    D.D.split(',').forEach(function (s) { var a = s.split('-'), A = T[+a[0] - 1], B = T[+a[1] - 1]; if (A && B) WEB.push([A, B]); });
+
+    // ---- layout: one wheel. Structure inside, every job on the rim, the market around it.
+    var MINW = { project: 5, company: 4.4, license: 4.4, person: 4.6, agent: 4.6, brand: 4.4, sector: 10 };
+    function weigh(n) {
+      n.own = n.kids.filter(leaf); n.sub = n.kids.filter(function (k) { return !leaf(k); });
+      n.ownW = n.own.length + (n.done || 0) * 0.2; var w = n.ownW;
+      n.sub.forEach(function (k) { w += weigh(k); });
+      n.count = n.own.length + n.sub.reduce(function (s, k) { return s + (k.count || 0); }, 0);
+      return (n.w = Math.max(w, MINW[n.type] || 1));
+    }
+    weigh(hub);
+    var RIM = 600, STEP = 17, XSTEP = 8, BELT0 = RIM + 46, BELT1 = RIM + 108, WORLD = BELT1 + 26;
+    function RAD(d) { return d <= 0 ? 0 : d === 1 ? 70 : 150 + (d - 2) * 72; }
+    function rank(t) { return t.type === 'ms' ? 5 : t.late ? 0 : (t.s === 'i' || t.s === 's') ? 1 : t.c ? 2 : t.s === 'b' ? 3 : 4; }
+    function fan(n, a0, a1) {
+      var items = n.own.slice().sort(function (x, y) { return rank(x) - rank(y); }), r = RIM, k = 0, j, pad, cap, cnt, a;
+      n.dots = [];
+      while (k < items.length) {
+        pad = 4 / r; cap = Math.max(1, Math.floor((a1 - a0 - 2 * pad) * r / STEP)); cnt = Math.min(cap, items.length - k);
+        for (j = 0; j < cnt; j++, k++) { a = a0 + pad + ((j + 0.5) / cnt) * (a1 - a0 - 2 * pad); items[k].x = Math.cos(a) * r; items[k].y = Math.sin(a) * r; }
+        r -= STEP;
+      }
+      var ex = n.done || 0, e = 0; if (ex && items.length) r -= 1; else if (ex) r += STEP - XSTEP;
+      while (e < ex) {
+        pad = 4 / r; cap = Math.max(1, Math.floor((a1 - a0 - 2 * pad) * r / XSTEP)); cnt = Math.min(cap, ex - e);
+        for (j = 0; j < cnt; j++, e++) { a = a0 + pad + ((j + 0.5) / cap) * (a1 - a0 - 2 * pad); n.dots.push(Math.cos(a) * r, Math.sin(a) * r); }
+        r -= XSTEP;
+      }
+    }
+    function place(n, a0, a1, depth) {
+      n.a = (a0 + a1) / 2; n.r = (depth > 1 && !n.sub.length && !n.ownW) ? RIM - 4 : RAD(depth);
+      n.x = Math.cos(n.a) * n.r; n.y = Math.sin(n.a) * n.r;
+      var unit = (a1 - a0) / n.w, tot = n.ownW + n.sub.reduce(function (s, k) { return s + k.w; }, 0), a = a0 + (n.w - tot) * unit / 2;
+      if (n.ownW > 0) { var ga = a + n.ownW * unit; fan(n, a, ga); a = ga; }
+      n.sub.forEach(function (k) { var ka = a + k.w * unit; place(k, a, ka, depth + 1); a = ka; });
+    }
+    place(hub, -Math.PI / 2 - 0.5, -Math.PI / 2 - 0.5 + TAU, 0);
+    var seed = 7, belt = [];
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    for (i = 0; i < D.K[0] + D.K[1]; i++) { var ba = rnd() * TAU, br = BELT0 + rnd() * (BELT1 - BELT0); belt.push(Math.cos(ba) * br, Math.sin(ba) * br, i < D.K[0] ? 0 : 1); }
+    // Each link bows toward the hub, so long ones cross the middle and short ones hug the rim.
+    WEB.forEach(function (w) { w[2] = (w[0].x + w[1].x) * 0.21; w[3] = (w[0].y + w[1].y) * 0.21; });
+
+    // ---- drawing
+    function size(n) {
+      return n.type === 'task' ? (n.c ? 6.2 : 5) : n.type === 'ms' ? 6 : n.type === 'project' ? 7 + Math.sqrt(n.count) * 1.5
+        : n.type === 'sector' ? 9 : n.type === 'hub' ? 15 : n.type === 'person' || n.type === 'agent' ? 9 : 7.5;
+    }
+    function paint(n) {   // [fill, stroke]
+      if (n.type === 'task') return n.late ? [RED, RED] : (n.s === 'i' || n.s === 's') ? [ORANGE, ORANGE] : n.s === 'b' ? [INK, INK] : n.s === 'd' ? ['#fff', GREY] : ['#fff', INK];
+      if (n.type === 'ms') return n.s === 'h' ? [GREY, GREY] : (n.late || n.s === 'm' || n.s === 'a') ? [RED, RED] : ['#fff', INK];
+      if (n.type === 'company' || n.type === 'license') return n.solid ? [INK, INK] : ['#fff', INK];
+      if (n.type === 'project' || n.type === 'hub' || n.type === 'sector') return [INK, INK];
+      return ['#fff', INK];
+    }
+    function shape(n, x, y, r) {
+      ctx.beginPath();
+      if (n.type === 'company' || n.type === 'agent') ctx.rect(x - r, y - r, 2 * r, 2 * r);
+      else if (n.type === 'license' || n.type === 'ms') { ctx.moveTo(x, y - r * 1.25); ctx.lineTo(x + r * 1.25, y); ctx.lineTo(x, y + r * 1.25); ctx.lineTo(x - r * 1.25, y); ctx.closePath(); }
+      else ctx.arc(x, y, r, 0, TAU);
+    }
+    var W = 0, H = 0, dpr = 1, cx = 0, cy = 0, k = 0.3;
+    function measure() {
+      var box = cv.getBoundingClientRect(); W = box.width; H = box.height; if (!W || !H) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      var R;
+      if (W <= 820) {   // phones: between the running words and the paragraph
+        var tk = slide.querySelector('.ticker'), tx = slide.querySelector('.txt'), top = H * 0.2, bot = H * 0.56, sb = slide.getBoundingClientRect();
+        if (tk) { var spans = tk.querySelectorAll('span'); if (spans.length) top = spans[spans.length - 1].getBoundingClientRect().bottom - sb.top + 10; }
+        if (tx) bot = tx.getBoundingClientRect().top - sb.top - 6;
+        R = Math.max(60, Math.min(W * 0.47, (bot - top) / 2)); cx = W / 2; cy = (top + bot) / 2;
+      } else {          // wider screens: the right half, running a little off the edge
+        R = Math.min(W * 0.3, H * 0.47); cx = Math.min(W * 0.5 + R * 1.2, W - R * 0.6); cy = H * 0.5;
+      }
+      k = R / WORLD;
+    }
+    var grow = 0, rot = 0, pulses = [], nextPulse = 0, order = 0;
+    function draw(now) {
+      if (!W) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(k, k);
+      var g = grow, hair = 1 / k, j, n, c, r;
+      ctx.lineCap = 'round'; ctx.lineWidth = hair;
+      ctx.strokeStyle = 'rgba(11,11,12,.07)';
+      for (j = 2; j <= 5; j++) { ctx.beginPath(); ctx.arc(0, 0, RAD(j) * g, 0, TAU); ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(11,11,12,.14)'; ctx.beginPath(); ctx.arc(0, 0, (RIM + 22) * g, 0, TAU); ctx.stroke();
+      // the market
+      ctx.globalAlpha = Math.min(1, g * 1.2); var bs = Math.max(1.6, 1.1 / k);
+      for (j = 0; j < belt.length; j += 3) { ctx.fillStyle = belt[j + 2] ? '#55555E' : '#A9A9B3'; ctx.fillRect(belt[j] * g - bs / 2, belt[j + 1] * g - bs / 2, bs, bs); }
+      ctx.globalAlpha = 1;
+      // jobs that wait on each other
+      ctx.strokeStyle = 'rgba(11,11,12,.16)'; ctx.lineWidth = hair;
+      ctx.beginPath();
+      for (j = 0; j < WEB.length; j++) { var w = WEB[j]; ctx.moveTo(w[0].x * g, w[0].y * g); ctx.quadraticCurveTo(w[2] * g, w[3] * g, w[1].x * g, w[1].y * g); }
+      ctx.stroke();
+      // the tree
+      ctx.strokeStyle = INK; ctx.lineWidth = hair; ctx.globalAlpha = 0.9; ctx.beginPath();
+      for (j = 0; j < nodes.length; j++) { n = nodes[j]; if (n.parent && !leaf(n)) { ctx.moveTo(n.parent.x * g, n.parent.y * g); ctx.lineTo(n.x * g, n.y * g); } }
+      ctx.stroke(); ctx.globalAlpha = 1;
+      // finished jobs: small grey dots under the open ones
+      ctx.fillStyle = GREY;
+      for (j = 0; j < nodes.length; j++) { n = nodes[j]; if (n.dots) for (var d = 0; d < n.dots.length; d += 2) { ctx.beginPath(); ctx.arc(n.dots[d] * g, n.dots[d + 1] * g, 2.2, 0, TAU); ctx.fill(); } }
+      // every mark
+      ctx.lineWidth = Math.max(1.4, hair * 1.2);
+      for (j = 0; j < nodes.length; j++) {
+        n = nodes[j]; c = paint(n); r = size(n) * (0.55 + 0.45 * g);
+        shape(n, n.x * g, n.y * g, r); ctx.fillStyle = c[0]; ctx.fill(); ctx.strokeStyle = c[1]; ctx.stroke();
+      }
+      // a link lights up, one after another
+      for (j = pulses.length - 1; j >= 0; j--) {
+        var p = pulses[j], t = (now - p.t0) / 1500; if (t >= 1) { pulses.splice(j, 1); continue; }
+        var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, u = 1 - e, q = p.w;
+        ctx.strokeStyle = 'rgba(11,11,12,' + (0.75 * Math.sin(Math.PI * t)).toFixed(3) + ')'; ctx.lineWidth = hair * 1.6;
+        ctx.beginPath(); ctx.moveTo(q[0].x, q[0].y); ctx.quadraticCurveTo(q[2], q[3], q[1].x, q[1].y); ctx.stroke();
+        ctx.fillStyle = INK; ctx.beginPath();
+        ctx.arc(u * u * q[0].x + 2 * u * e * q[2] + e * e * q[1].x, u * u * q[0].y + 2 * u * e * q[3] + e * e * q[1].y, 4.2, 0, TAU); ctx.fill();
+      }
+    }
+
+    // ---- motion: it opens once, then turns very slowly while a link at a time lights up
+    var raf = 0, t0 = 0, last = 0, opened = false;
+    var seen = false;   // the scene is on screen
+    function live() { return !still && !off && seen && slide.classList.contains('cur') && !document.hidden; }
+    function frame(now) {
+      raf = 0;
+      if (!live()) { if (opened) { grow = 1; pulses.length = 0; draw(now); } return; }
+      if (!t0) t0 = now;
+      var dt = Math.min(64, now - (last || now)); last = now;
+      var a = Math.min(1, (now - t0) / 1900); grow = 0.2 + 0.8 * (1 - Math.pow(1 - a, 4)); opened = true;
+      rot += dt * 0.000018;
+      if (a >= 1 && now > nextPulse && WEB.length) { pulses.push({ w: WEB[(order = (order + 37) % WEB.length)], t0: now }); nextPulse = now + 620; }
+      draw(now);
+      raf = requestAnimationFrame(frame);
+    }
+    function kick() { last = 0; if (!raf) raf = requestAnimationFrame(frame); }
+    function settle() { measure(); if (still || off || opened) { grow = 1; opened = true; } draw(performance.now()); kick(); }
+    if (still) { measure(); grow = 1; draw(0); window.addEventListener('resize', function () { measure(); draw(0); }); return; }
+    if (window.MutationObserver) {
+      new MutationObserver(kick).observe(slide, { attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(function () { if (off) { grow = 1; opened = true; } kick(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
+    }
+    if (window.IntersectionObserver) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; kick(); }).observe(cv); else seen = true;
+    document.addEventListener('visibilitychange', kick);
+    window.addEventListener('resize', settle);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(settle);
+    settle();
+  })();
+
   // 5c. One switch in the footer stops everything that moves on its own: the video loops, the reel, the running words.
   var mbtn = document.querySelector('[data-motion]');
   function setOff(v, quiet) {
