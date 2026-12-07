@@ -201,6 +201,32 @@
     document.addEventListener('motionchange', run);
   });
 
+  // 5d. The simulated day: a clock and four counters that follow the film. The numbers were read from the
+  // simulation frame by frame while the film was recorded, so what they show is what the picture shows.
+  (function () {
+    var box = document.querySelector('[data-ledger]'), src = document.getElementById('day-run');
+    if (!box || !src) return;
+    var v = box.parentNode.querySelector('video'), rows = [], out = {}, last = -1;
+    try { rows = JSON.parse(src.textContent); } catch (e) {}
+    if (!v || !rows.length) return;
+    all('[data-ledger] [data-k]').forEach(function (n) { out[n.getAttribute('data-k')] = n; });
+    var KEYS = ['clock', 'filled', 'capped', 'sealed', 'shelved'], RUN = 12.5;   // seconds of film that cover the 24 hours
+    function show(i) {
+      if (i === last) return; last = i;
+      var r = rows[i];
+      KEYS.forEach(function (k, n) { if (out[k]) out[k].textContent = n ? r[n].toLocaleString('en-US') : r[0]; });
+    }
+    // With Reduce Motion on the film never plays: show the end of the day and its numbers.
+    if (still) { v.setAttribute('data-poster', v.getAttribute('data-poster-end')); show(rows.length - 1); return; }
+    function follow() {
+      show(Math.max(0, Math.min(rows.length - 1, Math.floor(v.currentTime / RUN * rows.length))));
+      if (!v.paused && !v.ended) requestAnimationFrame(follow);
+    }
+    show(0);
+    v.addEventListener('play', follow);
+    v.addEventListener('seeked', follow);
+  })();
+
   // 5c. One switch in the footer stops everything that moves on its own: the video loops, the reel, the running words.
   var mbtn = document.querySelector('[data-motion]');
   function setOff(v, quiet) {

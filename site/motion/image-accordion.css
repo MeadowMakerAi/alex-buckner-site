@@ -1,0 +1,79 @@
+/* Image accordion. Tune with the variables on .image-accordion. */
+.image-accordion {
+  --ia-height: clamp(360px, 62vh, 620px);
+  --ia-phone-height: 560px;
+  --ia-gap: 8px;
+  --ia-radius: 14px;
+  --ia-grow: 5;
+  --ia-speed: 300ms;
+  --ia-ease: cubic-bezier(.65, 0, .35, 1);
+  display: flex;
+  gap: var(--ia-gap);
+  height: var(--ia-height);
+}
+.image-accordion > button {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 44px;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ia-radius);
+  background: #222;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: flex-grow var(--ia-speed) var(--ia-ease), transform 150ms cubic-bezier(.22, 1, .36, 1);
+}
+.image-accordion > button:active { transform: scale(.97); }
+.image-accordion > button[aria-expanded="true"] { flex-grow: var(--ia-grow); }
+.image-accordion > button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.image-accordion > button::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / .55));
+  pointer-events: none;
+}
+.image-accordion img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.06);
+  transition: transform var(--ia-speed) cubic-bezier(.22, 1, .36, 1);
+}
+.image-accordion .ia-caption {
+  position: absolute;
+  z-index: 1;
+  left: 20px;
+  right: 20px;
+  bottom: 18px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 200ms cubic-bezier(.22, 1, .36, 1), transform 250ms cubic-bezier(.22, 1, .36, 1);
+}
+.image-accordion > [aria-expanded="true"] img { transform: scale(1); }
+.image-accordion > [aria-expanded="true"] .ia-caption { opacity: 1; transform: none; transition-delay: 80ms; }
+
+@media (hover: hover) and (pointer: fine) {
+  /* keyed on a hovered strip, not the row, so the pointer resting in a gap changes nothing */
+  .image-accordion > button:hover { flex-grow: var(--ia-grow); }
+  .image-accordion:has(> button:hover) > [aria-expanded="true"]:not(:hover) { flex-grow: 1; }
+  .image-accordion > button:hover img { transform: scale(1); }
+  .image-accordion > button:hover .ia-caption { opacity: 1; transform: none; transition-delay: 80ms; }
+  .image-accordion:has(> button:hover) > [aria-expanded="true"]:not(:hover) .ia-caption { opacity: 0; transform: translateY(10px); transition-delay: 0ms; }
+}
+
+/* Phones: a vertical stack, so each strip stays wide enough to read. */
+@media (max-width: 640px) {
+  .image-accordion { flex-direction: column; height: var(--ia-phone-height); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-accordion > button, .image-accordion img, .image-accordion .ia-caption { transition: none; }
+}
