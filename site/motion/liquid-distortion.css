@@ -1,0 +1,56 @@
+/* Liquid distortion. Images stack; the current one shows (also the fallback when WebGL is unavailable). */
+.liquid-distortion {
+  --ld-radius: 14px;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--ld-radius);
+  background: #111;
+}
+.liquid-distortion > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 300ms cubic-bezier(.22, 1, .36, 1);
+}
+.liquid-distortion > img.is-current { opacity: 1; }
+.liquid-distortion > .ld-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 400ms cubic-bezier(.22, 1, .36, 1);
+}
+.liquid-distortion > .ld-canvas.is-ready { opacity: 1; }
+.liquid-distortion > .ld-nav {
+  position: absolute;
+  z-index: 1;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 8px;
+}
+.liquid-distortion .ld-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / .9);
+  color: #16130f;
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(.22, 1, .36, 1);
+}
+.liquid-distortion .ld-nav button:active { transform: scale(.97); }
+.liquid-distortion .ld-nav button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.liquid-distortion .ld-nav svg { width: 20px; height: 20px; }
+@media (prefers-reduced-motion: reduce) {
+  .liquid-distortion > img { transition: none; }
+}
