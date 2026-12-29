@@ -40,7 +40,7 @@ header{border-bottom:1.5px solid;padding:20px 0}
 .key:before{content:"";width:9px;height:9px;display:inline-block;margin-right:9px;background:var(--key)}
 nav{gap:clamp(18px,2.5vw,36px);font-size:15px;font-weight:550}
 nav a{text-decoration:none}
-.lead{font-size:clamp(18px,1.48vw,23px);max-width:78ch;line-height:1.43;letter-spacing:-.02em;margin-bottom:clamp(26px,2.6vw,42px)}
+.lead{font-size:clamp(18px,1.48vw,23px);max-width:70ch;line-height:1.43;letter-spacing:-.02em;margin-bottom:clamp(26px,2.6vw,42px)}
 .split{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(340px,1fr);align-items:start;gap:var(--gap)}
 .plate{background:#f4f4f6;border:1.5px solid var(--ink);border-radius:2px;position:relative;overflow:hidden;aspect-ratio:16/9}
 .plate img,.plate video{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
@@ -57,14 +57,16 @@ button[aria-pressed=true],button[aria-current=true]{text-decoration:underline 3p
 .tags{container-type:size;position:absolute;inset:0;pointer-events:none}
 .tag{position:absolute;left:var(--x);top:var(--y);width:0;height:0}
 .tag:after{content:'';position:absolute;width:8px;height:8px;left:-5px;top:-5px;background:var(--key);border:1.5px solid white;border-radius:50%;outline:1px solid}
-.tag span{font:500 clamp(12px,1vw,15px)/1.25 var(--mono);position:absolute;left:0;bottom:var(--lift);transform:translateX(-50%);padding:3px 7px;white-space:nowrap;background:white;border:1px solid}
+.tag span{font:500 13px/1.25 var(--mono);position:absolute;left:0;bottom:var(--lift);transform:translateX(-50%);padding:3px 7px;white-space:nowrap;background:white;border:1px solid}
 .tag:before{content:'';position:absolute;width:1.5px;height:var(--lift);background:var(--ink);bottom:0;border-right:1px solid white}
+.tags .tag:nth-child(2) span{transform:translateX(-71%)}
+.tags .tag:nth-child(3) span{transform:translateX(-42%)}
 .transport{justify-content:start;border-bottom:1px solid var(--line);min-height:51px;gap:16px}
 .transport input{flex:1;width:0;min-width:0}
 .transport .turn{font:21px Geist;min-width:44px}
 input[type=range]{accent-color:var(--ink);margin:0;cursor:ew-resize;min-height:36px}
 figcaption a{white-space:nowrap}
-figcaption{font-size:15px;line-height:1.48;color:var(--muted);padding-top:13px;max-width:74ch}
+figcaption{font-size:15px;line-height:1.48;color:var(--muted);padding-top:13px;max-width:70ch}
 .facts{border-top:1.5px solid;padding-top:18px}
 .facts p,.story p{margin-top:15px}
 table{border-collapse:collapse;font-size:15px;line-height:1.4;font-variant-numeric:tabular-nums;width:100%;margin:19px 0}
@@ -89,7 +91,7 @@ section{scroll-margin-top:20px}
 #result{font-weight:550;min-height:3em}
 details{border-top:1px solid var(--line);margin-top:24px}
 summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
-details p{font-size:15px;max-width:74ch;margin-bottom:12px}
+details p{font-size:15px;max-width:70ch;margin-bottom:12px}
 #packing .plate{aspect-ratio:1920/968}
 .launch{position:absolute;bottom:4%;left:2.5%;color:white;background:var(--ink);padding:10px 15px;font-weight:600}
 .chapters{border-bottom:1px solid var(--line)}
@@ -98,7 +100,7 @@ footer{border-top:1.5px solid;margin:50px 0 32px;padding-top:20px}
 footer a{padding-block:7px}
 @media(max-width:1080px){
  .split{grid-template-columns:minmax(0,1.55fr) minmax(325px,1fr)}
- .views,.chapters{font-size:12px;gap:12px}
+ .views,.chapters{gap:12px}
  #capacity{gap:38px;grid-template-columns:1fr 1.1fr}
  th,td{font-size:14px}
 }
@@ -110,9 +112,9 @@ footer a{padding-block:7px}
  .story p,.facts p{max-width:66ch}
  .views{gap:24px;font-size:13px}
  .byline{gap:14px}
- .byline .mono{font-size:12px}
+
  #packing .story{grid-row:1}
- .tags .tag:nth-child(2) span{transform:translateX(-74%)}
+
 }
 @media(max-width:680px){
  .byline .mono{display:none}
@@ -122,15 +124,15 @@ footer a{padding-block:7px}
  h1{font-size:clamp(36px,8.4vw,52px);margin-bottom:14px}
  .views{font-family:Geist;font-size:14px;gap:10px;justify-content:space-between}
  .views #start{margin-left:0}
- .transport{gap:8px;font-size:12px}
- .tags .tag:nth-child(2){--lift:27cqh!important}.tags .tag:nth-child(3) span{transform:translateX(-42%)}
- .tag span{font-size:11px;padding:1px 4px}
+ .transport{gap:8px}
+
+ .tag span{font-size:13px;padding:1px 4px}
  .tag:after{width:6px;height:6px;left:-4px;top:-4px}
  .chapters{font-family:Geist;font-size:14px;font-weight:500;gap:8px}
  .launch{font-size:14px;padding:6px 11px}
- footer{font-size:12px;gap:10px;flex-wrap:wrap}
+ footer{gap:10px;flex-wrap:wrap}
  .choices{gap:20px}
- .stamp{font-size:12px}
+
 }
 @media(max-width:480px){
  .views{font-size:13px;gap:6px;min-height:46px}
@@ -145,7 +147,7 @@ footer a{padding-block:7px}
 }
 @media(max-width:370px){
  body{padding:0 13px}
- nav,.chapters,.views,footer{font-size:12px}
+ nav,.chapters,.views{font-size:12px}
  .views{gap:4px}
  th,td{font-size:13px}
 }
@@ -159,7 +161,7 @@ footer a{padding-block:7px}
 </header>
 <main>
 <h1>Should we add a second kettle?</h1>
-<p class="lead">I built a digital twin of a proposed gummy line and simulated four weeks of production. After startup, the larger crew and second kettle produced <strong>4,080 more tins a week</strong>, but output per labor hour fell from 110 tins to 108.</p>
+<p class="lead">I built a digital twin of a proposed gummy line and simulated four weeks of production. After startup, the larger setup produced <strong>4,080 more tins a week</strong>. Output per labor hour fell from 110 tins to 108.</p>
 <section id="floor" class="split" aria-label="Gummy production model">
  <figure>
   <div class="views" role="group" aria-label="View the equipment">
@@ -172,9 +174,9 @@ footer a{padding-block:7px}
   <div id="frame" class="plate">
    <img class="orbit" draggable="false" id="drawing" src="media/floor/floor.webp" alt="The proposed floor with storage at left, two kettles at right and curing space behind the line.">
    <div class="tags" aria-hidden="true" id="tags">
-    <i class="tag" style="--x:15%;--y:34%;--lift:21cqh"><span>Storage</span></i>
-    <i class="tag" style="--x:78%;--y:56%;--lift:35cqh"><span>Kettles</span></i>
-    <i class="tag" style="--x:87%;--y:42%;--lift:28cqh"><span>Curing</span></i>
+    <i class="tag" style="--x:15%;--y:34%;--lift:18cqh"><span>Storage</span></i>
+    <i class="tag" style="--x:78%;--y:56%;--lift:23cqh"><span>Kettles</span></i>
+    <i class="tag" style="--x:87%;--y:42%;--lift:25cqh"><span>Curing</span></i>
    </div>
    <video hidden id="film" playsinline controls muted preload="none" poster="media/floor/floor.webp" src="media/floor/line-study.mp4" aria-label="Silent 26-second comparison of two gummy line layouts"></video>
   </div>
@@ -200,7 +202,7 @@ footer a{padding-block:7px}
     <tr><th scope="row">Tins per labor hour, weeks 2–4</th><td>110</td><td>108</td></tr>
    </tbody>
   </table>
-  <p>I’d stay with one kettle until the margin on additional orders pays for the equipment, 40 extra labor hours a week and space for 80 more curing trays.</p>
+  <p>I’d expand once demand consistently exceeds 13,200 tins a week and the extra margin covers a second kettle, 40 more labor hours a week and space for 80 more curing trays.</p>
   <a class="textlink" href="#capacity">Test a sales forecast ↓</a>
  </div>
 </section>
@@ -367,25 +369,32 @@ tins.ontimeupdate=()=>{
 const periods=document.querySelectorAll('[data-period]');
 const demand=byId('demand'),slider=byId('slider'),result=byId('result');
 const format=n=>n.toLocaleString('en-US'), count=n=>format(n)+(n===1?' tin':' tins');
-let period=1;
+let period=1, announce;
+function report(message){
+ clearTimeout(announce);
+ if(document.activeElement===slider)announce=setTimeout(()=>{result.textContent=message},150);
+ else result.textContent=message;
+}
 function recalc(){
  const [one,two]=period?[13200,17280]:[6720,9600];
  const n=demand.valueAsNumber, valid=demand.validity.valid;
  demand.setAttribute('aria-invalid',String(!valid));
  [one,two].forEach((qty,i)=>{
   byId('out'+(i+1)).textContent=format(qty);
-  byId('met'+(i+1)).textContent=valid?format(Math.min(n,qty)):'—';
-  byId('gap'+(i+1)).textContent=valid?format(Math.max(n-qty,0)):'—';
+  byId('met'+(i+1)).textContent=valid?format(Math.min(n,qty)):'n/a';
+  byId('gap'+(i+1)).textContent=valid?format(Math.max(n-qty,0)):'n/a';
  });
- if(!valid){result.textContent='Enter a whole number of tins from 0 to 9,999,999.';return}
- if(document.activeElement!==slider)slider.max=Math.max(n,20000);
+ if(!valid){report('Enter a whole number of tins from 0 to 9,999,999.');return}
+ if(document.activeElement!==slider||n>Number(slider.max))slider.max=Math.max(n,20000);
  byId('maximum').textContent=format(Number(slider.max));
  slider.value=n;
  slider.setAttribute('aria-valuetext',count(n));
- if(n===0)result.textContent='No orders to fill. Any production would add to stock.';
- else if(n<=one)result.textContent='One kettle covers the forecast'+(n===one?' exactly.':', with capacity for another '+count(one-n)+'.');
- else if(n<=two)result.textContent='The larger setup covers all '+count(n)+'. The smaller one falls short by '+format(n-one)+'.';
- else result.textContent='Even with two kettles, the line falls short by '+count(n-two)+'. I’d check stock on hand before confirming the delivery date.';
+ let message;
+ if(n===0)message='No orders to fill. Any production would add to stock.';
+ else if(n<=one)message='One kettle covers the forecast'+(n===one?' exactly.':', with capacity for another '+count(one-n)+'.');
+ else if(n<=two)message='The larger setup covers all '+count(n)+'. The smaller one falls short by '+format(n-one)+'.';
+ else message='Even with two kettles, the line falls short by '+count(n-two)+'. I’d check stock on hand before confirming the delivery date.';
+ report(message);
 }
 function setPeriod(p){
  period=p;
