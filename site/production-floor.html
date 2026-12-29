@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A digital twin for manufacturing | Alex Buckner</title>
-<meta name="description" content="I used a digital twin to plan material flow, compare production lines and evaluate equipment costs before construction.">
+<title>Building a digital twin | Alex Buckner</title>
+<meta name="description" content="I modeled a proposed facility in 3D to plan material flow and compare staffing, space and throughput across two layouts.">
 <meta name="robots" content="noindex, nofollow">
-<meta property="og:title" content="A digital twin for manufacturing | Alex Buckner">
-<meta property="og:description" content="How I used a 3D model to plan for cGMP, compare layouts and test equipment investments before construction.">
+<meta property="og:title" content="Building a digital twin | Alex Buckner">
+<meta property="og:description" content="How I used a 3D model to plan for cGMP and compare throughput, staffing and space before construction.">
 <meta property="og:image" content="https://alexbuckner.com/media/floor/floor.webp">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -117,7 +117,7 @@ footer{font-size:11px}
 </head>
 <body>
 <header><a href="/">Alex Buckner</a><span>Manufacturing</span></header>
-<h1 id="floor-title">A digital twin for manufacturing</h1>
+<h1 id="floor-title">Building a digital twin</h1>
 <main>
 <section class="viewer" aria-label="Production floor model">
 <div class="tools" role="group" aria-label="Choose a view">
@@ -146,13 +146,13 @@ footer{font-size:11px}
 <div class="switch" role="group" aria-label="Equipment layout"><button data-n="1" aria-pressed="true">One kettle</button><button data-n="2" aria-pressed="false">Two kettles</button></div>
 <span id="staff" class="hint"></span>
 </div>
-<figcaption id="note" aria-live="polite">I measured the space and built a 3D model of the facility and equipment. Before construction, I mapped the flow of people and materials to test my cGMP plan against different layouts.</figcaption>
+<figcaption id="note" aria-live="polite">I measured the space and built a 3D model of the facility and equipment. Mapping the flow of people and materials helped me develop a cGMP plan and compare layouts before construction.</figcaption>
 </figure>
 <a href="#line-studies" class="study-jump">Watch three production studies ↓</a>
 <noscript><a href="media/floor/line-study.mp4">Watch the film</a></noscript>
 </section>
 <aside aria-labelledby="question" id="study">
-<h2 id="question">Throughput and capital planning</h2>
+<h2 id="question">Capacity and staffing</h2>
 <p>I simulated four weeks of gummy production with two layouts. In the second, I kept the same depositor, added a kettle and an operator, and doubled the packing batch from 60 to 120 tins.</p>
 <table aria-label="Four-week production simulation">
 <thead><tr><th scope="col">Simulation</th><th scope="col">1 kettle</th><th scope="col">2 kettles</th></tr></thead>
@@ -164,10 +164,10 @@ footer{font-size:11px}
 <tr><th scope="row">Tins per labor hour, weeks 2–4</th><td>110</td><td>108</td></tr>
 </tbody>
 </table>
-<p>After startup, the second layout produced <strong>4,080 more tins per week</strong> in the simulation. Output per labor hour fell from 110 to 108. I’d invest only if demand could support the extra volume and the margin covered the added labor and equipment.</p>
+<p>After startup, the second layout produced <strong>4,080 more tins per week</strong> in the simulation. Output per labor hour fell from 110 to 108. Before investing, I’d check whether orders for the extra volume could cover the added labor and equipment costs.</p>
 <details>
 <summary>How the model connects to FM Command</summary>
-<p>I linked the 3D model to FM Command, the operations software I built. I can ask an AI agent how a change in the sales forecast would affect purchasing, hours on the line, inventory and margins.</p>
+<p>I linked the 3D model to FM Command, the operations software I built. I can compare a sales forecast with the capacity of each layout and ask an AI agent to check material costs against supplier quotes.</p>
 </details>
 <details>
 <summary>What I’d test on the floor</summary>
