@@ -208,6 +208,7 @@ const retailerData=[
  ['Foodtown · Noll Street, Brooklyn',6.99,'foodBD','Golden Coconut Curry · 12 oz / $8.99','foodT','Terrapin Ridge Garlic Avocado Aioli · 7.75 oz / $6.99','foodG','Graza Fancy Mayo · 12 fl oz / $11.99']
 ];
 function shelfBoard(){
+ const trial=plan({...s,bulk:0,premium:0});
  return `<div class="block" id="shelf"><div class="over">Retail price check · December 28, 2026</div>
  <h2>Where does the jar fit?</h2><p>These grocers already list Brooklyn Delhi. I used a comparable aioli’s package price at each one to test our 8 oz jar. Select a price to use it across the plan.</p>
  <div class="retails">${retailerData.map(([name,price,b,bl,g,gl,k,kl])=>{
@@ -217,7 +218,7 @@ function shelfBoard(){
  ${row('Landed ceiling at 45%',usd(Math.floor(c*100)/100))}<p class="adjust">${gap>0?'Cut at least '+usd(Math.ceil(gap*100)/100)+'/jar to hit target.':usd(-gap)+'/jar of cost headroom.'}</p>
  <button class="selectprice" data-set="price" data-val="${price}" aria-pressed="${s.price===price}">${s.price===price?icon('check')+' Using':'Test'} ${usd(price)}</button></section>`}).join('')}</div>
  <p class="fine">These are online listings. In-store prices need a local shelf check. Prices can vary by ZIP code, offer and fulfillment channel. Sprouts also showed Graza at $8.49 on promotion. Net weight and fluid ounces are different measures. I compare package prices and show each source size. Cost ceilings round down to the nearest cent.</p>
- <div class="two tight"><div><h3>My first test</h3><p>I’d trial the Arkansas jar with sunflower mayo. ${m.unit>8.99*m.channel*.55?'At $8.99, ask for a conversion or packaging concession before booking the run.':'At $8.99, the plan clears the target. Check actual shelf velocity before buying more glass.'} ${m.unit>6.99*m.channel*.55?'At $6.99, test going direct first.':'Even the $6.99 price clears the target on these inputs.'}</p></div>
+ <div class="two tight"><div><h3>My first test</h3><p>I’d start with the Arkansas jar and sunflower mayo. ${trial.unit>8.99*trial.channel*.55?'At $8.99, negotiate the packing fee or jar price before booking the run.':'At $8.99, this combination clears the 45% margin target. Check weekly sales before buying more glass.'} ${trial.unit>6.99*trial.channel*.55?'At $6.99, I’d price a direct sale to the retailer.':'Even the $6.99 price clears the target on these inputs.'}</p></div>
  <div><h3>Your current model</h3>${row('Shelf price for a 45% margin',usd(m.gmPrice(.45)))}${row('Selected shelf price',usd(s.price))}${row('Selected gross margin',pct(m.margin))}
  <p class="fine">Uses ${s.retail}% retail margin, ${s.distribution}% distributor margin and ${s.trade}% trade spend. These are editable assumptions. ${go('economics','Change channel terms')}</p></div></div>
  </div>`
