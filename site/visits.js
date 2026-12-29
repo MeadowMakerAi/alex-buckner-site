@@ -2,11 +2,15 @@
 // Source labels identify a shared document, never an individual recipient.
 (function () {
   'use strict';
-  const page = document.currentScript.dataset.page;
+  if (!['alexbuckner.com', 'www.alexbuckner.com'].includes(location.hostname)) return;
+  if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  if (window.va || document.querySelector('script[src="/_vercel/insights/script.js"]')) return;
+
+  const page = location.pathname.slice(1) || 'home';
   const tags = new URLSearchParams(location.search).getAll('utm_source');
   const sources = ['sc-resume', 'sc-study', 'sc-email', 'sc-letter', 'sc-check'];
   const source = tags.length === 1 && sources.includes(tags[0]) ? tags[0] : null;
-  const labels = { page, source: source || 'untagged' };
+  const attribution = { page, source: source || 'untagged' };
 
   // Vercel includes external referrers independently of its URL filter.
   if (/[?#]/.test(document.referrer) && new URL(document.referrer).origin !== location.origin) return;
@@ -15,7 +19,7 @@
 
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   window.va('beforeSend', event => ({ ...event, url: url.href }));
-  if (source) window.va('event', { name: 'Portfolio referral', data: labels });
+  if (source) window.va('event', { name: 'Portfolio referral', data: attribution });
 
   const script = document.createElement('script');
   script.src = '/_vercel/insights/script.js';
@@ -36,8 +40,30 @@
     if (!event.target.closest(selector)) return;
     document.removeEventListener('click', interact, true);
     document.removeEventListener('change', interact, true);
-    window.va('event', { name: 'Portfolio interaction', data: labels });
+    window.va('event', { name: 'Portfolio interaction', data: attribution });
   }
   document.addEventListener('click', interact, true);
   document.addEventListener('change', interact, true);
+
+  if (location.pathname !== '/brooklyn-delhi') return;
+  const labels = {
+    product: 'Aioli overview', market: 'Market', price: 'Price test',
+    costs: 'Cost plan', 'sell-through': 'Deli pilot', economics: 'Margins',
+    inventory: 'Inventory', production: 'Production', materials: 'Recipe',
+    buying: 'Purchasing', chips: 'Graza chips', graza: 'Graza tasting'
+  };
+  let previous;
+  function recordSection() {
+    // The app renders its active navigation before this deferred listener runs.
+    // Map jumps inside a tab back to the same view, including back/forward.
+    const active = document.querySelector('#nav a[aria-current="page"]');
+    if (!active) return;
+    let key = active.hash.slice(1);
+    if (['chip-retail', 'trial-costs', 'chip-test'].includes(key)) key = 'chips';
+    if (!Object.hasOwn(labels, key) || previous === key) return;
+    previous = key;
+    window.va('event', { name: 'Brooklyn Delhi section', data: { section: labels[key] } });
+  }
+  recordSection();
+  window.addEventListener('hashchange', recordSection);
 })();
