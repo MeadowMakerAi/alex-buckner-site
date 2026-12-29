@@ -100,7 +100,7 @@ const priceLab=(()=>{
   return `<section class="price-lab" id="lab">
    <div class="eyebrow">Achaar Aioli &nbsp; / &nbsp; Price test</div>
    <h1>Shelf price and cost limits</h1>
-   <p class="pl-intro">Compare two sizes with new packaging in Bayonne. Price bids assume 5,760 jars at your current sales pace.</p>
+   <p class="pl-intro">Compare two sizes with new packaging in Bayonne. Each price preset starts with 5,760 jars. Store count and weekly sales determine how long they last.</p>
    <div class="pl-presets" role="group" aria-label="Load a full pricing scenario">${[0,1,2,3,6,4,5].map(i=>`<button data-trial="${i}">${presets[i][0]}</button>`).join('')}${go('costs','Compare bids →','cp-open')}</div>
    <p id="pl-context"></p>
    <div class="pl-grid">
