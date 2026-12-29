@@ -666,14 +666,11 @@ function description(hex) {
   return {
     name: entries.get(hex)?.name || "Custom",
     hex,
-    lettering: reverse(hex) ? cream : "#000000",
-    designerProcessPercentCMYK: hex === samples.blue[1] ? [57.81, 16.41, 0.39, 0] : hex === samples.marigold[1] ? [0, 39.06, 100, 0] : null,
-    pantone: null,
-    approved: false
+    lettering: reverse(hex) ? cream : "#000000"
   };
 }
 function colorList(favorites) {
-  const rows2 = [["Name", "sRGB HEX", "Collection", "Lettering", "Designer C", "Designer M", "Designer Y", "Designer K", "Pantone", "Status", "Favorite"]];
+  const rows2 = [["Name", "sRGB HEX", "Collection", "Lettering", "Status", "Favorite"]];
   for (const hex of /* @__PURE__ */ new Set([...entries.keys(), ...favorites])) {
     const d = description(hex);
     rows2.push([
@@ -681,8 +678,6 @@ function colorList(favorites) {
       hex,
       entries.get(hex)?.groups.join(" / ") || "Custom",
       d.lettering,
-      ...d.designerProcessPercentCMYK || ["", "", "", ""],
-      "",
       "Screen study",
       favorites.has(hex) ? "Yes" : ""
     ]);
@@ -762,7 +757,7 @@ var all = [
 ];
 function downloadCSV(favorites) {
   const a = document.createElement("a");
-  a.download = "Meadow-Maker-Accent-Colors-07.csv";
+  a.download = "Meadow-Maker-Accent-Colors.csv";
   a.href = URL.createObjectURL(new Blob([colorList(favorites)], { type: "text/csv;charset=utf-8" }));
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 3e3);
@@ -1098,7 +1093,7 @@ function mark2() {
   for (const [key, { tile }] of rows) {
     const item2 = state.items[key];
     tile.setAttribute("aria-pressed", String(key === state.selected));
-    tile.querySelector("small").textContent = names[item2.layout] + " \xB7 " + code(photos.get(item2.photo));
+    tile.querySelector("small").textContent = names[item2.layout] + " " + code(photos.get(item2.photo));
   }
   const row2 = rows.get(state.selected), item = current(), photo2 = photos.get(item.photo);
   const used = [...rows.keys()].filter((k) => k !== state.selected);
@@ -1241,16 +1236,16 @@ function exportChoices() {
       cinemaSpacing: item.version
     };
   });
-  const data = { study: "Meadow Maker \xB7 Tin family 08", approved: false, state, records };
-  download(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), "Meadow-Maker-Tin-Family-08.json");
+  const data = { study: "Meadow Maker packaging study", state, records };
+  download(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), "Meadow-Maker-Tin-Family.json");
 }
 async function exportImage() {
   await document.fonts.ready;
   const cols = state.arrangement === "grid" ? 4 : 8, size = cols === 4 ? 770 : 610, h = size + 66;
   const board = surface(size * cols + 96, 172 + h * (8 / cols)), c = board.getContext("2d");
-  c.fillStyle = "#F6F5F1";
+  c.fillStyle = "#FFFFFF";
   c.fillRect(0, 0, board.width, board.height);
-  c.fillStyle = "#162622";
+  c.fillStyle = "#000000";
   c.font = "700 67px Archivo,sans-serif";
   c.fillText("Meadow Maker", 70, 94);
   c.textAlign = "right";
@@ -1264,10 +1259,10 @@ async function exportImage() {
     const item = state.items[key], x = 48 + i % cols * size, y = 120 + Math.floor(i / cols) * h;
     c.drawImage(full, x, y, size, size * 1140 / 1152);
     c.font = "600 36px Geist,sans-serif";
-    c.fillStyle = "#162622";
+    c.fillStyle = "#000000";
     c.fillText(mat.it.name, x + size / 2, y + size + 3);
     c.font = "30px Geist,sans-serif";
-    c.fillStyle = "#50615A";
+    c.fillStyle = "#505159";
     c.fillText(names[item.layout] + "   /   " + code(mat.it.photo) + "   /   " + item.color, x + size / 2, y + size + 46);
     i++;
   }
