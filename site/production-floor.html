@@ -88,7 +88,7 @@ footer{font-size:11px}
 .study-head a,.standalone{font:13px/1.4 var(--mono);white-space:nowrap}
 .lead,.credits p{max-width:68ch}
 .lead{margin:18px 0 30px}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(26px,3.5vw,55px)}
+.pair{display:grid;grid-template-columns:minmax(0,980px);gap:clamp(26px,3.5vw,55px)}
 .pair article{display:flex;flex-direction:column;border-top:1px solid var(--rule)}
 .pair h3{margin:14px 0;font-size:clamp(21px,2.1vw,31px);letter-spacing:-.04em;font-stretch:112%}
 .pair .frame{aspect-ratio:16/9}
@@ -136,7 +136,7 @@ footer{font-size:11px}
 </div>
 <figcaption id="note" aria-live="polite">I measured the space and drew a 2D floor plan. Then I modeled the building, equipment and product components in 3D CAD.</figcaption>
 </figure>
-<a href="#line-studies" class="study-jump">Watch the Vape-Jet and robotic arm studies ↓</a>
+<a href="#line-studies" class="study-jump">Watch the robotic arm study ↓</a>
 <noscript><a href="media/floor/line-study.mp4">Watch the film</a></noscript>
 </section>
 <aside aria-labelledby="question" id="study">
@@ -167,24 +167,11 @@ footer{font-size:11px}
 </main>
 <section id="line-studies" aria-labelledby="studies-title">
   <div class="study-head">
-    <h2 id="studies-title">Two production studies</h2>
+    <h2 id="studies-title">Robotic arm study</h2>
     <a href="#floor-title">Back to floor ↑</a>
   </div>
-  <p class="lead">I followed a tray of 50 units from filling to capping, first with an operator and then with a robotic arm. Both films show excerpts from my 3D simulations with time compressed.</p>
+  <p class="lead">I followed a tray of 50 units from the Vape-Jet filler to the capping press. This film shows a time-compressed excerpt from my 3D simulation.</p>
   <div class="pair">
-    <article aria-labelledby="manual-title" id="operator">
-      <h3 id="manual-title">Vape-Jet line</h3>
-      <div class="frame">
-        <img src="media/floor/operator-study.jpg" alt="An operator carrying a tray from the Vape-Jet filler toward the capping press." loading="lazy">
-        <button class="launch" aria-label="Play the 26-second Vape-Jet operator study"><span class="play">Play 0:26</span></button>
-        <video hidden controls playsinline muted preload="none" aria-label="Vape-Jet production simulation" poster="media/floor/operator-study.jpg" src="media/floor/operator-study.mp4"></video>
-      </div>
-      <div class="steps" role="group" aria-label="Jump to a step on the operator line">
-        <button data-at="0">Load</button><button data-at="4">Fill</button><button data-at="8">Transfer</button><button data-at="15">Caps</button><button data-at="19">To press</button><button data-at="22">Collect</button>
-      </div>
-      <p>I mapped the operator’s route between the filler, the staging rack and the press. Placing 50 caps by hand added 90 seconds per tray in my model. I’d time that step on the floor before investing in faster filling equipment.</p>
-      <a class="standalone" href="media/floor/operator-study.mp4">Open operator film ↗</a>
-    </article>
     <article aria-labelledby="robot-title" id="robot">
       <h3 id="robot-title">Thor robotic arm</h3>
       <div class="frame">
@@ -201,8 +188,8 @@ footer{font-size:11px}
   </div>
   <details class="credits">
     <summary>Study assumptions and model credits</summary>
-    <p>These are separate engineering studies. The operator study assumes 1.8 seconds to position each cap by hand. The arm study uses a proposed 45 mm spacer in place of a 75 mm spacer. The moving guide has other close clearances, including 2 mm above the bodies on entry. Physical fit, handling times and equipment safety still require testing.</p>
-    <p>I rendered these films from my production planner. I adapted the materials, pose and motion of the <a href="https://huggingface.co/datasets/standardbots/simready-thor/tree/e24589a4c162bf87091b5c72547e1eeb0d092aca">Standard Bots Thor model</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The operator uses Microsoft Rocketbox geometry and Quaternius animation with custom workwear and poses. <a href="media/floor/study-credits.txt">Model credits and licenses</a></p>
+    <p>The robotic arm study uses a proposed 45 mm spacer in place of a 75 mm spacer. The moving guide has other close clearances, including 2 mm above the bodies on entry. Physical fit, handling times and equipment safety still require testing.</p>
+    <p>I rendered this film from my production planner. I adapted the materials, pose and motion of the <a href="https://huggingface.co/datasets/standardbots/simready-thor/tree/e24589a4c162bf87091b5c72547e1eeb0d092aca">Standard Bots Thor model</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="media/floor/study-credits.txt">Model credits and licenses</a></p>
   </details>
 </section>
 
