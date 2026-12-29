@@ -1,0 +1,170 @@
+[
+  {
+    "family": "strawberry-jam",
+    "kind": "gummy",
+    "sku": "strawberry-jam-gummies",
+    "base": "/portfolio-studio-assets/data/strawberry-jam.webp",
+    "box": [
+      42,
+      40,
+      648,
+      544
+    ],
+    "width": 1100,
+    "height": 628,
+    "band": [
+      721,
+      357,
+      280,
+      61
+    ],
+    "color": "#F98BBE"
+  },
+  {
+    "family": "peach",
+    "kind": "gummy",
+    "sku": "peach-gummies",
+    "base": "/portfolio-studio-assets/data/peach.webp",
+    "box": [
+      42,
+      40,
+      648,
+      544
+    ],
+    "width": 1100,
+    "height": 628,
+    "band": [
+      721,
+      357,
+      280,
+      61
+    ],
+    "color": "#FAA51B"
+  },
+  {
+    "family": "triple-citrus",
+    "kind": "gummy",
+    "sku": "triple-citrus-gummies",
+    "base": "/portfolio-studio-assets/data/triple-citrus.webp",
+    "box": [
+      42,
+      40,
+      648,
+      544
+    ],
+    "width": 1100,
+    "height": 628,
+    "band": [
+      721,
+      357,
+      280,
+      61
+    ],
+    "color": "#F1E344"
+  },
+  {
+    "family": "lime-ade",
+    "kind": "gummy",
+    "sku": "lime-ade-gummies",
+    "base": "/portfolio-studio-assets/data/lime-ade.webp",
+    "box": [
+      42,
+      40,
+      648,
+      544
+    ],
+    "width": 1100,
+    "height": 628,
+    "band": [
+      721,
+      357,
+      280,
+      61
+    ],
+    "color": "#AEEC46"
+  },
+  {
+    "family": "wild-maine-blueberry",
+    "kind": "gummy",
+    "sku": "wild-maine-blueberry-gummies",
+    "base": "/portfolio-studio-assets/data/wild-maine-blueberry.webp",
+    "box": [
+      42,
+      40,
+      648,
+      544
+    ],
+    "width": 1100,
+    "height": 628,
+    "band": [
+      721,
+      357,
+      280,
+      61
+    ],
+    "color": "#5ABCF7"
+  },
+  {
+    "family": "blackberry",
+    "kind": "gummy",
+    "sku": "blackberry-gummies",
+    "base": "/portfolio-studio-assets/data/blackberry.webp",
+    "box": [
+      42,
+      40,
+      648,
+      544
+    ],
+    "width": 1100,
+    "height": 628,
+    "band": [
+      721,
+      357,
+      280,
+      61
+    ],
+    "color": "#93A0F6"
+  },
+  {
+    "family": "sweet-plum",
+    "kind": "gummy",
+    "sku": "sweet-plum-gummies",
+    "base": "/portfolio-studio-assets/data/sweet-plum.webp",
+    "box": [
+      42,
+      40,
+      648,
+      544
+    ],
+    "width": 1100,
+    "height": 628,
+    "band": [
+      721,
+      357,
+      280,
+      61
+    ],
+    "color": "#C895EE"
+  },
+  {
+    "family": "earl-grey-citrus",
+    "kind": "gummy",
+    "sku": "earl-grey-citrus-gummies",
+    "base": "/portfolio-studio-assets/data/earl-grey-citrus.webp",
+    "box": [
+      42,
+      40,
+      648,
+      544
+    ],
+    "width": 1100,
+    "height": 628,
+    "band": [
+      721,
+      357,
+      280,
+      61
+    ],
+    "color": "#33D3D3"
+  }
+]

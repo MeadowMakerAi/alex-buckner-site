@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data: blob: 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Portfolio Studio | Alex Buckner</title>
+<meta name="description" content="Try the packaging editor I built for Meadow Maker. Change a photograph, layout or color and compare all eight tins together.">
+<meta property="og:title" content="Portfolio Studio | Alex Buckner">
+<meta property="og:description" content="An interactive Meadow Maker packaging study built with my film photography.">
+<meta property="og:image" content="https://alexbuckner.com/portfolio-studio-assets/data/09.webp">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://alexbuckner.com/portfolio-studio">
+<link rel="stylesheet" href="/portfolio-studio-assets/studio.css">
+</head><body>
+<header><div class="wrap line"><div class="tools" id="links"><a href="/">Alex Buckner</a><a href="https://meadowmakerny.com/photographs/">Meadow Maker photographs ↗</a></div>
+<div class="tools"><span id="memory">Local edits only</span><button id="undo" disabled>Undo</button><button class="outline" id="save" disabled>Save choices</button><button id="image" class="action" disabled>Save image</button></div></div></header>
+<main class="wrap">
+<div class="line mast">
+<div><div class="eyebrow">Meadow Maker &nbsp;/&nbsp; Packaging demo</div><h1>Portfolio Studio</h1></div>
+<div class="tools">
+<div class="switch" id="arrangement" role="group" aria-label="Arrange tins"><button data-key="row"><span>Row</span><span>All 8</span></button><button data-key="grid">Grid</button></div>
+<nav class="switch" id="view" aria-label="Camera angle"><button data-key="lid">Lid</button><button data-key="studio">Angle</button><button data-key="waist">Waist</button><button data-key="chest">Chest</button></nav>
+</div></div>
+<p class="intro">I built this editor and connected it to FM Command to compare packaging across a product line.</p>
+<noscript>Turn on JavaScript to try the editor.</noscript>
+<p id="status" role="status">Opening the eight tins…</p>
+<section id="work" aria-busy="true" hidden>
+<div id="lineup" role="group" aria-label="Select a flavor to edit"></div>
+<div class="line help"><p>Choose a tin to change its photograph, layout or color.</p><button id="reset">Reset this tin</button></div>
+<section id="edit" aria-labelledby="flavor">
+<button id="hero" aria-label="Enlarge the selected tin"><canvas></canvas></button>
+<div id="desk">
+<div class="line" id="selection">
+<h2 id="flavor" aria-live="polite"></h2>
+<div class="tools">
+<nav class="switch" id="layout" aria-label="Selected lid layout"><button data-key="cinema">Cinema</button><button data-key="gallery">Gallery</button></nav>
+<select id="version" aria-label="Cinema spacing"><option value="current">Current</option><option value="lower">Lower copy</option><option value="open">More room</option></select>
+<select id="kind" aria-label="Photo window"><option value="edge">Standard</option><option value="inset">Inset</option><option value="whole">Full frame</option></select>
+</div></div>
+<section id="photos" aria-label="Photograph">
+<div class="line"><label for="num">Photo</label><select id="num" aria-label="Photograph"></select><span id="scope"></span></div>
+<div id="rail" role="group" aria-label="Choose a photograph"></div>
+</section>
+<section id="accents" aria-label="Accent color" hidden>
+<div class="accentBar">
+<label class="accentBook"><span>Accent</span><select id="book" aria-label="Color collection"></select></label>
+<div class="accentValue">
+<input type="color" id="wheel" aria-label="Choose a custom color" title="Choose a custom color">
+<span id="colorName" aria-live="polite"></span>
+<input id="hex" aria-label="Accent HEX" maxlength="7" spellcheck="false" autocomplete="off" title="Enter a HEX color">
+<button id="favorite" type="button" aria-label="Add to favorites">☆</button><span id="lettering"></span>
+</div>
+<div class="accentActions"><input type="checkbox" id="hold" hidden><button id="original" type="button">Reset color</button></div>
+</div>
+<div id="chips" role="group" aria-label="Accent swatches"></div>
+<p id="colorWarning" hidden>Browser storage is unavailable. Download this study to keep your selections.</p>
+</section>
+</div></section>
+<details><summary>About this demo</summary>
+<p>These eight tins are packaging concepts. Each keeps its own layout, photograph and color. The angle controls change the view across the whole line.</p>
+<p id="about"></p>
+<p>Your edits stay in this browser. Save image downloads the lineup as a PNG. Save choices downloads the design settings as JSON. The star saves a favorite color.</p>
+<button id="saveMobile" class="outline">Save choices</button>
+<button id="downloadColors">Download colors as CSV</button>
+</details>
+</section>
+<footer class="line"><a href="https://meadowmakerny.com/photographs/">See the photographs and packs ↗</a><span>FM Command &nbsp;/&nbsp; Interactive demo</span></footer>
+</main>
+<dialog id="closeup" aria-labelledby="heading"><div class="line"><h2 id="heading"></h2><button class="action" id="done">Done</button></div><canvas></canvas></dialog>
+<script type="module" src="/portfolio-studio-assets/studio.js"></script>
+</body></html>

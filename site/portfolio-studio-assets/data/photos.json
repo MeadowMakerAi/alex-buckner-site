@@ -1,0 +1,122 @@
+[
+  {
+    "id": "frame-01",
+    "n": 101,
+    "code": "01",
+    "name": "Photo 01 · Noble Beast",
+    "alt": "A brown cow on a rocky ledge below the snowcapped Andes",
+    "w": 980,
+    "h": 825,
+    "url": "/portfolio-studio-assets/data/01.webp"
+  },
+  {
+    "id": "frame-07",
+    "n": 107,
+    "code": "02",
+    "name": "Photo 02 · Good Company",
+    "alt": "Black-and-white photograph of a crowd in the shade of a spreading tree",
+    "w": 885,
+    "h": 745,
+    "url": "/portfolio-studio-assets/data/07.webp"
+  },
+  {
+    "id": "frame-03",
+    "n": 103,
+    "code": "03",
+    "name": "Photo 03 · Cherry Picked",
+    "alt": "A green pickup parked under a tree full of pink blossoms",
+    "w": 980,
+    "h": 825,
+    "url": "/portfolio-studio-assets/data/03.webp"
+  },
+  {
+    "id": "frame-16",
+    "n": 11,
+    "code": "04",
+    "name": "Photo 04 · Big Backyard",
+    "alt": "A little white chapel with a red roof below jagged peaks",
+    "w": 1280,
+    "h": 1033,
+    "url": "/portfolio-studio-assets/data/16.webp"
+  },
+  {
+    "id": "frame-17",
+    "n": 7,
+    "code": "05",
+    "name": "Photo 05 · The Landlord",
+    "alt": "An orange and white cat in a sunlit window",
+    "w": 1280,
+    "h": 1044,
+    "url": "/portfolio-studio-assets/data/17.webp"
+  },
+  {
+    "id": "frame-12",
+    "n": 112,
+    "code": "06",
+    "name": "Photo 06 · Southern Exposure",
+    "alt": "Yellow and peach houses in the afternoon light in Menton",
+    "w": 1971,
+    "h": 1659,
+    "url": "/portfolio-studio-assets/data/12.webp"
+  },
+  {
+    "id": "frame-18",
+    "n": 10,
+    "code": "07",
+    "name": "Photo 07 · This Seat’s Taken",
+    "alt": "A red metal chair tucked under a towering aloe plant",
+    "w": 1044,
+    "h": 1280,
+    "url": "/portfolio-studio-assets/data/18.webp"
+  },
+  {
+    "id": "frame-09",
+    "n": 109,
+    "code": "08",
+    "name": "Photo 08 · Peak Season",
+    "alt": "Clouds drifting over a snow-covered mountain peak in the Andes",
+    "w": 980,
+    "h": 825,
+    "url": "/portfolio-studio-assets/data/09.webp"
+  },
+  {
+    "id": "frame-04",
+    "n": 104,
+    "code": "09",
+    "name": "Photo 09 · Do Not Disturb",
+    "alt": "Sunlight falling on a figure hidden beneath a white sheet",
+    "w": 885,
+    "h": 745,
+    "url": "/portfolio-studio-assets/data/04.webp"
+  },
+  {
+    "id": "frame-19",
+    "n": 20,
+    "code": "10",
+    "name": "Photo 10 · Beauty in the Mundane",
+    "alt": "Pink flowers along a whitewashed lane",
+    "w": 1280,
+    "h": 1028,
+    "url": "/portfolio-studio-assets/data/19.webp"
+  },
+  {
+    "id": "frame-20",
+    "n": 9,
+    "code": "11",
+    "name": "Photo 11 · We’ll Catch the Next One",
+    "alt": "A blue dome overlooking a bay full of sailboats",
+    "w": 1280,
+    "h": 1021,
+    "url": "/portfolio-studio-assets/data/20.webp"
+  },
+  {
+    "id": "frame-11",
+    "n": 111,
+    "code": "12",
+    "name": "Photo 12 · Last Light",
+    "alt": "A peach-colored cloud above a dark ridge in the Andes",
+    "w": 1599,
+    "h": 1346,
+    "url": "/portfolio-studio-assets/data/11.webp"
+  }
+]
