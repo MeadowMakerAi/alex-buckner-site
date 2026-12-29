@@ -508,10 +508,10 @@ p{letter-spacing:.01em;line-height:1.54}
  .cp-channel .row{font-size:.86rem}
 }
 @media print{
- .cp-print .cp-table{font-size:10.5pt}
- .cp-print .cp-table td,.cp-print .cp-table th{padding:4pt}
+ .cp-print .cp-table{font-size:10.25pt}
+ .cp-print .cp-table td,.cp-print .cp-table th{padding:3.5pt}
  .cp-print .cp-table thead th{font-size:14pt}
- .cp-print p{font-size:10pt;margin:7pt 0;line-height:1.32}
+ .cp-print p{font-size:10pt;margin:6pt 0;line-height:1.3}
  .cp-print h3{margin:10pt 0 0}
 }
 
@@ -524,3 +524,5 @@ p{letter-spacing:.01em;line-height:1.54}
  #lab .pl-presets{grid-template-columns:repeat(2,minmax(0,1fr))}
  .cp-open{font-size:1.03rem}
 }
+
+.cp-table td{overflow-wrap:anywhere}

@@ -263,10 +263,20 @@ const priceLab=(()=>{
  function compare(){
   const bids=[6,4,5].map(i=>{
    const p=scenario(i,volume),x=solve(p),z=retailPlan.preview(p,x);
-   const maxFee=p.fee+z.guard/z.sold*z.stock/x.run.fill;
-   return {...z,i,maxFee};
+   // A bid changes the cost of the entire run, including any jars lost in transit.
+   const room=z.guard/z.sold*z.stock;
+   const maxFee=p.fee+room/x.run.fill,maxMayo=p.emulsion+room/x.run.lines[0].need;
+   return {...z,i,maxFee,maxMayo};
   });
   const [promo,target,stretch]=bids;
+  // Equal support budgets cancel. Keep deli purchases flat and add the
+  // incremental sales to the shelf only. No replenishment inside the test.
+  for(const z of bids){
+   z.lift=z.profit>0?promo.profit/z.profit-1:null;
+   z.needed=z.lift===null?null:Math.ceil(promo.sold*(1+z.lift)-1e-8);
+   z.shelfRate=z.needed===null||z.needed>z.stock?null:
+    Math.ceil(100*(z.needed-promo.extra)/(z.w*z.p.stores)-1e-8)/100;
+  }
   const original=solve(scenario(1)),ref=original.sizes[0];
   const standard=scenario(1,volume);
   const unchanged=retailPlan.preview(standard,solve(standard));
@@ -282,8 +292,8 @@ const priceLab=(()=>{
   Object.assign(urls,refs);
   return `<section class="price-lab" id="cost-plan">
    <div class="eyebrow">Achaar Aioli &nbsp; / &nbsp; 8 oz cost plan</div>
-   <h1>A lower shelf price</h1>
-   <p class="pl-intro">Start at $8.99 and offer $7.99 on promotion. Test $8.49 as an everyday price with the same recipe and production costs.</p>
+   <h1>Shelf price and batch size</h1>
+   <p class="pl-intro">Compare an $8.99 shelf price and $7.99 promotion with an everyday price of $8.49. Both use the same recipe and production costs.</p>
    <div class="cp-volume"><h3>Jars per run</h3>
     <div class="pl-presets" role="group" aria-label="Compare run sizes in jars">${lots.map(n=>`<button data-volume="${n}">${num(n*6)}</button>`).join('')}</div>
    </div>
@@ -298,7 +308,7 @@ const priceLab=(()=>{
   return `<p>Public listings checked December 29, 2026. Prices vary by location and promotion. Brooklyn Delhi’s internal costs and sales data are unknown.</p>
    <p>${link('ark','8 oz glass')} ships from Lancaster to Bayonne. At 6,000 lids, ${link('gold','gold 70-450')} costs $175 per thousand and ${link('copper','copper')} costs $155. Verify liner, seal, process, color and lid freight. Use manufacturer drawings and test fills before ordering.</p>
    <p>A ${link('veganMayo','commercial vegan mayo')} uses 70% oil. At that share, 5,760 jars would need about 49 pails of oil, 35 lb each. WebstaurantStore lists ${link('highOleic','high-oleic sunflower')} at $63.11 and ${link('pressed','expeller-pressed non-GMO canola')} at $53.72 per pail for 20–59 pails. That spread is about $0.41 per kg of mayo.</p>
-   <p>The oil comparison sizes a bid request. Sunflower oil alone at that rate would cost $2.78 per kg of mayo. Confirm both delivered mayo bids, then test flavor and stability. Only finished mayo enters costs. Brooklyn Delhi already lists canola in its ${link('product','garlic achaar')}.</p>
+   <p>Use the oil spread to negotiate. Sunflower oil alone at that rate would cost $2.78 per kg of mayo. Confirm both delivered mayo bids, then test flavor and stability. Only finished mayo enters costs. Brooklyn Delhi already lists canola in its ${link('product','garlic achaar')}.</p>
    <p>${link('faireFees','Faire Direct')} assumes qualifying accounts and a 30-day payout. Allow 2.4% plus 30¢ per order and $3 for picking, packing and net delivery. Verify actual shipping costs at each order size. Trade covers funded markdowns once. Excludes storage, development, verification, returns, brokers and overhead.</p>`;
  }
  function grid(d,print=false){
@@ -317,16 +327,17 @@ const priceLab=(()=>{
    ${line('After service',z=>pct(z.service))}
    ${line('After support',z=>percent(z),'cp-strong')}
    ${line('Per jar¹',z=>usd(z.profit-z.spend/z.sold))}
-   ${line('Sales lift²',z=>z.i===6?'Base':z.profit<=0?'—':pct(d.promo.profit/z.profit-1))}
+   ${line('Sales lift²',z=>z.i===6?'Base':z.lift===null?'Loss':z.shelfRate===null?'Stock cap':pct(z.lift))}
    ${line('Max fill at 45%',z=>bid(z.maxFee))}
+   ${line('Max mayo / kg',z=>bid(z.maxMayo))}
    ${print?'':line('Edit in price test',z=>`<button data-bid="${z.i}" aria-label="Load ${usd(z.p.price)} in price test">Load<span aria-hidden="true"> →</span></button>`,'cp-action')}
    </tbody></table>`;
  }
  function assumptions(){
-  return `Faire Direct · 35% retail margin · 6% trade · 30% of jars on sale. Each bid assumes a copper lid and 36 jars per order.`;
+  return `Faire Direct · 35% retail margin · 6% trade · 30% of jars on sale. Assume a copper lid and 36 jars per order.`;
  }
  function support(z){
-  return `¹ Contribution per jar after service and ${usd(z.spend)} in deli support across ${num(z.sold,Number.isInteger(z.sold)?0:1)} projected sales in ${z.w} weeks. Max fill holds other costs fixed.${z.c.short?' Includes a three-case shortage.':''} ² Extra unit sales needed to match the $8.99 bid’s total contribution at the same support budget.`;
+  return `¹ Contribution per jar after service and ${usd(z.spend)} in deli support across ${num(z.sold,Number.isInteger(z.sold)?0:1)} projected sales in ${z.w} weeks. Both bid limits target 45%, changing one cost at a time.${z.c.short?' Short by '+num(z.c.short)+' six-packs.':''} ² Extra sales to match $8.99 at fixed support. A stock cap means the run is too small.`;
  }
  function demand(z){
   return `Shelf demand of ${num(z.p.velocity,1)} jars a week per store across ${num(z.p.stores)} ${z.p.stores===1?'store':'stores'} implies ${num(z.baseWeeks,1)} weeks of stock. An eight-week run needs ${num(Math.ceil(z.stock/(8*z.p.velocity)))} stores.`;
@@ -338,8 +349,9 @@ const priceLab=(()=>{
  }
  function pace(d){
   const z=d.target;
-  return z.profit<=0?'Unit contribution is negative. Reprice before testing demand.':
-   `To match the $8.99 bid, weekly sales at $8.49 must rise from ${num(z.p.velocity,1)} to ${num(Math.ceil(z.p.velocity*d.promo.profit/z.profit*100)/100,2)} jars per store. Compare paid sales and reorders at both prices.`;
+  if(z.lift===null)return 'Each jar loses money. Review costs before testing demand.';
+  if(z.shelfRate===null)return `Matching the $8.99 contribution at $8.49 takes ${num(z.needed)} sales. Only ${num(z.stock)} jars are available.`;
+  return `With deli sales fixed, matching $8.99 at $8.49 takes ${num(z.needed)} sales. Weekly shelf sales must rise from ${num(z.p.velocity,1)} to ${num(z.shelfRate,2)} jars per store.${z.shelfRate>inputs.velocity[2]?' That exceeds the test range.':''}`;
  }
  function analysis(d){
   const {target:z,stretch:k,original:o,ref,scale,feeCut,lidCut}=d;
@@ -388,11 +400,11 @@ const priceLab=(()=>{
      ${changed('Canola mayo bid',z.v.recipe-k.v.recipe)}
      ${changed('Fill fee from 38¢ to 32¢',z.v.conversion-k.v.conversion)}
      ${row('$7.99 target cost',usd(k.v.cost,3),'total')}
-     <p>At $7.99 with the $8.49 cost structure, contribution after service is ${pct(same.sizes[0].margin)}. The stretch bid combines a cheaper base with a lower fill fee. All rates require confirmation.</p>
+     <p>At $7.99 with the $8.49 cost structure, contribution after service is ${pct(same.sizes[0].margin)}. The stretch bid assumes a lower fill rate and cheaper mayo. At the listed pail price, sunflower oil alone would cost $2.78 per kg of mayo. Verify bulk pricing first.</p>
     </section>
    </div>
    <h3>Price per ounce</h3>
-   <p>The Fresh Market lists Brooklyn Delhi’s ${link('freshBD','mango chutney')} at $8.99 for 9 oz ($1.00/oz) and ${link('freshMasala','tikka masala')} at $8.99 for 12 oz ($0.75/oz). ${link('freshT','Terrapin Ridge garlic aioli')} is $8.99 for 7.75 oz ($1.16/oz). At $7.99, our 8 oz jar matches the chutney per ounce.</p>
+   <p>The Fresh Market lists Brooklyn Delhi’s ${link('freshBD','mango chutney')} at $8.99 for 9 oz ($1.00/oz) and ${link('freshMasala','tikka masala')} at $8.99 for 12 oz ($0.75/oz). ${link('freshT','Terrapin Ridge garlic aioli')} is $8.99 for 7.75 oz ($1.16/oz). At $7.99, the proposed 8 oz jar matches the chutney per ounce.</p>
    <p>Brooklyn Delhi sells ${link('product','roasted garlic achaar')} directly at $12 for 9 oz ($1.33/oz). The $9.99 example in Purchasing is a separate distribution scenario.</p>`;
  }
  function bindCosts(){
@@ -400,7 +412,7 @@ const priceLab=(()=>{
   function updateCosts(){
    const d=compare();
    root.querySelectorAll('[data-volume]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.volume===volume));
-   $('cp-results').innerHTML=`<p class="cp-caption">${assumptions()} Costs are bid targets.</p>${analysis(d)}`;
+   $('cp-results').innerHTML=`<p class="cp-caption">${assumptions()} Costs need quotes.</p>${analysis(d)}`;
    $('live').textContent=num(volume*6)+' jars. '+decision(d);
   }
   root.addEventListener('click',e=>{
@@ -419,7 +431,7 @@ const priceLab=(()=>{
    ${grid(d,true)}
    <p>${support(z)}</p>
    <h3>What to quote</h3>
-   <p>${decision(d)} Compare delivered sunflower and canola mayo bids. The $7.99 bid assumes a 32¢ fill.</p>
+   <p>${decision(d)} Confirm delivered mayo costs for both oils. The $7.99 bid assumes a 32¢ fill.</p>
    <h3>When to scale</h3>
    <p>${demand(z)} ${pace(d)}</p>
    <p>Assumes $425 setup, 96% yield, 1.5% rejects and $3 net delivery and handling per order. Excludes overhead, development, storage and returns. <a href="https://alexbuckner.com/brooklyn-delhi#costs">Cost model and sources</a></p>
