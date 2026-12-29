@@ -193,8 +193,8 @@ p{letter-spacing:.01em;line-height:1.54}
 .jar-detail .fit-head{margin-top:0}
 .jar-detail .fine+.fit-head{margin-top:2rem}
 .jar-detail .shipment a{text-decoration:underline;text-underline-offset:3px}
-@media(max-width:440px){
- .jar-offer .order-list .row{display:flex;font-size:.94rem;gap:3px}
- .jar-offer .order-list .row b{font-size:.94rem}
+@media(max-width:580px){
+ .jar-offer .order-list .row{display:block}
+ .jar-offer .order-list .row b{display:block;text-align:left;font-size:1rem}
  .jar-detail .fields p.fine{grid-column:1/-1}
 }
