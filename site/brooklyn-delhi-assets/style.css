@@ -187,3 +187,14 @@ p{letter-spacing:.01em;line-height:1.54}
 @media(max-width:440px){.jar-offer .list-tag span{display:block}.jar-offer .list-tag{font-size:1.45rem}.jar-offer .row b{text-align:left}}
 
 .bid-break button.link{max-width:100%;white-space:normal;text-align:left;line-height:1.4}.bid-break button.link svg{flex-shrink:0}
+
+.jar-detail .shipment h3{margin-top:1.35rem}
+.jar-detail .fields p.fine{margin:0;line-height:1.32}
+.jar-detail .fit-head{margin-top:0}
+.jar-detail .fine+.fit-head{margin-top:2rem}
+.jar-detail .shipment a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:580px){
+ .jar-offer .order-list .row{display:block}
+ .jar-offer .order-list .row b{display:block;text-align:left;font-size:1rem}
+ .jar-detail .fields p.fine{grid-column:1/-1}
+}
