@@ -526,3 +526,107 @@ p{letter-spacing:.01em;line-height:1.54}
 }
 
 .cp-table td{overflow-wrap:anywhere}
+
+/* Both products remain visible when opening a link to a specific model. */
+#concepts{display:flex;align-items:stretch;gap:8px}
+#concepts a{display:flex;align-items:center;gap:10px;padding:4px 12px 4px 4px;font:700 1.1rem/1 var(--narrow);letter-spacing:.015em;text-transform:uppercase;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;white-space:nowrap}
+#concepts a[aria-current],#concepts a:hover{color:var(--red);border-color:var(--red)}
+#concepts a img{height:39px;width:39px;object-fit:cover;border-radius:3px}
+#concepts a+a img{width:52px}
+#nav{position:relative}
+#nav.chip-tabs{justify-content:start;gap:clamp(20px,4.5vw,76px)}
+#nav a{font-size:clamp(1rem,1.5vw,1.34rem)}
+.chip-feature{display:flex;align-items:center;gap:16px;text-decoration:none}
+.chip-feature img{width:26%;max-width:148px;border-radius:5px}
+.chip-feature b{display:block;font:700 1.38rem/1.15 var(--narrow);text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}
+.chip-feature span span{display:block;margin-top:4px;font-size:1rem;font-weight:600}
+.chip-feature:hover b{color:var(--red)}
+.chip-page{display:grid;grid-template-columns:41fr 55fr;align-items:start;column-gap:4%}
+.chip-page>*{grid-column:1/-1;min-width:0}
+.chip-page>.chip-intro{grid-column:1}
+.chip-intro h1{margin-top:14px;font-size:clamp(3.5rem,5.5vw,5.35rem)}
+.chip-intro h1 em{color:var(--red);font-style:normal}
+.chip-intro p,.chip-call p{font-size:1.1rem;line-height:1.45}
+.chip-page>#chip-film{grid-column:2;align-self:center;margin:0}
+.chip-return{border-top:1px solid var(--line);padding-top:12px;display:grid;margin:15px 0 10px;gap:4px}
+.chip-return b{font:700 1.15rem/1.1 var(--narrow);text-transform:uppercase;color:var(--muted)}
+.chip-return strong{font:400 2.85rem/1.1 var(--serif);color:var(--green)}
+.chip-return span{font-size:.98rem}
+.chip-call{display:grid;grid-template-columns:34% 1fr;align-items:center;gap:4%;padding:24px 0;border-block:1.5px solid var(--ink);margin:32px 0 0}
+.chip-call p{margin:0}
+.chip-call h2{margin:0;font-size:clamp(2rem,3vw,3.2rem)}
+.chip-live{display:grid;grid-template-columns:1fr 1fr;gap:5%;margin:12px 0 0}
+.chip-page .pitch,.chip-page .block,.chip-page .edge{margin-top:35px}
+.chip-page .block>p{max-width:76ch}
+.chip-page .block,.chip-page .edge,#packers{scroll-margin-top:18px}
+.chip-page .block:focus,.chip-page .edge:focus,#packers:focus{outline:none}
+.chip-page summary{font-weight:600;color:var(--green);cursor:pointer}
+.chip-page #chip-inputs{margin:10px 0 20px;padding:12px 0;border-bottom:1px solid var(--line)}
+.chip-page #chip-inputs[open] summary{margin-bottom:15px}
+.factory{display:inline-block;margin:5px 0 18px}
+@media(max-width:1180px){
+ .bar .by{display:none}
+ #concepts a{font-size:1rem}
+ #nav a{font-size:1rem}
+}
+@media(max-width:940px){
+ .bar{gap:10px}
+ #concepts a img,#concepts a+a img{width:34px;height:34px}
+ .bar .primary{padding-inline:12px}
+ #concepts a{gap:6px}
+}
+@media(max-width:850px){
+ .bar{flex-wrap:wrap;height:auto;min-height:0;gap:0 10px;padding-block:12px}
+ #concepts{order:9;flex-basis:100%;margin-top:12px;display:grid;grid-template-columns:41fr 59fr}
+ #concepts a{justify-content:center;padding:3px 6px;gap:8px;font-size:1.1rem}
+ #concepts a+a img{width:44px}
+ #nav a{height:44px;font-size:1.1rem}
+ .chip-page,.chip-live,.chip-call{display:block}
+ .chip-page>#chip-film{margin-top:18px}
+ .chip-call{margin-top:18px;padding:16px 0}
+ .chip-call h2{margin-bottom:10px}
+ .chip-intro h1{font-size:clamp(3rem,11.8vw,4.2rem)}
+ .chip-intro p,.chip-call p{font-size:1rem}
+ .chip-return{grid-template-columns:auto 1fr;gap:5px 12px;align-items:center}
+ .chip-return b{grid-column:1/-1}
+ .chip-return strong{font-size:2rem}
+ .chip-return span{font-size:.9rem}
+ .chip-feature span span{font-size:.9rem}
+}
+@media(max-width:400px){
+ #concepts{gap:6px}
+ #concepts a{font-size:1rem;gap:6px;padding:3px}
+ #concepts a img{width:30px;height:32px}
+ #concepts a+a img{width:38px}
+ .bar{gap:0 7px}
+}
+@media(max-width:350px){
+ #concepts a{font-size:.94rem}
+ #concepts a+a img{width:28px}
+ .bar .primary{font-size:.69rem;padding-inline:6px}
+}
+.chip-page .link,.factory,.st-report .link{white-space:normal}
+.jar-offer .supplier-detail{grid-column:1/-1;margin:8px 0 12px}
+.supplier-detail summary{color:var(--green);font-weight:550;cursor:pointer;font-size:.98rem}
+.supplier-detail[open] summary{margin-bottom:10px}
+.nav-group{display:contents}
+#nav a .short-name{display:none}
+@media(max-width:850px){
+ #nav,#nav.chip-tabs{display:block;overflow:visible}
+ #nav .nav-group{display:flex;justify-content:space-between}
+ #nav .nav-group+.nav-group{border-top:1px solid var(--line)}
+ #nav a{font-size:clamp(.87rem,4.13vw,1.12rem);height:38px}
+ #nav a .short-name{display:inline}
+ #nav a .wide-name{display:none}
+ #nav a[aria-current]::after{height:2px}
+ .chip-page .link{font-size:1rem}
+ #chip-retail .scrolltable{max-width:100%}
+}
+@media(max-width:360px){
+ #nav a{font-size:4vw}
+}
+.chip-page .block,.chip-page .edge,#packers{scroll-margin-top:78px}
+@media(max-width:850px){
+ #packers{scroll-margin-top:98px}
+ .chip-page .block,.chip-page .edge{scroll-margin-top:58px}
+}

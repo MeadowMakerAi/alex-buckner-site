@@ -100,7 +100,7 @@ const priceLab=(()=>{
   return `<section class="price-lab" id="lab">
    <div class="eyebrow">Achaar Aioli &nbsp; / &nbsp; Price test</div>
    <h1>Shelf price and cost limits</h1>
-   <p class="pl-intro">Compare both sizes with fresh packaging in Bayonne. The three price bids use 5,760 jars and keep your store count and sales pace.</p>
+   <p class="pl-intro">Compare two sizes with new packaging in Bayonne. Each price preset starts with 5,760 jars. Store count and weekly sales determine how long they last.</p>
    <div class="pl-presets" role="group" aria-label="Load a full pricing scenario">${[0,1,2,3,6,4,5].map(i=>`<button data-trial="${i}">${presets[i][0]}</button>`).join('')}${go('costs','Compare bids →','cp-open')}</div>
    <p id="pl-context"></p>
    <div class="pl-grid">
@@ -293,7 +293,7 @@ const priceLab=(()=>{
   return `<section class="price-lab" id="cost-plan">
    <div class="eyebrow">Achaar Aioli &nbsp; / &nbsp; 8 oz cost plan</div>
    <h1>Shelf price and batch size</h1>
-   <p class="pl-intro">Compare an $8.99 shelf price and $7.99 promotion with an everyday price of $8.49. Both use the same recipe and production costs.</p>
+   <p class="pl-intro">Compare $8.99 with a $7.99 promotion against $8.49 every day. Both bids use the same production costs.</p>
    <div class="cp-volume"><h3>Jars per run</h3>
     <div class="pl-presets" role="group" aria-label="Compare run sizes in jars">${lots.map(n=>`<button data-volume="${n}">${num(n*6)}</button>`).join('')}</div>
    </div>
@@ -337,7 +337,7 @@ const priceLab=(()=>{
   return `Faire Direct · 35% retail margin · 6% trade · 30% of jars on sale. Assume a copper lid and 36 jars per order.`;
  }
  function support(z){
-  return `¹ Contribution per jar after service and ${usd(z.spend)} in deli support across ${num(z.sold,Number.isInteger(z.sold)?0:1)} projected sales in ${z.w} weeks. Both bid limits target 45%, changing one cost at a time.${z.c.short?' Short by '+num(z.c.short)+' six-packs.':''} ² Extra sales to match $8.99 at fixed support. A stock cap means the run is too small.`;
+  return `¹ Contribution per jar after service and ${usd(z.spend)} in deli support across ${num(z.sold,Number.isInteger(z.sold)?0:1)} projected sales in ${z.w} weeks. Both bid limits target 45%, changing one cost at a time.${z.c.short?' Short by '+num(z.c.short)+' six-packs.':''} ² Extra sales to match $8.99 at fixed support. “Stock cap” means demand exceeds supply.`;
  }
  function demand(z){
   return `Shelf demand of ${num(z.p.velocity,1)} jars a week per store across ${num(z.p.stores)} ${z.p.stores===1?'store':'stores'} implies ${num(z.baseWeeks,1)} weeks of stock. An eight-week run needs ${num(Math.ceil(z.stock/(8*z.p.velocity)))} stores.`;
@@ -351,7 +351,7 @@ const priceLab=(()=>{
   const z=d.target;
   if(z.lift===null)return 'Each jar loses money. Review costs before testing demand.';
   if(z.shelfRate===null)return `Matching the $8.99 contribution at $8.49 takes ${num(z.needed)} sales. Only ${num(z.stock)} jars are available.`;
-  return `With deli sales fixed, matching $8.99 at $8.49 takes ${num(z.needed)} sales. Weekly shelf sales must rise from ${num(z.p.velocity,1)} to ${num(z.shelfRate,2)} jars per store.${z.shelfRate>inputs.velocity[2]?' That exceeds the test range.':''}`;
+  return `With deli sales fixed, matching the $8.99 contribution at $8.49 takes ${num(z.needed)} sales. Weekly shelf sales must rise from ${num(z.p.velocity,1)} to ${num(z.shelfRate,2)} jars per store.${z.shelfRate>inputs.velocity[2]?' That exceeds the test range.':''}`;
  }
  function analysis(d){
   const {target:z,stretch:k,original:o,ref,scale,feeCut,lidCut}=d;
@@ -364,15 +364,16 @@ const priceLab=(()=>{
   return `<div class="cp-grid">
     <section>${grid(d)}
      <p class="pl-note">${support(z)}</p>
-     <p class="pl-note">Load a bid to update the price test, deli forecast, inventory and next run.</p>
+     <p class="pl-note">Loading a bid updates margins, inventory and the next run.</p>
     </section>
     <section class="cp-advice">
-     <h2>Bid limits</h2>
+     <h2>Before placing an order</h2>
+     <p>${demand(z)} ${z.baseWeeks>8?'Secure orders before booking this volume.':'Check line capacity and lead times.'}</p>
      <p><b>At $8.99, a 48¢ fill, gold lid and 24-jar orders yield ${pct(d.unchanged.after)} after support. The copper lid, 38¢ fill and 36-jar orders bring that to ${pct(d.promo.after)}.</b></p>
      <p>${decision(d)}</p>
-     <p>A $1 discount on 30% of jars uses 30¢ of the 35¢ per-jar trade budget at $8.99.</p>
+     <p>A $1 discount on 30% of jars uses 30¢ of the 35¢ trade budget per jar.</p>
      <p>${pace(d)}</p>
-     <p>${demand(z)} ${z.baseWeeks>8?'Secure orders first. Consider pooling glass purchases across products.':'Check capacity and replenishment dates before launch.'}</p>
+
      <div class="cp-channel"><h3>$8.49 by channel</h3>
       ${row('35% retail · direct',pct(z.v.margin))}
       ${row('40% retail · direct',pct(d.ceiling))}
@@ -405,7 +406,7 @@ const priceLab=(()=>{
    </div>
    <h3>Price per ounce</h3>
    <p>The Fresh Market lists Brooklyn Delhi’s ${link('freshBD','mango chutney')} at $8.99 for 9 oz ($1.00/oz) and ${link('freshMasala','tikka masala')} at $8.99 for 12 oz ($0.75/oz). ${link('freshT','Terrapin Ridge garlic aioli')} is $8.99 for 7.75 oz ($1.16/oz). At $7.99, the proposed 8 oz jar matches the chutney per ounce.</p>
-   <p>Brooklyn Delhi sells ${link('product','roasted garlic achaar')} directly at $12 for 9 oz ($1.33/oz). The $9.99 example in Purchasing is a separate distribution scenario.</p>`;
+   <p>Brooklyn Delhi sells ${link('product','roasted garlic achaar')} directly at $12 for 9 oz ($1.33/oz). The $9.99 purchase plan assumes a distributor.</p>`;
  }
  function bindCosts(){
   const root=$('cost-plan');
