@@ -1,0 +1,55 @@
+Alex Buckner
+Production studies
+
+These are computer simulations with time compressed. They show selected moments from engineering studies, including a proposed change to the capping press. They do not establish installed performance or equipment qualification.
+
+Standard Bots Thor
+Geometry by Standard Bots, licensed under CC BY 4.0.
+https://huggingface.co/datasets/standardbots/simready-thor/tree/e24589a4c162bf87091b5c72547e1eeb0d092aca
+https://creativecommons.org/licenses/by/4.0/
+The study adapts the materials, mounting, pose and motion. The tray hardware, process assumptions and proposed layout are part of this study.
+
+Microsoft Rocketbox operator with adapted poses and workwear
+https://github.com/microsoft/Microsoft-Rocketbox
+
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Quaternius motion assets, adapted to the operator
+https://quaternius.itch.io/universal-animation-library
+
+-------------------------------------------------------
+License:
+CC0 1.0 Universal (CC0 1.0)
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+------------------------------------------------------
+Models by @Quaternius
+Consider supporting me on Patreon!
+
+https://www.patreon.com/quaternius
+
+-------------------------------------------------------
+Join the Discord Server:
+https://discord.gg/vJqnRUYRfT
