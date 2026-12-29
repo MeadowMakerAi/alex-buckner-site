@@ -1,0 +1,362 @@
+'use strict';
+const $=id=>document.getElementById(id), num=(v,k=0)=>v.toLocaleString('en-US',{maximumFractionDigits:k,minimumFractionDigits:k}), usd=(v,k=2)=>(v<0?'−':'')+'$'+num(Math.abs(v),k), pct=v=>num(v*100,1)+'%', date=d=>new Date(Date.UTC(2027,0,11+d)).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
+const icon=(key,z=18)=>`<svg aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${({
+graza:'M3 12h18 M12 3v18 M5 5l14 14 M19 5L5 19',product:'M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v6H3z M14 15h7v6h-7z',
+market:'M3 4v16h18 M6 14l5-5 3 3 7-8 M16 4h5v5',
+materials:'M12 2 2 7l10 5 10-5-10-5z M2 12l10 5 10-5 M2 17l10 5 10-5',
+buying:'M2 4h3l3 12h11l3-9H6 M11 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0 M20 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
+production:'M3 21V3h4l1 9 6-5v5l7-5v14H3z M7 16v1 M12 16v1 M17 16v1',
+inventory:'M3 8l9-5 9 5v12H3V8z M7 20V10h10v10 M7 14h10 M7 17h10',
+economics:'M3 6h18v13H3z M15 12.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M6 12h.1 M18 12h.1',
+reset:'M3 4v6h6 M3 10a9 9 0 1 1 2 8',brief:'M6 3h8l5 5v13H6z M14 3v6h5 M9 13h7 M9 17h5',
+expand:'M4 10V4h6 M14 4h6v6 M20 14v6h-6 M4 14v6h6',
+download:'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5',
+close:'M6 6l12 12 M18 6 6 18',check:'M4 12l5 5 11-11',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',
+info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 11v5 M12 7v.2'})[key]}"/></svg>`;
+$('petals').innerHTML=Array.from({length:12},(_,i)=>`<ellipse transform="rotate(${i*30} 20 20)" cx="20" cy="10" rx="4" ry="9.6" fill="currentColor"/>`).join('');
+for(const key of ['brief','reset']) $(key).insertAdjacentHTML('afterbegin',icon(key));
+const tabs={product:'Product',market:'Market',materials:'Bill of materials',buying:'Purchasing',production:'Co-packer',inventory:'Inventory',economics:'Margins',graza:'Graza × Brooklyn Delhi'};
+const assets=[['jar','Concept jar','A glass jar of roasted garlic achaar aioli on a golden backdrop'],['toast','Tomato toast','Aioli on a slice of heirloom tomato toast'],['dip','Serving idea','Golden fries with chili-speckled aioli'],['case','Six-pack','Six jars packed in one corrugated shipper']];
+const urls={product:'https://brooklyndelhi.com/products/roasted-garlic-achaar',recipe:'https://brooklyndelhi.com/blogs/recipes/spicy-roasted-garlic-aioli-curry-ketchup-recipe',toast:'https://brooklyndelhi.com/blogs/recipes/tomato-toast',sales:'https://www.pmidpi.com/blog/newsletter/summer-sauce/',oil:'https://www.foodnavigator.com/Article/2026/03/11/premium-condiments-rise-as-classic-mayo-and-ketchup-sales-slip/'};
+const link=(k,t)=>`<a target="_blank" rel="noreferrer" href="${urls[k]}">${t}</a>`;
+let s={...initial},m=plan(s),tab='product',view=0;
+const D=$('dialog'), sections={}, go=(k,t,cn='link')=>`<a class="${cn}" href="#${k}">${t||tabs[k]}</a>`;
+const note=(text,alert=false)=>`<div class="callout ${alert?'warn':''}">${icon('info',20)}<div>${text}</div></div>`;
+const stat=(label,value)=>`<div><span>${label}</span><strong>${value}</strong></div>`;
+const row=(a,b,cn='')=>`<div class="row ${cn}"><span>${a}</span><b>${b}</b></div>`;
+const seg=(key,l,r,step=1)=>`<div class="switch">${[l,r].map((v,i)=>`<button data-set="${key}" data-val="${i*step}" aria-pressed="${s[key]===i*step}">${v}</button>`).join('')}</div>`;
+const field=(key,label,min,max,step=1,unit='',d=0)=>`<label class="field"><span>${label}</span><span class="input">${unit==='$'?'$':''}<input aria-label="${label}" type="number" inputmode="${step<1?'decimal':'numeric'}" data-field="${key}" value="${s[key].toFixed(d)}" min="${min}" max="${max}" step="${step}">${unit==='$'?'':unit}</span></label>`;
+const rate=(key,label)=>field(key,label,.01,100,.01,'$',2);
+const table=(cols,rows,caption)=>`<div tabindex="0" class="scrolltable" role="region" aria-label="${caption}"><table><thead><tr>${cols.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((x,i)=>i?`<td>${x}</td>`:`<th scope="row">${x}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function hurdle(){
+ const p=plan({...s,premium:0}),a=plan({...s,premium:1}),extra=p.profit/a.profit-1;
+ if(a.profit<=0||p.profit<=0)return 'At least one base loses money or breaks even per jar. Improve the price or costs before comparing sales velocity.';
+ if(extra<=0)return 'The avocado option already matches or exceeds sunflower gross profit per jar at this price. Test repeat purchases before increasing volume.';
+ return `At ${usd(s.price)}, avocado needs <b>${pct(extra)} more unit sales</b> to match sunflower’s gross profit dollars. That means selling ${num(s.velocity*(1+extra),2)} instead of ${num(s.velocity,1)} jars per store per week. To keep the same margin percentage, test <b>${usd(a.gmPrice(p.margin))}</b> for avocado.`;
+}
+const head=(title,sub)=>`<div class="sectionhead"><div><div class="eyebrow">Achaar aioli &nbsp; / &nbsp; ${tabs[tab]}</div><h1>${title}</h1><p>${sub}</p></div><div class="summary"><img src="/brooklyn-delhi-assets/assets/jar.jpg" alt=""><div><b>${num(m.target)} jars</b><span>${usd(m.unit)} landed · ${pct(m.margin)} GM</span></div></div></div>`;
+const planInputs=()=>`<div class="fields">${field('cases','Cases of six',100,10000)}${field('price','Shelf price',1,200,.01,'$',2)}</div>`;
+const toggle=()=>`<div class="choice"><b>Plant-based mayo</b>${seg('premium','Sunflower oil','Avocado oil')}</div><div class="choice"><b>Glass supplier</b>${seg('bulk','Stock jars','Volume buy')}</div>`;
+const fullFig=()=>`<div class="photo"><img src="/brooklyn-delhi-assets/assets/${assets[view][0]}.jpg" alt="${assets[view][2]}"><button class="round" data-action="${D.open?'close':'zoom'}" aria-label="${D.open?'Close image':'Expand image'}">${icon(D.open?'close':'expand',20)}</button></div>`;
+const gallery=()=>`${fullFig()}<div class="film">${assets.map(([id,name],i)=>`<button class="thumb" aria-pressed="${view===i}" data-view="${i}" aria-label="Show ${name}"><img src="/brooklyn-delhi-assets/assets/${id}.jpg" alt=""></button>`).join('')}<span>${assets[view][1]}</span><button class="round" data-action="download" aria-label="Save image" title="Save image">${icon('download')}</button></div>`;
+function readout(){
+ const stock=plan({...s,bulk:0}),vol=plan({...s,bulk:1}),plain=plan({...s,premium:0});
+ if(m.lines[2].order===0)return 'Glass on hand covers this run. Changing suppliers changes replacement cost only. No new glass order is needed.';
+ if(s.bulk) return `The volume order ${vol.unit<stock.unit?'saves':'adds'} <b>${usd(Math.abs(stock.unit-vol.unit))}/jar</b>. It needs <b>${usd(Math.abs(vol.cash-stock.cash),0)} ${vol.cash>=stock.cash?'more':'less'}</b> in new orders and ${vol.delay?'misses the slot by '+vol.delay+' days':'meets the planned date'}. ${go('buying','See orders')}`;
+ if(s.premium&&m.profit<=0)return 'Landed cost exceeds or matches net revenue. Check your price and channel terms.';
+ if(s.premium)return `At <b>${usd(m.gmPrice(plain.margin))}</b> on shelf, the avocado base matches sunflower’s ${pct(plain.margin)} margin at today’s price. ${go('economics','See price bridge')}`;
+ return `${vol.unit<stock.unit?'Cheaper glass saves':'Volume glass adds'} <b>${usd(Math.abs(stock.unit-vol.unit))}/jar</b>, but the minimum is 10,080 jars. Try <b>Volume buy</b> to see the cash and timing impact.`;
+}
+sections.product=()=>`<div class="spread"><section class="gallery" aria-label="Concept photography">${gallery()}</section>
+<section class="identity"><div class="eyebrow">Brooklyn Delhi &nbsp; / &nbsp; Independent concept</div>
+<h1>Roasted Garlic<br><em>Achaar Aioli</em></h1>
+<p class="lede">An 8 oz plant-based spread inspired by Brooklyn Delhi’s own garlic aioli recipe. ${go('market','Why this product?')}</p>
+<div class="controls">${toggle()}${planInputs()}</div>
+<div class="metrics">${stat('Landed / jar',usd(m.unit))}${stat('Gross margin',pct(m.margin))}${stat('New orders',usd(m.cash,0))}</div>
+<div class="tip">${readout()}</div><div class="ctas">${go('materials','Explore the bill of materials','primary')}${go('economics','Compare margins')}</div></section></div>
+<div class="strip"><span>SKU &nbsp; <b>GA-08</b></span><span>Planned &nbsp; <b>${num(m.target)} jars</b></span><span>Warehouse ETA &nbsp; <b>${date(m.eta)}</b></span><button data-action="sources">${icon('info',16)} Illustrative data</button></div><a class="promo" href="#graza"><img src="/brooklyn-delhi-assets/assets/chaat.jpg" alt="Achaar chip concept with chaat"><div><div class="eyebrow">A second route to market · Proposed partnership</div><h2>Graza × Brooklyn Delhi</h2><p>What if the first taste of achaar came on a potato chip?</p><span class="link">Explore the collaboration</span></div></a>`;
+
+Object.assign(urls,{
+  "sproutBD": "https://shop.sprouts.com/store/sprouts/products/21125121-brooklyn-delhi-mango-chutney-9-oz",
+  "sproutAioli": "https://shop.sprouts.com/store/sprouts/products/94732633-grz-aioli-garlic-112-fl-oz",
+  "sproutPrimal": "https://shop.sprouts.com/store/sprouts/products/66367289-primal-kitchen-garlic-aioli-mayonnaise-with-avocado-oil-85-fl-oz",
+  "freshBD": "https://shop.thefreshmarket.com/store/the-fresh-market/products/21125121-brooklyn-delhi-mango-chutney-9-oz",
+  "freshT": "https://shop.thefreshmarket.com/store/the-fresh-market/products/24672143-terrapin-ridge-farms-roasted-garlic-avo-aioli-7-75-oz",
+  "freshG": "https://shop.thefreshmarket.com/store/the-fresh-market/products/94325458-graza-garlic-aioli-1-each",
+  "foodBD": "https://shop.foodtown.com/store/foodtown-54-noll-llc/products/20646299-brooklyn-delhi-indian-simmer-sauce-golden-coconut-curry-mild-12-oz",
+  "foodT": "https://shop.foodtown.com/store/foodtown-54-noll-llc/products/24672143-terrapin-ridge-farms-roasted-garlic-avo-aioli-7-75-oz",
+  "foodG": "https://shop.foodtown.com/store/foodtown-54-noll-llc/products/94732634-graza-fancy-mayo-12-fl-oz",
+  "chipsFM": "https://delivery.thefreshmarket.com/store/the-fresh-market/products/113885834-graza-classic-sea-salt-homestyle-potato-chips-5-50-oz",
+  "chipsSM": "https://www.instacart.com/products/111221238-graza-zesty-caesar-homestyle-potato-chips-5-50-oz?retailerSlug=sprouts",
+  "chipsT": "https://www.target.com/p/-/A-95034602",
+  "chaat": "https://brooklyndelhi.com/blogs/recipes/potato-chip-chaat",
+  "collab": "https://www.nosh.com/pr/2024/11/19/brooklyn-delhi-x-little-spoon-collab",
+  "oilchips": "https://www.graza.co/products/hot-n-sweet-olive-oil-potato-chips?variant=48239480438998",
+  "snacks": "https://www.conagrabrands.com/files/future-of-snacking-report-2026#page=12",
+  "unfi": "https://briarpatch.coop/wp-content/uploads/2023/08/UNFI-Catalog-Jun-Dec2023.pdf",
+  "wholesale": "https://brooklyndelhi.com/pages/faqs",
+  "nw": "https://www.nwgourmetfoods.com/pages/services",
+  "ny": "https://www.vitaleats.com/co-packing-faq",
+  "nj": "https://www.itssaucery.com/about",
+  "il": "https://legacyfoodsmanufacturing.com/what-we-do/",
+  "tx": "https://creativefw.com/products/dressings",
+  "cin": "https://coreapi.cin7.com/openapi.yaml",
+  "docs": "https://coreapi.cin7.com/#operation/get_ref_productavailability",
+  "calc": "https://help.core.cin7.com/hc/en-us/articles/17647517073295-Calculation-of-Available-On-Hand-and-Allocated-Stock-quantity",
+  "auth": "https://help.core.cin7.com/hc/en-us/articles/9982480315407-Connecting-to-the-Cin7-Core-API"
+});
+
+const retailerData=[
+ ['Sprouts',9.99,'sproutBD','Mango Chutney · 9 oz / $7.99','sproutAioli','Graza Garlic Aioli · 11.2 fl oz / $9.99 list','sproutPrimal','Primal Kitchen Garlic Aioli · 8.5 fl oz / $7.49'],
+ ['The Fresh Market',8.99,'freshBD','Mango Chutney · 9 oz / $8.99','freshT','Terrapin Ridge Garlic Avocado Aioli · 7.75 oz / $8.99','freshG','Graza Garlic Aioli · 12 fl oz / $12.39'],
+ ['Foodtown · Noll Street, Brooklyn',6.99,'foodBD','Golden Coconut Curry · 12 oz / $8.99','foodT','Terrapin Ridge Garlic Avocado Aioli · 7.75 oz / $6.99','foodG','Graza Fancy Mayo · 12 fl oz / $11.99']
+];
+function shelfBoard(){
+ return `<div class="block" id="shelf"><div class="over">Retail price check · December 28, 2026</div>
+ <h2>Where does the jar fit?</h2><p>These grocers already list Brooklyn Delhi. I used a comparable aioli’s package price at each one to test our 8 oz jar. Select a price to use it across the plan.</p>
+ <div class="retails">${retailerData.map(([name,price,b,bl,g,gl,k,kl])=>{
+ const n=price*m.channel,c=n*.55,gm=1-m.unit/n,gap=m.unit-c;
+ return `<section><h3>${name}</h3><div class="ref"><small>Brooklyn Delhi</small>${link(b,bl)}</div><div class="ref"><small>Adjacent shelf</small>${link(g,gl)}${link(k,kl)}</div>
+ ${row('Brand net',usd(n))}${row('Pilot margin',pct(gm),gm<.45?'danger':'total')}
+ ${row('Landed ceiling at 45%',usd(Math.floor(c*100)/100))}<p class="adjust">${gap>0?'Cut at least '+usd(Math.ceil(gap*100)/100)+'/jar to hit target.':usd(-gap)+'/jar of cost headroom.'}</p>
+ <button class="selectprice" data-set="price" data-val="${price}" aria-pressed="${s.price===price}">${s.price===price?icon('check')+' Using':'Test'} ${usd(price)}</button></section>`}).join('')}</div>
+ <p class="fine">These are online listings. In-store prices need a local shelf check. Prices can vary by ZIP code, offer and fulfillment channel. Sprouts also showed Graza at $8.49 on promotion. Net weight and fluid ounces are different measures. I compare package prices and show each source size. Cost ceilings round down to the nearest cent.</p>
+ <div class="two tight"><div><h3>My first test</h3><p>Start with stock glass and sunflower mayo. ${m.unit>8.99*m.channel*.55?'At $8.99, ask for a conversion or packaging concession before booking the run.':'At $8.99, the plan clears the target. Check actual shelf velocity before buying more glass.'} ${m.unit>6.99*m.channel*.55?'At $6.99, test going direct first.':'Even the $6.99 price clears the target on these inputs.'}</p></div>
+ <div><h3>Your current model</h3>${row('Shelf price for a 45% margin',usd(m.gmPrice(.45)))}${row('Selected shelf price',usd(s.price))}${row('Selected gross margin',pct(m.margin))}
+ <p class="fine">Uses ${s.retail}% retail margin, ${s.distribution}% distributor margin and ${s.trade}% trade spend. These are editable assumptions. ${go('economics','Change channel terms')}</p></div></div>
+ </div>`
+}
+const copackers=[
+ ['NY','Vital Eats','Albany, NY','Cold and hot fill, dressings and condiments. Publishes an 80-gallon minimum for bottled products.','Does that minimum apply to a glass jar? Can you handle a plant-based emulsion with a textured inclusion?',80,'ny'],
+ ['NJ','It’s Saucery','Bayonne, NJ','Dee & L Foods makes cold-process mayonnaise and develops private-label dressings, sauces and dips.','Can your line run an egg-free base, clean down between allergens and fill a 227 g glass jar?',0,'nj'],
+ ['IL','Legacy Foods','Elk Grove Village, IL','Lists ambient aiolis, vegan options, avocado oil bases and custom sauce manufacturing.','Will you run this inclusion size, jar finish and closure? What are trial and repeat minimums?',0,'il'],
+ ['TX','Creative Foodworks','San Antonio, TX','Lists 8–32 oz glass and plastic, with a 1,000-gallon floor. Creamy emulsion fit depends on process.','Is this formula compatible with your fill process? Confirm the billed batch basis before scaling.',1000,'tx'],
+ ['WA','Northwest Gourmet Foods','Renton, WA','Mayonnaise manufacturing, vegan formulation and 8–32 oz retail jars in glass or PET.','Can you quote a process trial, confirm fill volume and separate conversion from freight to the East Coast?',0,'nw']
+];
+function network(){
+ const gal=m.fill*.227/s.density/3.785411784;
+ const density=field('density','Assumed density',.7,1.4,.01,'kg/L',2);
+ return `<section class="block"><div class="over">Supplier research · Five regional candidates</div><h2>Who could run the pilot?</h2>
+ <div class="two tight"><div><p>My first calls would be Bayonne for proximity and Renton for documented glass and vegan capabilities. These are potential manufacturers. No quotes, relationships or capacity are implied.</p></div>
+ <div>${density}${row('Pre-reject fill volume',num(gal,1)+' US gal','total')}<small>Planned fills × 227 g, after blend loss. Use measured density to verify vessel size, fill and headspace.</small></div></div>
+ <div class="partners">${copackers.map(([state,name,city,fit,ask,min,key])=>`<article><div><span class="region">${state}</span><h3>${link(key,name)}</h3><small>${city}</small></div><div><b>${min?(gal>=min?'Above published volume floor':'Below published volume floor'):'Minimum to confirm'}</b><p>${fit}</p></div><div><b>What I’d ask</b><p>${ask}</p></div></article>`).join('')}</div>
+ <p class="fine">The volume screen uses fill volume before reject allowance is deducted. Vendors may quote by input volume, kettle size or finished units. An 8 oz net weight does not establish jar capacity. Confirm process, cold chain and shelf life with a qualified team.</p></section>`;
+}
+function cinView(){
+ const alloc=Math.min(m.received,Math.round(m.weekly)),avail=m.received-alloc;
+ const fields={SKU:'GA-08',Location:'3PL East',Batch:'GA-01',OnHand:m.received,Allocated:alloc,Available:avail,OnOrder:0,InTransit:0};
+ return `<section class="block cin" id="cin"><div class="over">Cin7 Core · Read-only integration preview</div><h2>What can we promise a buyer?</h2>
+ <p>Simulate the finished-goods purchase at the warehouse. Change the receiving test above to see how a short shipment affects the item record. No account is connected.</p>
+ <div class="record"><div class="recordtop"><b>GA-08 &nbsp; / &nbsp; 3PL East</b><span>Lot GA-01 · Simulated</span></div>
+ <div class="ledger">${stat('On hand',num(m.received))}${stat('Allocated',num(alloc))}${stat('Available',num(avail))}${stat('Unmatched',num(6*s.short))}</div></div>
+ <div class="two tight"><div><h3>Receipt check</h3>${row('Packing list · '+num(s.cases)+' cases',num(m.target)+' jars')}${row('Warehouse count · '+num(s.cases-s.short)+' cases',num(m.received)+' jars')}${row('Receipt variance',s.short?'−18 jars':'Matched',s.short?'danger':'total')}
+ <p>${s.short?'Hold the mismatch open. Compare the signed delivery receipt and approved purchase receipt by SKU, location and lot. Ask for a recount before any manual correction.':'The simulated purchase receipt matches the shipment. A live workflow would check the signed warehouse receipt before closing the order.'}</p></div>
+ <div><h3>What Cin7 contributes</h3><p>I’d retrieve <b>OnHand</b>, <b>Allocated</b> and <b>Available</b> for this item at this location. I’ve reserved the first week’s expected orders here. They’re included in the sales forecast and counted only once.</p>
+ <p>Stock in transit stays separate. The forecast starts with physical units, while a new customer can draw on only <b>${num(avail)} available jars</b>.</p></div></div>
+ <details><summary>Inspect the Cin7 v2 field mapping</summary>
+ <p>A private server would authenticate, read each page of results, filter by warehouse and lot, and return only the selected fields to this view. The sample row illustrates the response after the counted receipt is recorded.</p>
+ <code>GET /externalapi/v2/ref/productavailability?Sku=GA-08&amp;Location=3PL%20East&amp;NonZeroProductsOnly=false</code>
+ <pre>${JSON.stringify({ProductAvailabilityList:[fields]},null,2)}</pre>
+ <p>For a simple PO, read <code>GET /externalapi/v2/purchase/stock?TaskID={guid}</code>. Check authorized receipt lines using SKU, Location, BatchSN, Quantity and Received. Sum each receipt once. Match BatchSN to Batch when recorded. A transfer or an advanced purchase needs its own receipt workflow.</p>
+ <small>${link('docs','Cin7 developer guide')} · ${link('cin','API schema')} · ${link('calc','Stock definitions')} · ${link('auth','Authentication')}</small></details></section>`
+}
+
+
+function chipPlan(){
+ const bags=s.bags,price=s.chipPrice,distrib=s.distribution/100,retailer=s.retail/100,promo=s.trade/100;
+ const receipts=price*(1-retailer)*(1-distrib)*(1-promo),fee=receipts*s.royalty/100;
+ const oil=s.oilGrams/1000*s.oilRate,food=s.potato+oil+s.spice;
+ const variable=food+s.pouch+s.fry+s.transport,fullyLoaded=variable+s.launch/bags;
+ const cash=receipts-fee-variable,profit=cash*bags-s.launch;
+ const outlay=variable*bags+s.launch,recover=Math.ceil(outlay/(receipts-fee)-1e-9);
+ return {outlay,recover,bags,price,receipts,fee,oil,food,variable,fullyLoaded,cash,profit,margin:profit/(bags*receipts),breakeven:cash<=0?Infinity:Math.ceil(s.launch/cash)}
+}
+function graza(){
+ const c=chipPlan();
+ return `<section class="duohead"><div><div class="eyebrow">Independent collaboration proposal</div><h1>Graza × Brooklyn Delhi</h1><p>Roasted Garlic Achaar Potato Chips &nbsp; / &nbsp; 5.5 oz</p></div><a class="link" href="#product">Return to aioli</a></section>
+ <figure class="feature"><img src="/brooklyn-delhi-assets/assets/chaat.jpg" alt="Speculative Graza and Brooklyn Delhi chip bag with achaar aioli and potato chip chaat"><figcaption>Concept artwork · No partnership or retail commitment is implied.</figcaption></figure>
+ <div class="two pitch"><div><h2>Give achaar a first bite.</h2><p>Brooklyn Delhi already serves ${link('chaat','potato chip chaat')}. Graza already cooks ${link('oilchips','chips in extra virgin olive oil')}. I’d test a lemon-forward roasted garlic seasoning with chile, turmeric and a light jaggery finish. Dry seasoning keeps wet achaar out of the bag.</p>
+ <p>Graza already sells ${link('sproutAioli','garlic aioli')} and ${link('oilchips','Hot ’n Sweet chips')}. This test would put the tang of achaar first. Use the back panel to serve chip chaat and point shoppers to Brooklyn Delhi’s original jar.</p></div>
+ <div><h2>A reason to test it</h2><p>U.S. chili-lime snacks recorded about <b>$1.04 billion</b> in sales over the 52 weeks ending April 19, 2026. That is a signal for heat with citrus across snacks. The incremental demand for this particular flavor is unknown.</p>
+ <small>${link('snacks','Circana US MULO+ with convenience, via Conagra · p. 12')}</small><p>The brands also have a common collaborator. Little Spoon worked with each of them on ${link('collab','separate launches')}. I’d ask for an introduction through that team.</p></div></div>
+ <div class="block"><div class="over">Distribution evidence</div><h2>Start with two shared retailers.</h2>
+ <p>Both retailers list Graza chips and Brooklyn Delhi chutney. The 2023 BriarPatch UNFI catalog lists <a href="${urls.unfi}#page=139" target="_blank" rel="noreferrer">Brooklyn Delhi achaar</a> and <a href="${urls.unfi}#page=189" target="_blank" rel="noreferrer">Graza oils</a>. Brooklyn Delhi still ${link('wholesale','lists UNFI')}. Confirm current distribution centers, snack-category buyer access and item authorization before committing inventory.</p>
+ ${table(['Retail listing','Brooklyn Delhi','Graza · 5.5 oz','Test price'],[['Sprouts',link('sproutBD','Mango Chutney · $7.99'),link('chipsSM','Zesty Caesar · Instacart'),chipButton(6.99)],['The Fresh Market',link('freshBD','Mango Chutney · $8.99'),link('chipsFM','Classic Sea Salt · delivery'),chipButton(7.89)],['Target','Price reference only',link('chipsT','Hot ’n Sweet · Target'),chipButton(5.79)]],'Graza retail references')}
+ <small>Online prices checked December 28, 2026. Individual listings may vary by region, format and promotion. Click a price to run the economics below.</small></div>
+ <div class="block"><div class="over">Trial economics · Simulated terms</div><h2>What would each partner earn?</h2><p>Assume Graza manufactures and sells the bag. Brooklyn Delhi develops the seasoning profile and receives a royalty on net sales. These terms are illustrative. Trade deductions follow the ${go('economics','editable channel assumptions')} on the aioli model.</p>
+ <div class="two"><div><div class="fields">${field('chipPrice','Shelf / bag',1,30,.01,'$',2)}${field('bags','Trial bags',500,500000)}</div>
+ <div class="fields">${field('royalty','Brooklyn Delhi royalty',0,25,.5,'%',1)}${field('launch','Trial setup',0,100000,1,'$')}</div>
+ <div class="fields">${field('oilGrams','Oil used / bag',1,150,1,'g') }${rate('oilRate','Olive oil / kg')}</div>
+ <div class="fields">${rate('potato','Potatoes / bag') }${rate('spice','Seasoning / bag')}</div>
+ <div class="fields">${rate('pouch','Printed bag') }${rate('fry','Fry and pack')}</div>
+ ${rate('transport','Freight per bag')}
+ </div><div><h3>Per bag</h3>${row('Net after channel deductions',usd(c.receipts,3))}${row('Food including '+usd(c.oil,3)+' oil',usd(c.food,3))}${row('Pack, conversion and freight',usd(c.variable-c.food,3))}${row('Royalty',usd(c.fee,3))}${row('Graza contribution before setup',usd(c.cash,3),'total')}
+ <h3>At full sell-through</h3>${row('Brooklyn Delhi royalty revenue',usd(c.fee*s.bags,0))}${row('Graza contribution after setup',usd(c.profit,0),'total') }${row('Contribution margin',pct(c.margin))}${row('Setup break-even at variable cost',Number.isFinite(c.breakeven)?num(c.breakeven):'No break-even')}
+ ${note(c.cash<=0?'Each bag loses money before setup. Change price, royalty or costs before testing.':c.profit<0?'The pilot does not cover its setup cost. Seek a smaller setup fee before committing.':'The trial covers setup if it sells through. Verify the actual oil uptake, seasoning application and packaging minimum before placing a run.',c.profit<0)}</div></div>
+ <small>Setup break-even counts only the units made and sold. The cash test below charges the whole production run up front. Both exclude overhead, further selling expenses and the flavor developer’s R&amp;D.</small></div>
+ <div class="two edge"><div><h2>A six-week shelf test</h2><p>${cashCheck(c)}</p>${field('doors','Test stores',1,5000)}${row('Weekly bags per store to sell out',num(c.bags/(s.doors*6),1),'total')}
+ <p>I’d compare ${num(s.doors)} stores carrying the new flavor with ${num(s.doors)} similar stores without it. Keep price and promotion consistent. Compare total Graza chip sales and Brooklyn Delhi jar sales per store before and during the test. Check repeat purchases only where loyalty data are available.</p>
+ <p>Separate new purchases from shoppers switching Graza flavors. Expand only if incremental contribution covers the launch and both brands see a benefit.</p></div><figure><img class="wide" src="/brooklyn-delhi-assets/assets/graza.jpg" alt="Independent 5.5 oz roasted garlic achaar chips concept"><figcaption>Proposed packaging · AI-generated study</figcaption></figure></div>`;
+}
+function chipButton(price){return `<button data-set="chipPrice" data-val="${price}" class="selectprice" aria-pressed="${s.chipPrice===price}">${s.chipPrice===price?icon('check'):''} ${usd(price)}</button>`;}
+
+
+sections.graza=graza;
+const evidence=()=>`<div class="marketdata">
+<div><strong>+60%</strong><p>Garlic specialty mayo sales growth, compared with 34% for specialty mayo overall.</p><small>${link('sales','SPINS via PRESENCE')} · 52 weeks to Apr 21, 2024</small></div>
+<div><strong>+23%</strong><p>Avocado oil mayo sales growth in 2025, while mayo overall declined 1%.</p><small>${link('oil','SPINS via FoodNavigator')} · Mar 11, 2026</small></div></div>`;
+const origin=()=>`<div class="origin"><img src="/brooklyn-delhi-assets/assets/reference.png" alt="Original Brooklyn Delhi Roasted Garlic Achaar jar"><div><h3>The existing ingredient</h3><p>Brooklyn Delhi lists garlic, lemon juice, canola oil, spices including chili and turmeric, salt, jaggery and distilled vinegar. Changing the mayo base leaves canola in the achaar.</p><small>${link('product','Label and original image © Brooklyn Delhi')}</small></div></div>`;
+sections.market=()=>`${head('Would shoppers buy it ready-made?','Brooklyn Delhi already shows shoppers how to mix the spread at home.')}
+<div class="two market"><div><img class="wide" src="/brooklyn-delhi-assets/assets/toast.jpg" alt="Concept photography of tomato toast and the proposed jar"><small>Serving concept based on ${link('toast','Brooklyn Delhi’s tomato toast')}.</small></div>
+<div><h2>Start with a familiar use.</h2><p>Their ${link('recipe','roasted garlic aioli recipe')} pairs achaar with mayo and offers a plant-based option. A jar turns that extra step into a ready spread for tomato sandwiches, burgers and fries.</p>
+${evidence()}<p>These are separate category signals from different periods. Neither measures demand for this proposed SKU.</p>
+<h3>Test the price before buying glass.</h3><p>Offer the two bases in a blind tasting. Then show price and measure paid conversion, repeat purchases and jars per store per week in matched stores.</p>
+${go('economics','Test the price premium','primary')}</div></div>
+${origin()}${shelfBoard()}`;
+const unitName=l=>l.unit==='ea'?'each':'kg';
+const q=(l,n)=>num(n,l.unit==='kg'?2:0);
+sections.materials=()=>`${head('What goes into one jar?','Change the blend or a delivered rate. The order quantities, co-packer plan and margin update together.')}
+<div class="two"><div><h2>The blend</h2>${toggle()}
+<div class="fields">${field('spread','Achaar by weight',10,35,1,'%') }${field('process','Blend yield',80,100,.5,'%',1)}</div>
+<div class="bargraph" aria-label="Recipe proportions"><i style="width:${s.spread}%"></i></div>
+<div class="split"><b>${num(s.spread*.01*227,1)} g achaar</b><b>${num((100-s.spread)*.01*227,1)} g mayo base</b></div></div>
+<div><h2>Material cost per received jar</h2>${row('Ingredients',usd(m.ingredients/m.received,3))}${row('Glass, closure, label and case',usd(m.packaging/m.received,3))}${row('Total materials',usd(m.materials/m.received,3),'total')}<p>Bulk achaar and mayo are purchased components. The model charges each once. It includes blend loss and discarded packs.</p></div></div>
+<div class="toolbar"><h2>Bill of materials</h2><button data-action="csv">${icon('download')} Purchase plan CSV</button></div>
+${table(['Component','Run need','Unit','Delivered rate','Run cost','Per jar'],m.lines.map(l=>[l.name,q(l,l.need),unitName(l),`<span class="smallinput">${rate(l.rateKey,l.name+' rate')}</span>`,usd(l.cost),usd(l.cost/m.received,3)]),'Bill of materials')}
+<p class="fine">Trial weights are planning assumptions. Each jar contains a nominal 227 g. The blend is untested and the artwork is illustrative. Validate the formula, packaging, safety process, labeling and shelf life before any sale.</p>${go('buying','Review purchase plan','primary')}`;
+function stockNote(){
+ const l=m.lines[2],alt=plan({...s,bulk:+!s.bulk});
+ return `The ${s.bulk?'mill':'distributor'} plan leaves <b>${num(l.left)} jars</b> worth <b>${usd(l.left*l.rate)}</b>. Switching to the ${s.bulk?'distributor':'mill'} would ${alt.cash>m.cash?'increase':'reduce'} new orders by <b>${usd(Math.abs(alt.cash-m.cash))}</b> and ${alt.delay===m.delay?'keep the same start date':'move the start to '+date(alt.start)}.`.replace('reduce new orders by <b>$0.00</b>','keep order spend unchanged');
+}
+const scheduleNote=()=>m.delay?note(`<b>${m.critical}</b> puts the run ${m.delay} days behind the requested slot. Ask for an earlier delivery or move the run from ${date(s.slot)} to ${date(m.start)}. The later slot is unconfirmed.`,true):note(`<b>${m.critical}</b> sets the earliest start. After two days for receiving, the plan has ${s.slot-m.first} days of slack before the booked slot.`);
+sections.buying=()=>`${head('What needs a purchase order?','Buy the shortfall after existing stock and open orders. Round to supplier pack sizes and minimums.')}
+<div class="two"><div><h2>Glass sourcing</h2><div class="choice"><b>Supply route</b>${seg('bulk','Stock jars','Volume buy')}</div>
+<div class="fields">${field('jarStock','Glass on hand',0,100000)}${field(s.bulk?'bulkLead':'jarLead','Glass lead time',1,90,1,'days')}</div>
+<div class="fields">${field('achaarStock','Achaar on hand',0,30000,1,'kg')}${s.premium?'<p class="fine">Avocado base has no starting stock.</p>':field('baseStock','Mayo on hand',0,30000,1,'kg')}</div></div>
+<div><h2>What the run commits</h2>${row('New material purchases',usd(m.cash),'total') }${row('Materials consumed',usd(m.materials))}${row('Ending stock at standard cost',usd(m.remain))}<p>${stockNote()}</p></div></div>
+${scheduleNote()}<div class="toolbar"><h2>Draft orders</h2><button data-action="csv">${icon('download')} Purchase plan CSV</button></div>
+${table(['Material','Need','On hand','Due in','Min. / pack','Order','Arrives','New spend'],m.lines.map(l=>[l.name+`<small>${l.from} · ${l.unit}</small>`,q(l,l.need),num(l.opening),num(l.inbound),num(l.min)+' / '+num(l.pack),`<b>${num(l.order)}</b>`,l.order?date(l.days):'—',usd(l.cash)]),'Open purchase recommendations')}
+<p class="fine">Assumes orders placed Jan 11, 2027. The 1,000 lids on order are due Jan 18. Materials use the selected delivered rates for both existing and new stock. No orders are transmitted.</p>${go('production','Review co-packer run','primary')}`;
+sections.production=()=>`${head('Can the co-packer run on time?','Lot GA-01 · One simulated production slot. Check materials, target yield and the handoff to the warehouse.')}
+<div class="two"><div><h2>Run parameters</h2><div class="fields">${field('cases','Cases of six',100,10000)}${field('slot','Days to booked slot',3,100)}</div>
+<div class="fields">${field('process','Blend yield',80,100,.5,'%',1)}${field('reject','Pack rejects',0,15,.1,'%',1)}</div>
+<div class="fields">${rate('fillFee','Fee per fill') }${field('setup','Setup per run',0,50000,1,'$')}</div>
+${row('Ingredient input',num(m.mix,2)+' kg') }${row('Planned fills × 227 g',num(m.fill))}${row('Reject allowance',num(m.fill-m.target)+' jars') }${row('Good output',num(m.target)+' jars','total')}</div>
+<div><h2>Co-packer schedule</h2>${[['Place material orders',0],['All materials in',m.ready],['Ready after receiving',m.first],['Run and pack',m.start],['Release after review',m.start+2],['Warehouse delivery',m.eta]].map(([name,day])=>`<div class="milestone"><span>${date(day)}</span><b>${name}</b></div>`).join('')}${scheduleNote()}</div></div>
+<div class="two edge"><div><h2>Before authorizing a pilot</h2><p>Confirm capacity and trial yields. Obtain ingredient specifications, allergen statements, lot records and current supplier certificates. Have the process, shelf life and label reviewed. No certification or shelf stability is assumed.</p></div>
+<div><h2>Pack reconciliation</h2>${row('Expected to ship',num(s.cases)+' cases') }${row('Received at warehouse',num(s.cases-s.short)+' cases') }${go('inventory','Reconcile receipt','primary')}</div></div>${network()}`;
+
+
+const reText=()=>m.next>=0?`Order by <b>${date(m.eta+m.next)}</b> to keep ${s.buffer} ${s.buffer===1?"week":"weeks"} of buffer. That is ${m.next} ${m.next===1?"day":"days"} after receipt.`:`Start the next buy <b>${-m.next} days before receipt</b> to protect the buffer. Confirm a second slot or reduce the launch footprint.`;
+sections.inventory=()=>`${head('How long will the run last?','Test a warehouse discrepancy and model eight weeks of sell-through with no further receipts.')}
+<div class="two"><div><h2>Warehouse receipt</h2>
+<div class="receipt"><img src="/brooklyn-delhi-assets/assets/case.jpg" alt="Six-jar concept case"><div>${row('Co-packer shipped',num(s.cases)+' cases') }${row('3PL received',num(s.cases-s.short)+' cases') }${row('On hand',num(m.received)+' jars','total')}</div></div>
+<div class="choice"><b>Receiving test</b>${seg('short','Exact count','3 cases short',3)}</div>
+${s.short?note(`<b>18 jars missing.</b> Match the packing list to the signed receipt and request a recount. Pending resolution, landed cost increases by ${usd(m.unit-m.batch/m.target,3)} per received jar. No credit is assumed.`,true):note('Case count matches the shipment. On-hand stock excludes planned pack rejects.')}</div>
+<div><h2>Demand assumptions</h2>
+<div class="fields">${field('stores','Stores',1,5000)}${field('velocity','Jars / store / week',.5,50,.5,'',1)}</div>
+${field('buffer','Safety stock in weeks',0,8,.5,'wk',1)}
+${row('Weekly demand',num(m.weekly,1)+' jars') }${row('Weeks of cover',num(m.cover,1),'total') }${row('Repeat lead time',m.lead+' days') }${row('Reorder point',num(m.reorder)+' jars')}
+<p>${reText()}</p></div></div>
+${cinView()}<div class="toolbar"><h2>Projected stock on hand</h2><small>First delivery · ${date(m.eta)}</small></div>
+${table(['Week of','Opening','Demand','Shipped','Unfilled','Closing','Stock left'],m.moves.map(r=>[date(m.eta+(r.week-1)*7),num(r.open),num(r.demand),num(r.ship),r.miss?`<strong class="danger">${num(r.miss)}</strong>`:'—',num(r.close),`<div class="mini"><i style="width:${r.close/m.received*100}%"></i></div>`]),'Eight-week inventory projection')}
+<p class="fine">Assumes zero finished jars before launch. Weekly demand rounds cumulatively to whole jars. Repeat lead uses the longest replenishment time for components still needed after this run, plus seven days for receiving, review and transit.</p>${go('economics','Review margins','primary')}`;
+const bridge=()=>{const retailer=s.price*s.retail/100,dist=(s.price-retailer)*s.distribution/100,trade=(s.price-retailer-dist)*s.trade/100;
+ return row('Shelf price',usd(s.price))+row('Retailer margin','−'+usd(retailer))+row('Distributor margin','−'+usd(dist))+row('Trade allowance','−'+usd(trade))+row('Net to brand',usd(m.net),'total')+row('Landed cost','−'+usd(m.unit))+row('Gross profit per jar',usd(m.profit),'total');};
+const scenarios=()=>table(['Mayo base','Glass route','Orders','Slot slip','Landed / jar','Gross margin','Shelf for 45% GM'],[0,1,2,3].map(i=>{const premium=i%2,bulk=Math.floor(i/2),x=plan({...s,premium,bulk}),on=s.premium===premium&&s.bulk===bulk;
+return [`<button class="scenario" aria-pressed="${on}" data-scenario="${i}">${on?icon('check',16):''} ${premium?'Avocado':'Sunflower'}</button>`,bulk?'Volume':'Stock',usd(x.cash,0),x.delay?x.delay+' days':'On time',usd(x.unit),pct(x.margin),usd(x.gmPrice(.45))]}),'Scenario comparison');
+sections.economics=()=>`${head('Where does the shelf dollar go?','All four paths use your current run size, channel terms and yield. Select a row to carry that choice through the entire plan.')}
+${scenarios()}${note('<b>The retail test.</b> '+hurdle())}<div class="two edge"><div><h2>Channel assumptions</h2>${planInputs()}
+<div class="fields">${field('retail','Retail margin',0,65,.5,'%',1)}${field('distribution','Distributor margin',0,50,.5,'%',1)}</div><div class="fields">${field('trade','Trade allowance',0,40,.5,'%',1)}${field('freight','Freight to 3PL',0,50000,1,'$')}</div>
+<h3>Cost per received jar</h3>
+${[['Ingredients',m.ingredients],['Packaging',m.packaging],['Co-packer and setup',m.conversion],['Freight',s.freight]].map(([n,v])=>row(n,usd(v/m.received,3))).join('')}
+${row('Landed cost',usd(m.unit),'total')}</div>
+<div><h2>Retail to brand</h2>${bridge()}
+<div class="metrics duo">${stat('Gross margin',pct(m.margin))}${stat('Gross profit at sellout',usd(m.profit*m.received,0))}</div>
+${note(`A <b>${usd(m.gmPrice(.45))}</b> shelf price supports a 45% gross margin with these assumptions. ${m.gmPrice(.45)<=200?'<button class="link" data-set="price" data-val="'+m.gmPrice(.45)+'">Use this price</button>':''}`)}
+<p class="fine">Gross profit assumes all received jars sell. It excludes ongoing storage, outbound fulfillment, returns, commissions, overhead and taxes. Calculations use unrounded values.</p></div></div>`;
+function sources(){return `<h2 id="dialogtitle">Sources &amp; assumptions</h2><p>This is Alex Buckner’s independent proposal. All proposed Graza terms, costs and artwork are illustrative. Retail listings and co-packer capabilities link to their sources. Brooklyn Delhi has not endorsed it. Product artwork and serving shots are AI-generated studies. The original jar shown below is the brand’s existing achaar.</p>
+${origin()}<p>Brooklyn Delhi’s ${link('recipe','aioli recipe')} and ${link('toast','tomato toast')} inspired this concept. The 20% starting weight share is an illustrative costing assumption.</p>
+${evidence()}<p>PRESENCE reports the SPINS natural and conventional multi-outlet channels, powered in part by Circana. These data describe category sales, not purchase intent for this product.</p>
+<h3>How the model works</h3><p>The costs, terms, volumes, yields, production dates, lots and lead times are assumptions. Manufacturer names and published capabilities come from the linked sources. No quotes or partnerships have been arranged. This simulator runs locally without connecting to Cin7, QuickBooks or a supplier. Changes reset on reload.</p>
+<ul><li>Target output is six good jars per case. Fills round up for rejects. Ingredient input is fills × 227 g divided by blend yield. The two components sum to 100%.</li>
+<li>Draft buys cover shortages after existing and inbound quantities. Each rounds up to the minimum and then to full packs. Existing stock is valued at the selected replacement rate, including glass.</li>
+<li>Landed cost includes materials consumed, conversion, setup and freight to the warehouse, divided by jars received. New order spend includes all new packs, excluding outstanding orders and labor.</li>
+<li>Gross margin uses net brand revenue after successive channel deductions. A 45% target is a test assumption. Input values are USD, calendar days from Jan 11, 2027 and unverified trial weights.</li>
+<li>Packaging fit, shelf life, storage conditions, label, certifications and co-packer process require review before any production decision.</li></ul>`}
+
+function chipBrief(){
+ const c=chipPlan();
+ return `<div class="eyebrow">Alex Buckner &nbsp; / &nbsp; Independent proposal</div><h2 id="dialogtitle">Graza × Brooklyn Delhi</h2>
+ <div class="receipt"><img src="/brooklyn-delhi-assets/assets/graza.jpg" alt="Proposed bag"><div><h3>Roasted Garlic Achaar Potato Chips</h3><p>${num(s.bags)} bags of 5.5 oz at ${usd(s.chipPrice)}. A dry seasoning inspired by roasted garlic achaar, with lemon, chile, turmeric and jaggery.</p></div></div>
+ <h3>The proposed arrangement</h3><p>Graza would make and sell the chips. Brooklyn Delhi would develop the flavor for a ${num(s.royalty,1)}% royalty on net sales. Model a ${s.retail}% retail margin, ${s.distribution}% distributor margin and ${s.trade}% trade spend.</p>
+ <div class="briefgrid"><div>${row('Net per bag',usd(c.receipts,3))}${row('Make and deliver',usd(c.variable,3))}${row('Royalty',usd(c.fee,3))}${row('Contribution per bag',usd(c.cash,3),'total')}</div>
+ <div>${row('Setup cost',usd(s.launch,0))}${row('Cash to fund run',usd(c.outlay,0))}${row('Bags to recover cash',num(c.recover))}${row('Test stores',num(s.doors),'total')}</div></div>
+ <h3>At full sell-through</h3><p>Brooklyn Delhi earns ${usd(c.fee*s.bags,0)} in royalties. Graza’s contribution after setup is ${usd(c.profit,0)} (${pct(c.margin)}). Excludes overhead, further selling expenses and development costs.</p>
+ <h3>Decision before production</h3><p>${cashCheck(c)} Match the ${num(s.doors)} test stores to control stores. Check whether total chip and jar sales grow over six weeks before expanding.</p>
+ <p class="fine">Independent concept. Invented commercial terms, sample costs and AI-generated packaging. No agreement with either brand.</p>
+ <div class="ctas noprint"><button class="primary" data-action="print">Print / Save PDF</button></div>`;
+}
+function cashCheck(c){
+ return c.recover>s.bags ? `Even full sell-through falls short by ${usd(-c.profit,0)}. Renegotiate before booking production.` :
+ `Recovering ${usd(c.outlay,0)} in committed costs requires selling ${num(c.recover)} bags (${pct(c.recover/c.bags)} of the run). Across ${num(s.doors)} test stores in six weeks, that’s ${num(c.recover/(6*s.doors),1)} bags per store per week. Compare that with actual Graza velocity before committing.`;
+}
+
+function brief(){
+if(tab==='graza')return chipBrief();
+return `<div class="eyebrow">Alex Buckner &nbsp; / &nbsp; Independent proposal</div><h2 id="dialogtitle">Roasted Garlic Achaar Aioli</h2>
+<div class="receipt"><img src="/brooklyn-delhi-assets/assets/jar.jpg" alt="Pilot jar"><div><h3>${s.premium?'Avocado':'Sunflower'} oil · ${s.bulk?'Volume glass':'Stock glass'}</h3><p>${num(s.cases)} six-packs at ${usd(s.price)} retail per jar. ${s.spread}% achaar by input weight. Planning lot GA-01.</p></div></div>
+<h3>The buying decision</h3><p>${stockNote()} ${m.delay?'The current plan misses the requested slot by '+m.delay+' days. Expedite '+m.critical.toLowerCase()+' or rebook.':'The current plan fits the proposed production date.'}</p>
+<p>${hurdle()}</p>
+<div class="briefgrid"><div>${row('New material orders',usd(m.cash))}${row('Run cost',usd(m.batch))}${row('Net revenue / jar',usd(m.net))}${row('Landed / jar',usd(m.unit))}${row('Gross margin',pct(m.margin),'total')}</div><div>${row('Proposed run',date(m.start))}${row('Warehouse ETA',date(m.eta))}${row('Jars received',num(m.received))}${row('Weekly demand',num(m.weekly,1))}${row('Weeks of cover',num(m.cover,1),'total')}</div></div>
+<h3>Production &amp; inventory</h3><p>Plan ${num(m.mix,2)} kg of blend for ${num(m.fill)} fills. Allow ${num(m.fill-m.target)} rejected jars. Confirm ${m.critical.toLowerCase()} by ${date(m.start-2)}.</p><p>${s.short?'Investigate the 18-jar receiving shortage. ':''}${reText()}</p><p class="fine">Simulated plan for 2027. Based on Brooklyn Delhi’s public recipe. All inputs and images are illustrative. Obtain quotes, validate product and process, and confirm the co-packer slot before placing orders.</p>
+<div class="ctas noprint"><button class="primary" data-action="print">Print / Save PDF</button><button data-action="csv">${icon('download')} Purchase CSV</button></div>`;}
+
+
+function paint(message=''){
+ m=plan(s);
+ const main=$('content'), old=document.activeElement,sel=old?.dataset?.field, scroll=main.querySelector('.scrolltable')?.scrollLeft||0;
+ const locator=old?.dataset?.set?`[data-set="${old.dataset.set}"][data-val="${old.dataset.val}"]`:old?.dataset?.scenario?`[data-scenario="${old.dataset.scenario}"]`:old?.dataset?.view?`[data-view="${view}"]`:'';
+ main.innerHTML=sections[tab]();
+ if(scroll&&main.querySelector('.scrolltable'))main.querySelector('.scrolltable').scrollLeft=scroll;
+ if(sel&&main.querySelector('[data-field="'+sel+'"]')){
+   main.querySelector('[data-field="'+sel+'"]').replaceWith(old);old.focus({preventScroll:true});
+ }else if(locator)main.querySelector(locator)?.focus({preventScroll:true});
+ if(tab==='graza'){const c=chipPlan();$('live').textContent=message||`${usd(c.cash,3)} contribution per bag. ${num(c.recover)} bags to recover cash.`;return}
+ $('live').textContent=message||`${usd(m.unit)} landed cost. ${pct(m.margin)} gross margin. ${usd(m.cash)} in new orders.`;
+}
+document.querySelector('.jump').addEventListener('click',e=>{e.preventDefault();$('content').focus()});
+function route(){
+ if(D.open)D.close();
+ const part=location.hash.slice(1);
+ tab=Object.hasOwn(sections,part)?part:'product';
+ $('brief').innerHTML=icon('brief')+(tab==='graza'?'Chip brief':'Run brief');
+ $('nav').innerHTML=Object.entries(tabs).map(([k,t])=>`<a href="#${k}" ${tab===k?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('');
+ paint();$('nav').querySelector('[aria-current]').scrollIntoView({block:'nearest',inline:'nearest'});window.scrollTo(0,0);
+ document.title=tab==='graza'?'Graza × Brooklyn Delhi | Alex Buckner':tabs[tab]+' · Achaar Aioli | Alex Buckner';
+}
+function openModal(which){
+ D.className=which;D.innerHTML=which==='zoom'?`<h2 id="dialogtitle" class="hidden">Concept gallery</h2>${fullFig()}<div class="zoombar"><button data-action="prev" aria-label="Previous image">${icon('left')}</button><span>${assets[view][1]}</span><button data-action="next" aria-label="Next image">${icon('right')}</button></div>`:`<button data-action="close" class="round x" aria-label="Close">${icon('close')}</button>${which==='sources'?sources():brief()}`;
+ if(!D.open)D.showModal();D.scrollTop=0;
+}
+function picture(i){view=(i+assets.length)%assets.length; paint(); if(D.open)openModal('zoom')}
+function save(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove()}
+function csv(){
+ const rows=[['GA-01 simulation only','Supplier type','Material','Unit','Need','Opening','On order','MOQ','Pack','New buy','Delivered USD per unit','New spend USD','Lead days','Arrival if purchased','Ending units','Consumed USD'],...m.lines.map(l=>[l.id,l.from,l.name,l.unit,l.need.toFixed(6),l.opening,l.inbound,l.min,l.pack,l.order,l.rate,l.cash.toFixed(2),l.days,l.order?date(l.days)+' 2027':'',l.left.toFixed(6),l.cost.toFixed(2)])];
+ const blob=new Blob([rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob);
+ save(u,'GA-01-purchase-plan.csv');setTimeout(()=>URL.revokeObjectURL(u),2500);
+}
+$('content').addEventListener('input',e=>{const el=e.target;if(el.dataset.field&&el.value!==''&&el.validity.valid){
+ s[el.dataset.field]=el.valueAsNumber;paint();
+}});
+$('content').addEventListener('focusout',e=>{
+ const el=e.target;
+ if(!el.dataset.field||!el.isConnected)return;
+ const key=el.dataset.field;
+ if(el.value===''||!el.validity.valid){el.value=s[key];$('live').textContent='Outside range. Previous value restored.'}
+ if(el.step==='0.01')el.value=s[key].toFixed(2);
+});
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT'&&e.key==='Enter')return e.target.blur();
+ if((D.open?D.className==='zoom':e.target.closest('.gallery'))&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();picture(view+(e.key==='ArrowLeft'?-1:1))}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button'),tr=e.target.closest('tr');
+ if(!b&&tr&&tr.querySelector('.scenario'))return tr.querySelector('.scenario').click();
+ if(e.target===D){const r=D.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)D.close()}
+ if(!b)return;
+ const {action,set,val,scenario,view:idx}=b.dataset;
+ if(idx!==undefined)return picture(+idx);
+ if(set){s[set]=+val;return paint()}
+ if(scenario!==undefined){s.premium=+scenario%2;s.bulk=Math.floor(+scenario/2);return paint()}
+ if(action==='reset'){s={...initial};view=0;paint('All assumptions reset.');const r=$('reset');r.innerHTML=icon('check')+'Reset';setTimeout(()=>r.innerHTML=icon('reset')+'Reset',1050)}
+ if(action==='download')save(document.querySelector('.photo img').src,'Achaar-Aioli-'+assets[view][0]+'.jpg');
+ if(action==='csv')csv();
+ if(action==='close')D.close();
+ if(action==='next'||action==='prev')picture(view+(action==='next'?1:-1));
+ if(action==='zoom'){D.className='zoom';D.showModal();openModal('zoom')}
+ if(action==='brief'||action==='sources')openModal(action);
+ if(action==='print'){D.close();$('print').innerHTML=brief();requestAnimationFrame(()=>window.print())}
+});
+window.addEventListener('beforeprint',()=>{$('print').innerHTML=brief()});
+window.addEventListener('hashchange',route);route();
