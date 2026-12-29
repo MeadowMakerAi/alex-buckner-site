@@ -12,9 +12,11 @@
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:Geist;src:url(fonts/geist.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(fonts/geist-mono.woff2) format('woff2');font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-:root{--ink:#101011;--rule:#c9c9cf;--orange:#e8590c;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+:root{--ink:#101011;--rule:#c9c9cf;--orange:#e8590c;--mono:'Geist Mono',ui-monospace,"SFMono-Regular",Consolas,monospace}
 body{margin:auto;padding:0 clamp(18px,4.2vw,66px);max-width:1630px;background:white;color:var(--ink);font:17px/1.45 Archivo,Arial,sans-serif}
 a{color:inherit;text-underline-offset:4px}
 a:hover{text-decoration-color:var(--orange)}
@@ -35,7 +37,7 @@ main{display:grid;grid-template-columns:minmax(0,2.08fr) minmax(335px,1fr);gap:c
 .tools button,.row button{padding:13px 0;min-height:44px}
 .tools [aria-pressed=true],.switch [aria-pressed=true]{font-weight:bold;text-decoration:underline 3px var(--orange);text-underline-offset:6px}
 .tools button:hover,.row button:hover{text-decoration:underline 2px var(--orange);text-underline-offset:6px}
-.frame{position:relative;display:grid;place-items:center;overflow:hidden;aspect-ratio:1920/1256;background:#f1f0ec;border:1.5px solid var(--ink);border-radius:2px}
+.frame{position:relative;display:grid;place-items:center;overflow:hidden;aspect-ratio:1920/1256;background:#f4f4f6;border:1.5px solid var(--ink);border-radius:2px}
 .frame>img,.frame>video,.frame>button{display:block;width:100%;height:100%;object-fit:contain;min-height:0;position:absolute;inset:0}
 .frame video{background:#fff}
 .frame>button:focus-visible{outline-offset:-5px}
@@ -88,6 +90,8 @@ footer{font-size:11px}
 .study-head a,.standalone{font:13px/1.4 var(--mono);white-space:nowrap}
 .credits p{max-width:68ch}
 .studies{margin-top:30px}
+.studies p:not(.kicker),.credits p,aside p,figcaption{font-family:Geist,Arial,sans-serif}
+.studies .steps button{line-height:1.2;text-wrap:balance}
 .studies article{border-top:1px solid var(--rule);display:grid;grid-template-columns:minmax(0,1.98fr) minmax(290px,1fr);gap:clamp(24px,3.3vw,54px);padding:28px 0 38px;scroll-margin-top:16px}
 .studies h3{margin:0;font-size:clamp(24px,2.2vw,34px);line-height:1.1;letter-spacing:-.04em;font-stretch:112%}
 .studies .frame{aspect-ratio:16/9}
@@ -108,7 +112,7 @@ footer{font-size:11px}
  .studies p{margin:0}
  .standalone{padding:0 0 6px}
 }
-@media(max-width:575px){.study-head{align-items:flex-start;flex-direction:column-reverse;gap:12px}.study-head a{align-self:flex-end}.steps button{font-size:clamp(11px,3.3vw,15px)}.studies p{font-size:16px}.study-jump{font-size:15px}}
+@media(max-width:575px){.study-head{align-items:flex-start;flex-direction:column-reverse;gap:12px}.study-head a{align-self:flex-end}.steps button{font-size:clamp(13px,3.5vw,15px)}.studies p{font-size:16px}.study-jump{font-size:15px}}
 </style>
 </head>
 <body>
@@ -344,12 +348,27 @@ for (const article of document.querySelectorAll('.studies article')) {
     const selected=steps.filter(btn=>Number(btn.dataset.at)<=player.currentTime+.01).pop();
     for(const btn of steps)btn.setAttribute('aria-current',String(btn===selected));
   };
+  // Some mobile browsers ignore seeks until the metadata is available.
+  let startAt=0;
+  player.addEventListener('loadedmetadata',()=>{
+    if(startAt>0)player.currentTime=startAt;
+    startAt=0;
+  });
   function jump(seconds,focus) {
     launch.hidden=true;
     article.querySelector('img').hidden=true;
     player.hidden=false;
-    player.currentTime=seconds;
-    player.play().catch(()=>{if(!player.error)return; player.hidden=true;launch.hidden=false;article.querySelector('img').hidden=false;launch.querySelector('span').textContent='Retry film'});
+    if(player.error)player.load();
+    if(player.readyState===0)startAt=seconds;
+    else player.currentTime=seconds;
+    player.play().catch(()=>{
+      if(!player.error)return;
+      player.hidden=true;
+      launch.hidden=false;
+      article.querySelector('img').hidden=false;
+      launch.querySelector('span').textContent='Retry film';
+      if(focus)launch.focus({preventScroll:true});
+    });
     if(focus)player.focus({preventScroll:true});
     mark();
   }
