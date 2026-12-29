@@ -6,8 +6,8 @@ const priceLab=(()=>{
   cases:864,fee:.38,discount:0,jar6:0,jar8:0,order:4,ship:3,density:1,stores:20,velocity:4.5};
  const presets=[
   ['6 oz trial',{}],
-  ['8 oz trial',{retail:35,trade:6,cases:800,fee:.48}],
-  ['Distributor',{direct:false,trade:15,cases:800,fee:.48}],
+  ['8 oz trial',{retail:35,trade:6,fee:.48}],
+  ['Distributor',{direct:false,trade:15,fee:.48}],
   ['Keystone',{retail:50}],
  ];
  let a={...base},active=0;
@@ -34,7 +34,8 @@ const priceLab=(()=>{
  }
  function solve(p){
   const r=1-p.discount/100;
-  const run=plan({...initial,cases:p.cases,fillFee:p.fee,density:p.density,regular:initial.regular*r,achaar:initial.achaar*r});
+  // Both bids start with no packaging inventory. Each pays its own full inbound freight.
+  const run=plan({...initial,jarStock:0,lidStock:0,lidDue:0,cases:p.cases,fillFee:p.fee,density:p.density,regular:initial.regular*r,achaar:initial.achaar*r});
   const {target,fill,outbound,glass}=run,small=smallGlass(fill),loss=fill/target;
   const buy=p.price*(1-p.retail/100),invoice=buy*(p.direct?1:1-p.dist/100);
   // Price support is a draw on the total trade budget. Retail markdowns
@@ -89,7 +90,7 @@ const priceLab=(()=>{
   return `<section class="price-lab" id="lab">
    <div class="eyebrow">Achaar Aioli &nbsp; / &nbsp; Price test</div>
    <h1>What can we afford to make?</h1>
-   <p class="pl-intro">Compare two jar sizes for the same sunflower recipe in Bayonne. Each scenario loads a new set of assumptions and leaves the 8 oz purchase plan alone.</p>
+   <p class="pl-intro">Compare two jar sizes for the same sunflower recipe in Bayonne. Each scenario starts with 864 six-packs and no glass or lids on hand. The 8 oz purchase plan stays separate.</p>
    <div class="pl-presets" role="group" aria-label="Load a full pricing scenario">${presets.map(([name],i)=>`<button data-trial="${i}">${name}</button>`).join('')}</div>
    <p id="pl-context"></p>
    <div class="pl-grid">
@@ -127,7 +128,7 @@ const priceLab=(()=>{
    <details class="pl-source"><summary>Sources, estimates and exclusions</summary>
     <p>${link('history','Brooklyn Delhi’s early pricing example')} used a 40% specialty retail margin. Its ${link('wholesale','wholesale FAQ')} lists Faire, UNFI and KeHE. Neither establishes current terms or a commitment to this product. I used ${link('faireFees','Faire’s US fee schedule')} for eligible brand-referred orders with a 30-day payout. Marketplace orders carry other fees.</p>
     <p>Each run uses a 96% process yield, 1.5% rejects, a $425 setup, a 10¢ label and a 76¢ six-pack carton. The assumed ingredient rates before savings are $2.90/kg for sunflower base and $7.80/kg for achaar. Both formats use the same fill fee and finished freight bands. Get separate bids for cartons, labels, setup, line speed, freight and lid delivery.</p>
-    <p>For 8 oz I used the ${link('ark','Arkansas jar')} and ${link('gold','70-450 lid')} with the reference stock of 480 jars and 1,600 available or inbound lids, costed at replacement rates. The 6 oz comparison starts with no stock. It uses ${link('small','Fillmore B06-02W')} and a ${link('smallLid','63-2030 lug lid')}. These sizes need different tooling checks. The model expenses consumed units and carries spare parts in stock.</p>
+    <p>For 8 oz I used the ${link('ark','Arkansas jar')} and ${link('gold','70-450 lid')} with no opening stock. The 6 oz comparison also starts with no stock and uses ${link('small','Fillmore B06-02W')} and a ${link('smallLid','63-2030 lug lid')}. These sizes need different tooling checks. The model expenses consumed units and carries spare parts in stock.</p>
     <p>Empty glass moves from Lancaster to Bayonne. I estimated ${link('ltl','truck freight')} at $235 per pallet, rising to $370 at 1,500 lb. For 6 oz I used a ${link('smallWt','similar jar’s 4.05 lb case')} and a 25 kg skid. The filled-product estimate assumes 160 six-packs per pallet to a Northeast warehouse. Confirm loads and rates for both sizes.</p>
     <p>These are planning scenarios. None of the costs or volumes represents Brooklyn Delhi’s internal data. No allowance for development, testing, storage, brokers, returns, overhead or launch marketing. Store commitments and sales history are unknown. Compare the separate ${go('economics','8 oz margin model')} or ${go('buying','glass sourcing study')}.</p>
    </details>
@@ -192,10 +193,10 @@ const priceLab=(()=>{
   const [b,t]=x.sizes,ref=8.99/7.75,premium=t.perOz/ref-1;
   const delta=b.recipe-t.recipe,penalty=(t.pack-b.pack)*x.run.fill/x.run.target;
   return `<h3>Will shoppers trade down in size?</h3>
-   <p>${link('freshT','The Fresh Market listed a 7.75 oz Terrapin Ridge aioli')} at $8.99, or $1.16/oz. At ${usd(a.price)}, the 6 oz jar asks ${pct(Math.abs(premium))} ${premium>=0?'more':'less'} per ounce than that listing. The 8 oz jar costs ${usd(b.perOz)}/oz.</p>
+   <p>${link('freshT','The Fresh Market listed a 7.75 oz Terrapin Ridge aioli')} at $8.99, or $1.16/oz, when checked December 29, 2026. At ${usd(a.price)}, the 6 oz jar asks ${pct(Math.abs(premium))} ${premium>=0?'more':'less'} per ounce than that listing. The 8 oz jar costs ${usd(b.perOz)}/oz.</p>
    <p>${b.dollars>0&&t.dollars>0?`If 8 oz sells ${num(a.velocity,1)} jars per store each week, 6 oz needs ${num(Math.ceil(100*a.velocity*b.dollars/t.dollars)/100,2)} to match its weekly contribution. Measure paid sales and reorders at the same stores before settling on a size.`:'Resolve the loss per jar before testing volume.'}</p>
    <h3>What does a smaller jar save?</h3>
-   <p>Removing 57 g saves ${usd(delta,3)} in ingredients. ${penalty>0?`The smaller jar and lid give back ${usd(penalty,3)} of that saving.`:`Packaging saves another ${usd(-penalty,3)}.`} The 6 oz jar costs ${usd(Math.abs(b.cost-t.cost),3)} ${b.cost>=t.cost?'less':'more'} to land.</p>
+   <p>Removing 57 g saves ${usd(delta,3)} in ingredients. ${penalty>0?`The smaller jar and lid offset ${usd(penalty,3)} of that saving.`:`Packaging saves another ${usd(-penalty,3)}.`} The 6 oz jar costs ${usd(Math.abs(b.cost-t.cost),3)} ${b.cost>=t.cost?'less':'more'} to land.</p>
    <h3>Can we run both jars?</h3>
    <p>Allow 10 mL of headspace. Sample the emulsion, weigh the fill and verify the liner, closure and process with the co-packer. A nominal jar size describes volume, while the label specifies net weight.</p>
    ${heads(x)}
@@ -217,6 +218,7 @@ const priceLab=(()=>{
    `<p>The retailer pays ${usd(x.buy,3)}. After the distributor’s margin, the brand invoices ${usd(x.invoice,3)}. This assumes warehouse pickup with no further fees. Verify deductions and delivery terms.</p>`;
   $('pl-promo').innerHTML=`<p>${a.sale>a.price?'Sale price capped at shelf. ':''}The modeled shopper average is <b>${usd(x.paid)}</b> across units sold. The brand funds ${usd(x.funded,3)} per jar on average. ${x.funded>x.reserve?`That exceeds the trade budget by ${usd(x.funded-x.reserve,3)}. The model deducts the higher amount.`:`That leaves ${usd(x.reserve-x.funded,3)} for other trade spend.`} The discount counts once.</p>`;
   $('pl-buy').innerHTML=`<p>At the listed tiers, a jar and lid delivered to Bayonne cost about <b>${usd(b.listed,3)} for 8 oz</b> and <b>${usd(t.listed,3)} for 6 oz</b>, before rejects. Lid freight needs a quote. ${a.jar6||a.jar8?'A manual quote overrides the listed cost for '+[a.jar6?'6 oz':'',a.jar8?'8 oz':''].filter(Boolean).join(' and ')+'.':''}</p>
+   <p>For 8 oz, the list estimate uses ${num(run.glass.order/12)} cases of 12 at ${usd(run.glass.glassBase*12)}, plus ${usd(run.glass.domestic.truck,0)} trucking and ${num(run.lines[3].order/1000)} cases of 1,000 lids at ${usd(run.glass.capRate*1000,0)}. Budget ${usd(run.packCash)} at list.</p>
    <p>${g.saving>0?`For 6 oz, buying ${num(g.cases)} cases at ${usd(g.rate)} costs <b>${usd(g.saving)} less</b> than ${num(g.required)} at ${usd(g.first.rate)} after glass freight.`:`For 6 oz, order ${num(g.cases)} cases of 12 at ${usd(g.rate)} per case.`} With ${usd(g.truck,0)} trucking and ${g.lids} cases of 1,200 lids, budget ${usd(g.spend)} at list. That leaves ${num(g.left)} jars and ${num(g.lids*1200-run.fill)} lids.</p>`;
   const pilot=Math.ceil(a.stores*a.velocity*8/6);
   const size=$('pl-size');

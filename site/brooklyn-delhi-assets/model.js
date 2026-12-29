@@ -105,7 +105,7 @@ function glassBuy(s,fill){
  const entry=importEntry(s,source.route,order,glassBase);
  const domestic=local?trucking(s,order):null;
  const inbound=entry?entry.total/order:order?domestic.truck/order:0;
- const lidStock=local?600:0,lidDue=local?1000:0;
+ const lidStock=local?(s.lidStock??600):0,lidDue=local?(s.lidDue??1000):0;
  const lidPack=local?1000:500, lidMin=1000;
  const capCases=Math.ceil(Math.max(0,fill-lidStock-lidDue)/lidPack);
  const capRate=local ? (capCases>=6 ? .175 : capCases>=3 ? .210 : .220) : s.bulk===1 ? s.bokLid : s.oluLid;
