@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), num=(v,k=0)=>v.toLocaleString('en-US',{maximumFractionDigits:k,minimumFractionDigits:k}), usd=(v,k=2)=>(v<0?'−':'')+'$'+num(Math.abs(v),k), pct=v=>num(v*100,1)+'%', date=d=>new Date(Date.UTC(2027,0,11+d)).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
 const icon=(key,z=18)=>`<svg aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${({
 graza:'M3 12h18 M12 3v18 M5 5l14 14 M19 5L5 19',product:'M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v6H3z M14 15h7v6h-7z',
-market:'M3 4v16h18 M6 14l5-5 3 3 7-8 M16 4h5v5',
+price:'M3 3h9l10 10-9 9L3 12z M8 8h.1',market:'M3 4v16h18 M6 14l5-5 3 3 7-8 M16 4h5v5',
 materials:'M12 2 2 7l10 5 10-5-10-5z M2 12l10 5 10-5 M2 17l10 5 10-5',
 buying:'M2 4h3l3 12h11l3-9H6 M11 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0 M20 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
 production:'M3 21V3h4l1 9 6-5v5l7-5v14H3z M7 16v1 M12 16v1 M17 16v1',
@@ -15,7 +15,7 @@ close:'M6 6l12 12 M18 6 6 18',check:'M4 12l5 5 11-11',left:'M15 5l-7 7 7 7',righ
 info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 11v5 M12 7v.2'})[key]}"/></svg>`;
 $('petals').innerHTML=Array.from({length:12},(_,i)=>`<ellipse transform="rotate(${i*30} 20 20)" cx="20" cy="10" rx="4" ry="9.6" fill="currentColor"/>`).join('');
 for(const key of ['brief','reset']) $(key).insertAdjacentHTML('afterbegin',icon(key));
-const tabs={product:'Product',market:'Market',materials:'Bill of materials',buying:'Purchasing',production:'Co-packer',inventory:'Inventory',economics:'Margins',graza:'Graza × Brooklyn Delhi'};
+const tabs={product:'Product',price:'Price test',market:'Market',materials:'Bill of materials',buying:'Purchasing',production:'Co-packer',inventory:'Inventory',economics:'Margins',graza:'Graza × Brooklyn Delhi'};
 const assets=[['jar','Concept jar','A glass jar of roasted garlic achaar aioli on a golden backdrop'],['toast','Tomato toast','Aioli on a slice of heirloom tomato toast'],['dip','Serving idea','Golden fries with chili-speckled aioli'],['case','Six-pack','Six jars packed in one corrugated shipper']];
 const urls={product:'https://brooklyndelhi.com/products/roasted-garlic-achaar',recipe:'https://brooklyndelhi.com/blogs/recipes/spicy-roasted-garlic-aioli-curry-ketchup-recipe',toast:'https://brooklyndelhi.com/blogs/recipes/tomato-toast',sales:'https://www.pmidpi.com/blog/newsletter/summer-sauce/',oil:'https://www.foodnavigator.com/Article/2026/03/11/premium-condiments-rise-as-classic-mayo-and-ketchup-sales-slip/'};
 const link=(k,t)=>`<a target="_blank" rel="noreferrer" href="${urls[k]}">${t}</a>`;
@@ -268,6 +268,8 @@ function sourcingDetail(){
 
 const fullFig=()=>`<div class="photo"><img src="/brooklyn-delhi-assets/assets/${assets[view][0]}.jpg" alt="${assets[view][2]}"><button class="round" data-action="${D.open?'close':'zoom'}" aria-label="${D.open?'Close image':'Expand image'}">${icon(D.open?'close':'expand',20)}</button></div>`;
 const gallery=()=>`${fullFig()}<div class="film">${assets.map(([id,name],i)=>`<button class="thumb" aria-pressed="${view===i}" data-view="${i}" aria-label="Show ${name}"><img src="/brooklyn-delhi-assets/assets/${id}.jpg" alt=""></button>`).join('')}<span>${assets[view][1]}</span><button class="round" data-action="download" aria-label="Save image" title="Save image">${icon('download')}</button></div>`;
+sections.price=priceLab.render;
+const testLink=()=>'<a class="pl-link" href="#price">Can we keep 45% at $8.99? Compare 8 oz and 6 oz <span aria-hidden="true">→</span></a>';
 sections.product=()=>`<div class="spread"><section class="gallery" aria-label="Concept photography">${gallery()}</section>
 <section class="identity"><div class="eyebrow">Brooklyn Delhi &nbsp; / &nbsp; Independent concept</div>
 <h1>Roasted Garlic<br><em>Achaar Aioli</em></h1>
@@ -275,7 +277,7 @@ sections.product=()=>`<div class="spread"><section class="gallery" aria-label="C
 <a class="watchfold" href="#chips"><span class="circleplay" aria-hidden="true">▶</span> Watch the Graza chip film <span>5 sec</span></a>
 <div class="controls">${toggle()}${planInputs()}</div>
 <div class="metrics">${stat('Landed / filled jar',usd(m.unit))}${stat('Gross margin',pct(m.margin))}${stat('New orders',usd(m.cash,0))}</div>
-<div class="tip">${readout()}</div><div class="ctas">${go('materials','Explore the bill of materials','primary')}${go('economics','Compare margins')}</div></section></div>
+<div class="tip">${readout()}</div><div class="ctas">${go('materials','Explore the bill of materials','primary')}${go('price','Test $8.99 · 8 oz vs. 6 oz')}</div></section></div>
 <div class="strip"><span>SKU &nbsp; <b>GA-08</b></span><span>Planned &nbsp; <b>${num(m.target)} jars</b></span><span>Warehouse ETA &nbsp; <b>${date(m.eta)}</b></span><button data-action="sources">${icon('info',16)} Illustrative data</button></div><a class="promo" href="#graza"><img src="/brooklyn-delhi-assets/assets/aioli-bowl.jpg" alt="The 8 oz Roasted Garlic Achaar Aioli concept jar beside a bowl of the spread"><div><div class="eyebrow">Proposed recipe partnership</div><h2>Graza × Brooklyn Delhi</h2><p>Before making the 8 oz aioli, I’d test the recipe with Brooklyn Delhi’s original achaar and Graza Drizzle.</p><span class="link">Test the tasting budget</span></div></a>`;
 
 Object.assign(urls,{
@@ -482,7 +484,7 @@ const evidence=()=>`<div class="marketdata">
 <div><strong>+60%</strong><p>Garlic specialty mayo sales growth, compared with 34% for specialty mayo overall.</p><small>${link('sales','SPINS via PRESENCE')} · 52 weeks to Apr 21, 2024</small></div>
 <div><strong>+23%</strong><p>Avocado oil mayo sales growth in 2025, while mayo overall declined 1%.</p><small>${link('oil','SPINS via FoodNavigator')} · Mar 11, 2026</small></div></div>`;
 const origin=()=>`<div class="origin"><img src="/brooklyn-delhi-assets/assets/reference.png" alt="Original Brooklyn Delhi Roasted Garlic Achaar jar"><div><h3>The existing ingredient</h3><p>Brooklyn Delhi lists garlic, lemon juice, canola oil, spices including chili and turmeric, salt, jaggery and distilled vinegar. Changing the mayo base leaves canola in the achaar.</p><small>${link('product','Label and original image © Brooklyn Delhi')}</small></div></div>`;
-sections.market=()=>`${head('Would shoppers buy it ready-made?','Brooklyn Delhi already shows shoppers how to mix the spread at home.')}
+sections.market=()=>`${head('Would shoppers buy it ready-made?','Brooklyn Delhi already shows shoppers how to mix the spread at home.')}${testLink()}
 <div class="two market"><div><img class="wide" src="/brooklyn-delhi-assets/assets/toast.jpg" alt="Concept photography of tomato toast and the proposed jar"><small>Serving concept based on ${link('toast','Brooklyn Delhi’s tomato toast')}.</small></div>
 <div><h2>Start with a familiar use.</h2><p>Brooklyn Delhi’s ${link('toast','tomato toast')} starts with achaar and mayo. That two-ingredient spread is the basis for the pilot. Their ${link('recipe','aioli recipe')} also uses olive oil and fresh lemon. A jar turns that extra step into a ready spread for tomato sandwiches, burgers and fries.</p>
 ${evidence()}<p>These are separate category signals from different periods. Neither measures demand for this proposed SKU.</p>
@@ -569,7 +571,7 @@ const bridge=()=>{const retailer=s.price*s.retail/100,dist=(s.price-retailer)*s.
  return row('Shelf price',usd(s.price))+row('Retailer margin','−'+usd(retailer))+row('Distributor margin','−'+usd(dist))+row('Trade allowance','−'+usd(trade))+row('Net to brand',usd(m.net),'total')+row('Landed cost','−'+usd(m.unit))+row('Gross profit per jar',usd(m.profit),'total');};
 const scenarios=()=>table(['Mayo base','Glass route','Orders','Slot slip','Landed / filled jar','Gross margin','Shelf for 45% GM'],[0,1,2,3,4,5].map(i=>{const premium=i%2,bulk=Math.floor(i/2),x=plan({...s,premium,bulk}),on=s.premium===premium&&s.bulk===bulk;
 return [`<button class="scenario" aria-pressed="${on}" data-scenario="${i}">${on?icon('check',16):''} ${premium?'Avocado':'Sunflower'}</button>`,jarNames[bulk],usd(x.cash,0),x.delay?x.delay+' days':'On time',usd(x.unit),pct(x.margin),usd(x.gmPrice(.45))]}),'Scenario comparison');
-sections.economics=()=>`${head('Where does the shelf dollar go?','All six combinations use your current run size, channel terms and yield. Select a row to carry that choice through the entire plan.')}
+sections.economics=()=>`${head('Where does the shelf dollar go?','All six combinations use your current run size, channel terms and yield. Select a row to carry that choice through the entire plan.')}${testLink()}
 ${scenarios()}${note('<b>The retail test.</b> '+hurdle())}<div class="two edge"><div><h2>Channel assumptions</h2>${planInputs()}
 <div class="fields">${field('retail','Retail margin',0,65,.5,'%',1)}${field('distribution','Distributor margin',0,50,.5,'%',1)}</div><div class="fields">${field('trade','Trade spend',0,40,.5,'%',1)}${field('freight','3PL quote override',0,999999,.01,'$',2)}</div>
 <div class="freight-notes">
@@ -614,6 +616,7 @@ function cashCheck(c){
 }
 
 function brief(){
+if(tab==='price')return priceLab.brief();
 if(tab==='graza')return recipeBrief();if(tab==='chips')return chipBrief();
 return `<div class="eyebrow">Alex Buckner &nbsp; / &nbsp; Independent proposal</div><h2 id="dialogtitle">Roasted Garlic Achaar Aioli</h2>
 <div class="receipt"><img src="/brooklyn-delhi-assets/assets/jar.jpg" alt="Pilot jar"><div><h3>${s.premium?'Avocado':'Sunflower'} oil · ${m.glass.source.name}</h3><p>${num(s.cases)} six-packs at ${usd(s.price)} retail per jar. ${s.spread}% achaar by input weight. Lot GA-01.</p></div></div>
@@ -647,6 +650,7 @@ function paint(message=''){
  if(sel&&main.querySelector('[data-field="'+sel+'"]')){
    main.querySelector('[data-field="'+sel+'"]').replaceWith(old);old.focus({preventScroll:true});
  }else if(locator)main.querySelector(locator)?.focus({preventScroll:true});
+ if(tab==='price'){priceLab.bind();return}
  if(tab==='graza'){$('live').textContent=message||num(partnership().needed)+' extra jars to break even.';return}
  if(tab==='chips'){const c=chipPlan();$('live').textContent=message||`${usd(c.cash,3)} contribution per bag. ${num(c.recover)} bags to recover cash.`;return}
  $('live').textContent=message||`${usd(m.unit)} landed cost. ${pct(m.margin)} gross margin. ${usd(m.cash)} in new orders.`;
@@ -656,7 +660,7 @@ function route(){
  if(D.open)D.close();
  const part=location.hash.slice(1)||'product';
  tab=Object.hasOwn(sections,part)?part:'product';
- $('brief').innerHTML=icon('brief')+(tab==='graza'?'Test brief':tab==='chips'?'Chip brief':'Run brief');
+ $('brief').innerHTML=icon('brief')+(tab==='price'?'Price brief':tab==='graza'?'Test brief':tab==='chips'?'Chip brief':'Run brief');
  $('nav').innerHTML=Object.entries(tabs).map(([k,t])=>`<a href="#${k}" ${(tab===k||(tab==='chips'&&k==='graza'))?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('');
  paint();$('nav').querySelector('[aria-current]').scrollIntoView({block:'nearest',inline:'nearest'});window.scrollTo(0,0);
  document.title=tab==='chips'?'Achaar chips | Alex Buckner':tab==='graza'?'Graza × Brooklyn Delhi | Alex Buckner':tabs[tab]+' · Achaar Aioli | Alex Buckner';
@@ -754,7 +758,7 @@ document.addEventListener('click',e=>{
  if(idx!==undefined)return picture(+idx);
  if(set){s[set]=+val;return paint()}
  if(scenario!==undefined){s.premium=+scenario%2;s.bulk=Math.floor(+scenario/2);return paint()}
- if(action==='reset'){s={...initial};view=0;paint('All assumptions reset.');const r=$('reset');r.innerHTML=icon('check')+'Reset';setTimeout(()=>r.innerHTML=icon('reset')+'Reset',1050)}
+ if(action==='reset'){priceLab.reset();s={...initial};view=0;paint('All assumptions reset.');const r=$('reset');r.innerHTML=icon('check')+'Reset';setTimeout(()=>r.innerHTML=icon('reset')+'Reset',1050)}
  if(action==='download')save(document.querySelector('.photo img').src,'Achaar-Aioli-'+assets[view][0]+'.jpg');
  if(action==='csv')csv();
  if(action==='rfq')requestGlass();
