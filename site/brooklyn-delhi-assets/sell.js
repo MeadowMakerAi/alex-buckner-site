@@ -348,5 +348,8 @@ const retailPlan=(()=>{
    <p>Planning assumptions only. No agreement with Greene Grape. <a href="https://alexbuckner.com/brooklyn-delhi#sell-through">Open the pilot</a></p>
    <button class="primary noprint" data-action="print">Print or save PDF</button></div>`;
  }
- return {render,bind,report,brief,summary,current,sources:urlsForPilot,weight:v=>{oz=v},receive:v=>{t.short=v},reset(){t={...defaults};oz=8;allStores=false}};
+ function preview(p,x){
+  return forecast(p,x,{...t,counters:allStores?p.stores:Math.min(t.counters,p.stores)},8);
+ }
+ return {render,bind,report,brief,summary,current,preview,sources:urlsForPilot,weight:v=>{oz=v},receive:v=>{t.short=v},reset(){t={...defaults};oz=8;allStores=false}};
 })();

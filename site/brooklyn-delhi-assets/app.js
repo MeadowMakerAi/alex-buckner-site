@@ -269,6 +269,7 @@ function sourcingDetail(){
 const fullFig=()=>`<div class="photo"><img src="/brooklyn-delhi-assets/assets/${assets[view][0]}.jpg" alt="${assets[view][2]}"><button class="round" data-action="${D.open?'close':'zoom'}" aria-label="${D.open?'Close image':'Expand image'}">${icon(D.open?'close':'expand',20)}</button></div>`;
 const gallery=()=>`${fullFig()}<div class="film">${assets.map(([id,name],i)=>`<button class="thumb" aria-pressed="${view===i}" data-view="${i}" aria-label="Show ${name}"><img src="/brooklyn-delhi-assets/assets/${id}.jpg" alt=""></button>`).join('')}<span>${assets[view][1]}</span><button class="round" data-action="download" aria-label="Save image" title="Save image">${icon('download')}</button></div>`;
 sections.price=priceLab.render;
+sections.costs=priceLab.costs;
 sections['sell-through']=retailPlan.render;
 const reports=['economics','inventory','production'];
 let retail=true;
@@ -276,12 +277,12 @@ function inPilot(){return tab==='sell-through'||(retail&&reports.includes(tab))}
 function changeScope(){
  return `<div class="switch st-mode" role="group" aria-label="Select plan"><button data-scope="pilot" aria-pressed="${retail}">Deli forecast</button><button data-scope="purchase" aria-pressed="${!retail}">8 oz purchase plan</button></div>`;
 }
-const testLink=()=>'<a class="pl-link" href="#price">Compare 6 oz and 8 oz at $8.99 <span aria-hidden="true">→</span></a>';
+const testLink=()=>'<a class="pl-link" href="#price">Compare 6 oz and 8 oz <span aria-hidden="true">→</span></a>';
 sections.product=()=>`<div class="spread"><section class="gallery" aria-label="Concept photography">${gallery()}</section>
 <section class="identity"><div class="eyebrow">Brooklyn Delhi &nbsp; / &nbsp; Independent concept</div>
 <h1>Roasted Garlic<br><em>Achaar Aioli</em></h1>
 <p class="lede">A plant-based spread inspired by ${link('toast','Brooklyn Delhi’s tomato toast')}.</p>
-<div class="st-home"><div class="eyebrow">Greene Grape deli pilot</div><p>Serve the aioli on a sandwich and sell jars at pickup. Use paid sales to plan the next production run.</p><div class="ctas">${go('sell-through','Model deli sales','primary')}${go('price','Compare 8 oz and 6 oz')}</div></div>
+<div class="st-home"><div class="eyebrow">Greene Grape deli pilot</div><p>Serve the aioli on a sandwich and sell jars at pickup. Use paid sales to plan the next production run.</p><div class="ctas">${go('sell-through','Model deli sales','primary')}${go('costs','Compare shelf prices')}</div><div class="ctas cost-jump">${go('price','Compare 8 oz and 6 oz →')}</div></div>
 <a class="watchfold" href="#chips"><span class="circleplay" aria-hidden="true">▶</span> Graza chip concept <span>5 sec</span></a>
 </section></div><div class="st-buy"><div><h2>8 oz purchase plan</h2><p>Compare suppliers using an example order with stock on hand. This exercise is separate from the deli forecast.</p><div class="controls">${toggle()}${planInputs()}</div>
 </div><div><div class="metrics">${stat('Landed / filled jar',usd(m.unit))}${stat('Gross margin',pct(m.margin))}${stat('New orders',usd(m.cash,0))}</div>
@@ -326,7 +327,7 @@ const retailerData=[
 function shelfBoard(){
  const trial=plan({...s,bulk:0,premium:0});
  return `<div class="block" id="shelf"><div class="over">Retail price check · December 28, 2026</div>
- <h2>Comparable shelf prices</h2><p>These grocers list Brooklyn Delhi products. Select an aioli price to apply it to the 8 oz purchase plan.</p>
+ <h2>Comparable shelf prices</h2><p>These grocers list Brooklyn Delhi products. Select an aioli price for the purchase plan or ${go('costs','compare lower shelf prices')} for the deli pilot.</p>
  <div class="retails">${retailerData.map(([name,price,b,bl,g,gl,k,kl])=>{
  const n=price*m.channel,c=n*.55,gm=1-m.unit/n,gap=m.unit-c;
  return `<section><h3>${name}</h3><div class="ref"><small>Brooklyn Delhi</small>${link(b,bl)}</div><div class="ref"><small>Other condiments</small>${link(g,gl)}${link(k,kl)}</div>
@@ -626,6 +627,7 @@ function cashCheck(c){
 
 function brief(){
 if(inPilot())return retailPlan.brief();
+if(tab==='costs')return priceLab.costBrief();
 if(tab==='price')return priceLab.brief();
 if(tab==='graza')return recipeBrief();if(tab==='chips')return chipBrief();
 return `<div class="eyebrow">Alex Buckner &nbsp; / &nbsp; Independent proposal</div><h2 id="dialogtitle">Roasted Garlic Achaar Aioli</h2>
@@ -662,6 +664,7 @@ function paint(message=''){
  }else if(locator)main.querySelector(locator)?.focus({preventScroll:true});
  if(tab==='sell-through'){retailPlan.bind();return}
  if(inPilot()){$('live').textContent=message||main.querySelector('.st-strip').innerText;return}
+ if(tab==='costs'){priceLab.bindCosts();return}
  if(tab==='price'){priceLab.bind();return}
  if(tab==='graza'){$('live').textContent=message||num(partnership().needed)+' extra jars to break even.';return}
  if(tab==='chips'){const c=chipPlan();$('live').textContent=message||`${usd(c.cash,3)} contribution per bag. ${num(c.recover)} bags to recover cash.`;return}
@@ -672,12 +675,12 @@ function route(){
  if(D.open)D.close();
  const part=location.hash.slice(1)||'product';
  tab=Object.hasOwn(sections,part)?part:'product';
- if(['price','sell-through'].includes(tab))retail=true;
+ if(['price','costs','sell-through'].includes(tab))retail=true;
  if(['materials','buying'].includes(tab))retail=false;
- $('brief').innerHTML=icon('brief')+(inPilot()?'Pilot brief':tab==='price'?'Price brief':tab==='graza'?'Test brief':tab==='chips'?'Chip brief':'Run brief');
- $('nav').innerHTML=Object.entries(tabs).map(([k,t])=>`<a href="#${k}" ${(tab===k||(tab==='chips'&&k==='graza'))?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('');
+ $('brief').innerHTML=icon('brief')+(inPilot()?'Pilot brief':tab==='costs'?'Cost brief':tab==='price'?'Price brief':tab==='graza'?'Test brief':tab==='chips'?'Chip brief':'Run brief');
+ $('nav').innerHTML=Object.entries(tabs).map(([k,t])=>`<a href="#${k}" ${(tab===k||(tab==='costs'&&k==='price')||(tab==='chips'&&k==='graza'))?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('');
  paint();$('nav').querySelector('[aria-current]').scrollIntoView({block:'nearest',inline:'nearest'});window.scrollTo(0,0);
- document.title=tab==='chips'?'Achaar chips | Alex Buckner':tab==='graza'?'Graza × Brooklyn Delhi | Alex Buckner':tabs[tab]+' · Achaar Aioli | Alex Buckner';
+ document.title=tab==='costs'?'8 oz cost plan | Alex Buckner':tab==='chips'?'Achaar chips | Alex Buckner':tab==='graza'?'Graza × Brooklyn Delhi | Alex Buckner':tabs[tab]+' · Achaar Aioli | Alex Buckner';
 }
 function openModal(which){
  D.className=which;D.innerHTML=which==='zoom'?`<h2 id="dialogtitle" class="hidden">Concept gallery</h2>${fullFig()}<div class="zoombar"><button data-action="prev" aria-label="Previous image">${icon('left')}</button><span>${assets[view][1]}</span><button data-action="next" aria-label="Next image">${icon('right')}</button></div>`:`<button data-action="close" class="round x" aria-label="Close">${icon('close')}</button>${which==='sources'?sources():brief()}`;

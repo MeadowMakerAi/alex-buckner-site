@@ -93,8 +93,9 @@ function glassBuy(s,fill){
  const gap=Math.max(0,fill-opening);
  const exact=gap?roundUp(Math.max(source.min,gap),source.pack):0;
  const cases=exact/source.pack;
- const step=local?source.tiers.filter(t=>t[0]<=Math.max(1,cases)).pop():null;
- const next=local&&cases?source.tiers.find(t=>t[0]>cases):null;
+ const tiers=s.glassTiers||source.tiers;
+ const step=local?tiers.filter(t=>t[0]<=Math.max(1,cases)).pop():null;
+ const next=local&&cases?tiers.find(t=>t[0]>cases):null;
  const list=local?step[1]/12:s[source.basis];
  const nextQty=next?next[0]*12:0;
  const stickerSaving=next?exact*list-next[0]*next[1]:0;
@@ -108,7 +109,8 @@ function glassBuy(s,fill){
  const lidStock=local?(s.lidStock??600):0,lidDue=local?(s.lidDue??1000):0;
  const lidPack=local?1000:500, lidMin=1000;
  const capCases=Math.ceil(Math.max(0,fill-lidStock-lidDue)/lidPack);
- const capRate=local ? (capCases>=6 ? .175 : capCases>=3 ? .210 : .220) : s.bulk===1 ? s.bokLid : s.oluLid;
+ const capList=s.copper?[.175,.165,.155]:[.220,.210,.175];
+ const capRate=local ? capList[capCases>=6?2:capCases>=3?1:0] : s.bulk===1 ? s.bokLid : s.oluLid;
  const volume=227/s.density, required=volume+s.headspace;
  return {source,local,domestic,extraFreight,opening,gap,inbound,entry,order,exact,cases,step,next,nextQty,stickerSaving,saving,upsize,
     glassBase,rate:glassBase+inbound,lead:entry?entry.load.lead:s.jarLead,lidStock,lidDue,lidPack,lidMin,capRate,volume,required,
@@ -135,12 +137,12 @@ function plan(s){
    const ready=Math.max(order?days:0,need>opening&&inbound?7:0);
    lines.push({id,name,unit,need,opening,inbound,rateKey,rate,pack,min,days,order,from,left:Math.max(0,left),ready,cost:need*rate,cash:order*rate});
  }
- add('BASE',s.premium?'Avocado oil base':'Sunflower oil base','kg',mix*(1-s.spread/100),s.premium?0:s.baseStock,0,s.premium?'avocado':'regular',20,200,s.premium?17:10,'Emulsion supplier');
+ add('BASE',s.baseName||(s.premium?'Avocado oil base':'Sunflower oil base'),'kg',mix*(1-s.spread/100),s.premium?0:s.baseStock,0,s.premium?'avocado':'regular',20,200,s.premium?17:10,'Emulsion supplier');
  add('ACH','Roasted Garlic Achaar','kg',mix*s.spread/100,s.achaarStock,0,'achaar',10,50,8,'Bulk achaar');
  const glass=glassBuy(s,fill),src=glass.source;
  add('GLS',src.jar,'ea',fill,glass.opening,0,null,src.pack,src.min,glass.lead,src.house,glass.rate,glass.order);
  const bundled=!glass.local&&glass.capRate===0;
- add('LID',src.lid,'ea',fill,glass.lidStock,glass.lidDue,null,
+ add('LID',glass.local&&s.copper?'Copper 70-450 CT lid':src.lid,'ea',fill,glass.lidStock,glass.lidDue,null,
    bundled?src.pack:glass.lidPack,bundled?src.min:glass.lidMin,bundled?glass.lead:s.jarLead,
    bundled?src.house+' · included with jars':src.capHouse,glass.capRate,bundled?glass.order:undefined);
  add('LAB','Printed label','ea',fill,0,0,'label',1000,3000,14,'Print shop');
