@@ -34,3 +34,17 @@ nav.wrap{gap:clamp(1rem,2.3vw,38px)}
 @media(min-width:851px) and (max-width:990px){nav a svg{display:none}}
 @media(max-width:365px){.bar .primary svg{display:none}.bar .primary{padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){button,.primary{transition:none}}
+
+.foldhead h1{font-size:clamp(2.7rem,6.3vw,5.75rem);letter-spacing:-.055em;margin:16px 0 6px;text-wrap:balance}
+.foldhead p{font-size:clamp(1.08rem,1.6vw,1.4rem);margin:0 0 22px}
+.foldhero img{width:100%;height:auto;border-radius:6px}
+.nextchip{border-top:1px solid var(--line);padding-top:34px}.nextchip img{width:30%;max-width:300px}.nextchip>div{max-width:600px}
+@media(max-width:720px){.nextchip img{width:88%;max-width:100%}.bar{gap:8px}.foldhead h1{line-height:.98}}
+.watchfold,.workbook a{font-weight:600;display:inline-flex;align-items:center;gap:9px;text-decoration:none}
+.watchfold{margin-bottom:18px;font-size:.99rem}.watchfold>span:last-child{font-weight:400;color:var(--muted);font-size:.93rem}
+.circleplay{font-family:Arial,sans-serif;padding-left:2px;display:grid;place-items:center;color:var(--paper);background:var(--green);border-radius:50%;font-size:10px;width:24px;height:24px}.watchfold:hover .circleplay{background:var(--red)}
+.cinema{margin-top:8px;overflow:hidden;border-radius:5px;position:relative}.cinema video{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background-color:var(--soft)}.foldhero figcaption{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.workbook{border-top:1px solid var(--line);padding:24px 0 18px;margin:16px 0;display:flex;align-items:center;gap:22px;justify-content:space-between;flex-wrap:wrap}.workbook h3{margin-top:0}.workbook p{max-width:60ch;margin:5px 0 0}.workbook a{padding:12px 0}.foldhead h1{margin-top:12px}
+@media(max-width:540px){.workbook{gap:4px}.foldhero figcaption{font-size:.85rem}.foldhero figcaption span{flex:1}.foldhero figcaption button{min-height:42px}.watchfold{margin-bottom:15px}}
+
+.playcover{position:absolute;inset:0;display:block;width:100%;height:100%;background-color:var(--paper)}.playcover img{height:100%;width:100%;object-fit:cover}.playcover[hidden]{display:none}.playcover span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--paper);background:#142621ca;border:1.5px solid white;border-radius:50%;width:clamp(44px,6vw,74px);aspect-ratio:1;display:grid;place-items:center;font-size:clamp(14px,1.8vw,22px);padding-left:4px}.playcover span[hidden]{display:none}.playcover:focus-visible{outline-offset:-4px}
