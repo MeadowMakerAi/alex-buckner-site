@@ -10,7 +10,7 @@ const priceLab=(()=>{
   ['Distributor',{direct:false,trade:15,fee:.48}],
   ['Keystone',{retail:50}],
  ];
- let a={...base},active=0;
+ let a={...base,...presets[1][1]},active=1;
  const refs={
   history:'https://brooklyndelhi.com/blogs/blog/our-first-two-stores-a-note-on-wholesale-pricing',
   faireFees:'https://www.faire.com/support/articles/360015893392?section=4',
@@ -89,8 +89,8 @@ const priceLab=(()=>{
   Object.assign(urls,refs);
   return `<section class="price-lab" id="lab">
    <div class="eyebrow">Achaar Aioli &nbsp; / &nbsp; Price test</div>
-   <h1>What can we afford to make?</h1>
-   <p class="pl-intro">Compare two jar sizes for the same sunflower recipe in Bayonne. Each scenario starts with 864 six-packs and no glass or lids on hand. The 8 oz purchase plan stays separate.</p>
+   <h1>Shelf price and cost limits</h1>
+   <p class="pl-intro">Compare both sizes under the same terms. Presets use 864 six-packs and new packaging in Bayonne. Size presets also select the jar for Sell-through.</p>
    <div class="pl-presets" role="group" aria-label="Load a full pricing scenario">${presets.map(([name],i)=>`<button data-trial="${i}">${name}</button>`).join('')}</div>
    <p id="pl-context"></p>
    <div class="pl-grid">
@@ -107,30 +107,30 @@ const priceLab=(()=>{
      <div class="pl-copy" id="pl-promo"></div>
      <h3>Production &amp; packaging</h3>
      ${group('cases','fee','discount','density')}
-     <p>The 6 oz trial asks for 38¢ per fill against the 48¢ planning rate. Both need quotes. Savings apply to both ingredient rates. The recipe stays at 20% achaar. Check density on a sample before ordering glass.</p>
+     <p>The 38¢ and 48¢ fill rates need quotes. Savings apply to both ingredients. Achaar stays at 20% by weight.</p>
      <details id="pl-overrides"><summary>Enter delivered jar and lid quotes</summary>
-     <p>Leave either value at zero to use the published tiers plus estimated freight. Include lid delivery in your own quote.</p>
+     <p>Zero uses list prices plus estimated freight. Include lid freight in quotes.</p>
      ${group('jar8','jar6')}</details>
      <div class="pl-copy" id="pl-buy"></div>
-     <h3>Can these stores sell the run?</h3>
+     <h3>Shelf demand before the deli test</h3>
      ${group('stores','velocity')}
      <div class="pl-copy" id="pl-volume"></div>
      <button id="pl-size" class="primary"></button>
     </div>
     <aside class="pl-summary" aria-label="Margin comparison">
-     <div id="pl-results"></div>
-     <button class="primary" data-action="brief">View price brief ${icon('brief')}</button>
+     <div id="pl-results"></div><div id="pl-deli"></div>
+     <button class="primary" data-action="brief">Price brief ${icon('brief')}</button>
     </aside>
     <div class="pl-mobile" id="pl-mobile" aria-hidden="true"></div>
    </div>
-   <section class="pl-detail"><div><div class="eyebrow">Cost per saleable jar</div><h2>Where the money goes</h2><div id="pl-breakdown"></div></div>
-   <div><div class="eyebrow">Before committing</div><h2>What I’d verify</h2><div id="pl-next"></div></div></section>
+   <section class="pl-detail"><div><div class="eyebrow">Cost per saleable jar</div><h2>Cost breakdown</h2><div id="pl-breakdown"></div></div>
+   <div><div class="eyebrow">Before committing</div><h2>Price and pack checks</h2><div id="pl-next"></div></div></section>
    <details class="pl-source"><summary>Sources, estimates and exclusions</summary>
-    <p>${link('history','Brooklyn Delhi’s early pricing example')} used a 40% specialty retail margin. Its ${link('wholesale','wholesale FAQ')} lists Faire, UNFI and KeHE. Neither establishes current terms or a commitment to this product. I used ${link('faireFees','Faire’s US fee schedule')} for eligible brand-referred orders with a 30-day payout. Marketplace orders carry other fees.</p>
-    <p>Each run uses a 96% process yield, 1.5% rejects, a $425 setup, a 10¢ label and a 76¢ six-pack carton. The assumed ingredient rates before savings are $2.90/kg for sunflower base and $7.80/kg for achaar. Both formats use the same fill fee and finished freight bands. Get separate bids for cartons, labels, setup, line speed, freight and lid delivery.</p>
-    <p>For 8 oz I used the ${link('ark','Arkansas jar')} and ${link('gold','70-450 lid')} with no opening stock. The 6 oz comparison also starts with no stock and uses ${link('small','Fillmore B06-02W')} and a ${link('smallLid','63-2030 lug lid')}. These sizes need different tooling checks. The model expenses consumed units and carries spare parts in stock.</p>
-    <p>Empty glass moves from Lancaster to Bayonne. I estimated ${link('ltl','truck freight')} at $235 per pallet, rising to $370 at 1,500 lb. For 6 oz I used a ${link('smallWt','similar jar’s 4.05 lb case')} and a 25 kg skid. The filled-product estimate assumes 160 six-packs per pallet to a Northeast warehouse. Confirm loads and rates for both sizes.</p>
-    <p>These are planning scenarios. None of the costs or volumes represents Brooklyn Delhi’s internal data. No allowance for development, testing, storage, brokers, returns, overhead or launch marketing. Store commitments and sales history are unknown. Compare the separate ${go('economics','8 oz margin model')} or ${go('buying','glass sourcing study')}.</p>
+    <p>${link('history','Brooklyn Delhi’s early pricing example')} used a 40% specialty retail margin. Its ${link('wholesale','wholesale FAQ')} lists Faire, UNFI and KeHE. Neither establishes current terms or a commitment to this product. ${link('faireFees','Faire Direct pricing')} assumes an eligible referral and a 30-day payout.</p>
+    <p>Assumptions include 96% yield, 1.5% rejects, $425 setup, 10¢ per label and 76¢ per six-pack. Sunflower base starts at $2.90/kg and achaar at $7.80/kg. Confirm both formats’ packaging and line costs.</p>
+    <p>8 oz · ${link('ark','Arkansas glass')} and ${link('gold','70-450 lid')}. 6 oz · ${link('small','Fillmore B06-02W')} and ${link('smallLid','63-2030 lid')}. Cost reflects parts consumed. Spare units stay in stock.</p>
+    <p>${link('ltl','Truck freight')} from Lancaster to Bayonne uses $235 per pallet or $370 at 1,500 lb. The 6 oz estimate uses a ${link('smallWt','4.05 lb proxy case')} and 25 kg skid. Finished goods ship at 160 cases per pallet to a Northeast warehouse.</p>
+    <p>Estimates exclude development, testing, storage, brokers, returns and overhead. ${go('sell-through','Sell-through')} adds the deli budget. The separate ${go('buying','8 oz purchase plan')} models existing inventory.</p>
    </details>
   </section>`;
  }
@@ -155,18 +155,18 @@ const priceLab=(()=>{
   if(x.net<=0)return 'Trade consumes the invoice. Reduce the promotion before asking for a bid.';
   const pass=x.sizes.filter(v=>v.hit&&v.fit);
   if(!b.fit||!t.fit)return x.sizes.filter(v=>!v.fit).map(v=>v.oz+' oz').join(' and ')+' would overfill the jar at this density. Hold the glass order.';
-  if(!pass.length)return `Neither size clears ${a.goal}%. The closer bid needs ${usd(Math.min(-b.gap,-t.gap),3)} less cost per jar or better terms.`;
-  if(pass.length===2)return 'Both sizes clear the target. I’d test 8 oz first for its better shelf value.';
+  if(!pass.length)return `Neither size clears ${a.goal}%. The lower-cost option needs ${usd(Math.min(-b.gap,-t.gap),3)} less cost per jar or better terms.`;
+  if(pass.length===2)return 'Both sizes meet the target. The 8 oz jar costs less per ounce.';
   const v=pass[0];
-  return `Only ${v.oz} oz clears ${a.goal}%. ${v.gap<.05?'A five-cent cost increase would erase that cushion.':'Confirm the bid and test reorders before scaling.'}`;
+  return `Only ${v.oz} oz clears ${a.goal}%. ${v.gap<.05?'Less than 5¢ per jar remains.':'Confirm the bid and test reorders before scaling.'}`;
  }
  function score(x){
   return `<div class="pl-lead"><div><span>Max landed cost</span><b>${x.limit<0?'No room':usd(x.limit,3)}</b></div>
    <div><span>Avg. paid · model</span><b>${usd(x.paid)}</b></div></div>
-   <p>At ${usd(a.price)} on shelf, the brand nets ${usd(x.net,3)} after trade. ${x.limit>0?`Set aside ${usd(x.service,3)} for service and ${a.goal}% of net sales for profit.`:'No budget remains for the product.'}</p>
+   <p>The brand nets ${usd(x.net,3)} per jar at ${usd(a.price)} retail. ${x.limit>0?`Allow ${usd(x.service,3)} for service and target ${a.goal}% contribution.`:'No budget remains for the product.'}</p>
    ${matrix(x)}
    <p class="pl-decision">${headline(x)}</p>
-   <p class="pl-note">Each maximum changes one cost at a time. ${a.direct?'Fulfillment is per order. Gross margin excludes service.':'No separate service cost assumed.'}</p>`;
+   <p class="pl-note">Each limit holds other costs fixed. ${a.direct?'Fulfillment is per order. Gross margin excludes service.':'No separate service cost assumed.'}</p>`;
  }
  function breakdown(x){
   const {run,small,sizes}=x;
@@ -192,40 +192,40 @@ const priceLab=(()=>{
  function next(x){
   const [b,t]=x.sizes,ref=8.99/7.75,premium=t.perOz/ref-1;
   const delta=b.recipe-t.recipe,penalty=(t.pack-b.pack)*x.run.fill/x.run.target;
-  return `<h3>Will shoppers trade down in size?</h3>
-   <p>${link('freshT','The Fresh Market listed a 7.75 oz Terrapin Ridge aioli')} at $8.99, or $1.16/oz, when checked December 29, 2026. At ${usd(a.price)}, the 6 oz jar asks ${pct(Math.abs(premium))} ${premium>=0?'more':'less'} per ounce than that listing. The 8 oz jar costs ${usd(b.perOz)}/oz.</p>
+  return `<h3>Value per ounce</h3>
+   <p>${link('freshT','The Fresh Market listed a 7.75 oz Terrapin Ridge aioli')} at $8.99, or $1.16/oz, when checked December 29, 2026. At ${usd(a.price)}, 6 oz costs ${pct(Math.abs(premium))} ${premium>=0?'more':'less'} per ounce than that listing. The 8 oz jar costs ${usd(b.perOz)}/oz.</p>
    <p>${b.dollars>0&&t.dollars>0?`If 8 oz sells ${num(a.velocity,1)} jars per store each week, 6 oz needs ${num(Math.ceil(100*a.velocity*b.dollars/t.dollars)/100,2)} to match its weekly contribution. Measure paid sales and reorders at the same stores before settling on a size.`:'Resolve the loss per jar before testing volume.'}</p>
-   <h3>What does a smaller jar save?</h3>
-   <p>Removing 57 g saves ${usd(delta,3)} in ingredients. ${penalty>0?`The smaller jar and lid offset ${usd(penalty,3)} of that saving.`:`Packaging saves another ${usd(-penalty,3)}.`} The 6 oz jar costs ${usd(Math.abs(b.cost-t.cost),3)} ${b.cost>=t.cost?'less':'more'} to land.</p>
-   <h3>Can we run both jars?</h3>
-   <p>Allow 10 mL of headspace. Sample the emulsion, weigh the fill and verify the liner, closure and process with the co-packer. A nominal jar size describes volume, while the label specifies net weight.</p>
+   <h3>Cost difference</h3>
+   <p>The smaller fill saves ${usd(delta,3)} in ingredients. ${penalty>0?`The smaller jar and lid add ${usd(penalty,3)}.`:`Packaging saves another ${usd(-penalty,3)}.`} The 6 oz jar costs ${usd(Math.abs(b.cost-t.cost),3)} ${b.cost>=t.cost?'less':'more'} to land.</p>
+   <h3>Fill and closure fit</h3>
+   <p>Allow 10 mL of headspace. Weigh a test fill and confirm the liner, closure and process with the co-packer.</p>
    ${heads(x)}
    ${pair(x,'Net fill',v=>v.grams+' g')}
    ${pair(x,'Overflow',v=>num(v.capacity,1)+' mL')}
    ${pair(x,'Min. density',v=>num(Math.ceil(v.density*1000)/1000,3)+' g/mL')}
    ${pair(x,'At '+num(a.density,3)+' g/mL',v=>v.fit?'Fits':'Hold','pl-heavy')}
-   <p>Check the ${link('draw','8 oz drawing')} and ${link('small','6 oz specifications')}. Both fills still need a physical trial.</p>`;
+   <p>Check the ${link('draw','8 oz drawing')} and ${link('small','6 oz specifications')}. </p>`;
  }
  function update(){
   const x=solve(a),{run,small:g,sizes:[b,t]}=x;
   $('pl-context').innerHTML=`<b>${a.direct?'Faire Direct':'Distributor at '+a.dist+'%'}</b> &nbsp;·&nbsp; ${a.retail}% retail &nbsp;·&nbsp; ${a.trade}% trade &nbsp;·&nbsp; ${num(run.target)} jars &nbsp;·&nbsp; ${usd(a.fee)} per fill ${a.fee<.48?'(below 48¢ plan)':''}`;
   $('pl-results').innerHTML=score(x);
+  $('pl-deli').innerHTML=retailPlan.summary()+go('sell-through','Adjust the deli test →');
   $('pl-mobile').innerHTML=`<span>${a.goal}% target</span>`+x.sizes.map(v=>`<b>${v.oz} oz &nbsp;${v.fit?rate(v.margin):'Hold'}</b>`).join('');
   $('pl-direct').hidden=!a.direct;$('pl-via').hidden=a.direct;
   $('pl-route').innerHTML=a.direct?
-   `<p>Only eligible ${link('faireFees','Faire Direct orders')} qualify for 0% commission. At 30-day payout, I allowed 2.4% of the invoice plus 30¢ per order across ${num(x.orders)} orders.</p>
-   <p><b>${usd(a.ship)} per order</b> covers picking, packing and any freight the buyer doesn’t cover. The $3 starting estimate assumes most freight is reimbursed. Try $8 to test that assumption.</p>`:
-   `<p>The retailer pays ${usd(x.buy,3)}. After the distributor’s margin, the brand invoices ${usd(x.invoice,3)}. This assumes warehouse pickup with no further fees. Verify deductions and delivery terms.</p>`;
-  $('pl-promo').innerHTML=`<p>${a.sale>a.price?'Sale price capped at shelf. ':''}The modeled shopper average is <b>${usd(x.paid)}</b> across units sold. The brand funds ${usd(x.funded,3)} per jar on average. ${x.funded>x.reserve?`That exceeds the trade budget by ${usd(x.funded-x.reserve,3)}. The model deducts the higher amount.`:`That leaves ${usd(x.reserve-x.funded,3)} for other trade spend.`} The discount counts once.</p>`;
-  $('pl-buy').innerHTML=`<p>At the listed tiers, a jar and lid delivered to Bayonne cost about <b>${usd(b.listed,3)} for 8 oz</b> and <b>${usd(t.listed,3)} for 6 oz</b>, before rejects. Lid freight needs a quote. ${a.jar6||a.jar8?'A manual quote overrides the listed cost for '+[a.jar6?'6 oz':'',a.jar8?'8 oz':''].filter(Boolean).join(' and ')+'.':''}</p>
-   <p>For 8 oz, the list estimate uses ${num(run.glass.order/12)} cases of 12 at ${usd(run.glass.glassBase*12)}, plus ${usd(run.glass.domestic.truck,0)} trucking and ${num(run.lines[3].order/1000)} cases of 1,000 lids at ${usd(run.glass.capRate*1000,0)}. Budget ${usd(run.packCash)} at list.</p>
-   <p>${g.saving>0?`For 6 oz, buying ${num(g.cases)} cases at ${usd(g.rate)} costs <b>${usd(g.saving)} less</b> than ${num(g.required)} at ${usd(g.first.rate)} after glass freight.`:`For 6 oz, order ${num(g.cases)} cases of 12 at ${usd(g.rate)} per case.`} With ${usd(g.truck,0)} trucking and ${g.lids} cases of 1,200 lids, budget ${usd(g.spend)} at list. That leaves ${num(g.left)} jars and ${num(g.lids*1200-run.fill)} lids.</p>`;
+   `<p>${link('faireFees','Eligible Faire Direct orders')} carry no commission. At 30 days, allow 2.4% plus 30¢ per order. The model assumes ${num(x.orders)} orders and ${usd(a.ship)} each for picking, packing and unreimbursed freight.</p>`:
+   `<p>The retailer pays ${usd(x.buy,3)}. The brand invoices ${usd(x.invoice,3)} after distribution. Assumes warehouse pickup. Confirm deductions.</p>`;
+  $('pl-promo').innerHTML=`<p>${a.sale>a.price?'Sale price capped at shelf. ':''}Shoppers pay ${usd(x.paid)} on average in this scenario. The discount uses ${usd(x.funded,3)} per jar of the trade budget. ${x.funded>x.reserve?`The excess ${usd(x.funded-x.reserve,3)} counts once.`:`${usd(x.reserve-x.funded,3)} remains for other promotions.`}</p>`;
+  $('pl-buy').innerHTML=`<p>A delivered jar and lid cost <b>${usd(b.listed,3)} for 8 oz</b> and <b>${usd(t.listed,3)} for 6 oz</b>, before rejects. Lid freight needs a quote. ${a.jar6||a.jar8?'Quote applied to '+[a.jar6?'6 oz':'',a.jar8?'8 oz':''].filter(Boolean).join(' and ')+'.':''}</p>
+   <p><b>8 oz</b> · ${num(run.glass.order/12)} cases of 12 at ${usd(run.glass.glassBase*12)}, plus ${usd(run.glass.domestic.truck,0)} trucking and ${num(run.lines[3].order/1000)} cases of 1,000 lids at ${usd(run.glass.capRate*1000,0)}. Budget ${usd(run.packCash)} at list.</p>
+   <p>${g.saving>0?`<b>6 oz</b> · Buying ${num(g.cases)} cases at ${usd(g.rate)} costs <b>${usd(g.saving)} less</b> than ${num(g.required)} at ${usd(g.first.rate)} after glass freight.`:`<b>6 oz</b> · Order ${num(g.cases)} cases of 12 at ${usd(g.rate)} per case.`} With ${usd(g.truck,0)} trucking and ${g.lids} cases of 1,200 lids, budget ${usd(g.spend)} at list. That leaves ${num(g.left)} jars and ${num(g.lids*1200-run.fill)} lids.</p>`;
   const pilot=Math.ceil(a.stores*a.velocity*8/6);
   const size=$('pl-size');
   size.hidden=pilot<50||pilot>3000||pilot===a.cases;
   size.dataset.pilot=pilot;
   size.textContent='Price '+num(pilot)+' six-packs for 8 weeks';
-  $('pl-volume').innerHTML=`<p><b>${num(x.weeks,1)} weeks of stock</b> across ${num(a.stores)} stores at that pace. To move ${num(run.target)} jars in eight weeks would take ${num(x.doors)} stores. ${x.weeks>8?`I’d run a ${go('graza','tasting with the existing achaar')} first. Verify paid reorders and secure commitments before booking this volume.`:'Verify commitments and shelf life before production.'}</p>`;
+  $('pl-volume').innerHTML=`<p>At the shelf rate, ${num(a.stores)} stores need <b>${num(x.weeks,1)} weeks</b> to sell ${num(run.target)} jars. Eight weeks would require ${num(x.doors)} stores.</p>`;
   $('pl-breakdown').innerHTML=breakdown(x);
   $('pl-next').innerHTML=next(x);
   $('lab').querySelectorAll('[data-trial]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.trial===active));
@@ -237,12 +237,12 @@ const priceLab=(()=>{
   return `<div class="pl-print"><div class="eyebrow">Alex Buckner &nbsp; / &nbsp; Independent price test</div>
    <h2 id="dialogtitle">Achaar Aioli at ${usd(a.price)}</h2>
    <p>${a.direct?'Faire Direct, eligible accounts only':'Distributor at '+a.dist+'%'} · ${a.retail}% retail margin · ${a.trade}% trade budget · ${a.goal}% target after service</p>
-   <p>At ${num(a.share)}% of units sold for ${usd(Math.min(a.sale,a.price))}, shoppers average ${usd(x.paid)}. The brand funds ${a.fund}% of the markdown. Brand invoice ${usd(x.invoice,3)}, trade ${usd(x.trade,3)}, net ${usd(x.net,3)} and service ${usd(x.service,3)} per jar. ${a.direct?`Includes 2.4% plus 30¢ and ${usd(a.ship)} fulfillment per order of up to ${a.order} six-packs.`:'Assumes warehouse pickup.'}</p>
+   <p>At ${num(a.share)}% of units sold for ${usd(Math.min(a.sale,a.price))}, shoppers average ${usd(x.paid)}. The brand funds ${a.fund}% of the markdown. Per jar · invoice ${usd(x.invoice,3)}, trade ${usd(x.trade,3)}, net ${usd(x.net,3)}, service ${usd(x.service,3)}. ${a.direct?`Includes 2.4% plus 30¢ and ${usd(a.ship)} fulfillment per order of up to ${a.order} six-packs.`:'Assumes warehouse pickup.'}</p>
    <h3>Landed cost ceiling &nbsp; ${x.limit<0?'No room':usd(x.limit,3)}</h3>
    ${matrix(x)}
    <p><b>${headline(x)}</b> Bid limits vary one cost at a time. Gross margin excludes service.</p>
    <p>Bayonne · ${num(a.cases)} six-packs · ${num(x.run.fill)} fills at ${usd(a.fee)} · ${a.discount}% ingredient savings · ${num(a.density,3)} g/mL. Delivered sets ${x.sizes.map(v=>v.oz+' oz '+usd(v.pack,3)+(a['jar'+v.oz]?' entered':' estimated')).join(' and ')}.</p>
-   <p>At ${num(a.velocity,1)} jars per store per week, ${num(a.stores)} stores would need ${num(x.weeks,1)} weeks. Confirm freight, repeat orders, fill and closure compatibility before committing. All figures are modeled. <a href="https://alexbuckner.com/brooklyn-delhi#price">Pricing assumptions and sources</a></p>
+   <p>At ${num(a.velocity,1)} jars per store per week before the deli test, ${num(a.stores)} stores would need ${num(x.weeks,1)} weeks. Confirm freight, repeat orders, fill and closure compatibility before committing. All figures are modeled. <a href="https://alexbuckner.com/brooklyn-delhi#price">Pricing assumptions and sources</a></p>
    <button class="primary noprint" data-action="print">Print or save PDF</button></div>`;
  }
  function sync(except){
@@ -258,7 +258,7 @@ const priceLab=(()=>{
    const el=e.target.closest('button');if(!el)return;
    const {trial,direct}=el.dataset;
    if(el.id==='pl-size'){active=-1;a.cases=+el.dataset.pilot}
-   else if(trial!==undefined){active=+trial;a={...base,...presets[active][1]}}
+   else if(trial!==undefined){active=+trial;a={...base,...presets[active][1]};if(active<2)retailPlan.weight(active?8:6)}
    else if(direct!==undefined){active=-1;a.direct=Boolean(+direct)}
    else return;
    sync();update();
@@ -276,5 +276,6 @@ const priceLab=(()=>{
   });
   sync();update();
  }
- return {render,bind,brief,reset(){a={...base};active=0}};
+ return {render,bind,brief,solve,values:()=>({...a}),set(k,value){a[k]=value;active=-1},
+  reset(){a={...base,...presets[1][1]};active=1}};
 })();
