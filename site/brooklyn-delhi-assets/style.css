@@ -1,5 +1,9 @@
-@font-face{font-family:Barlow;src:url(fonts/barlow-latin-400-normal.woff2)}@font-face{font-family:Barlow;font-weight:600;src:url(fonts/barlow-latin-600-normal.woff2)}@font-face{font-family:Barlow;font-weight:700;src:url(fonts/barlow-latin-700-normal.woff2)}@font-face{font-family:News;src:url(fonts/newsreader.woff2);font-weight:300 800}@font-face{font-family:News;src:url(fonts/newsreader-italic-400.woff2);font-style:italic}
-:root{--ink:#1c2d28;--paper:#fcfbf6;--soft:#efeee6;--line:#d8dbd1;--green:#144e3c;--red:#b72e17;--muted:#53625d;--serif:News,Georgia,serif;--sans:Barlow,Helvetica,sans-serif}
+/* Original narrow headline capitals, with OFL Rubik and Barlow Condensed for text. */
+@font-face{font-family:Market;src:url(fonts/market-lettering.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;src:url(fonts/rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/barlow-condensed.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--ink:#151713;--paper:#fff7ee;--soft:#f4eade;--line:#ded7cd;--green:#006a68;--red:#c32d20;--muted:#474541;--serif:Market,"Barlow Condensed",sans-serif;--sans:Rubik,Arial,sans-serif;--narrow:"Barlow Condensed",sans-serif}
+
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.4 var(--sans);font-variant-numeric:tabular-nums}h1,h2,h3,p,figure{margin:0}p{line-height:1.52;color:var(--muted);margin:.7rem 0 1.1rem}a{color:var(--green);text-decoration-color:currentColor;text-underline-offset:3px}a:hover,.link:hover,button:hover{color:var(--red)}b,strong{font-weight:600}svg{flex-shrink:0;vertical-align:middle}img{display:block;max-width:100%}
 button,input{font:inherit;color:inherit}button,.primary,.round{font-weight:600;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;cursor:pointer;padding:0;line-height:1.25}button,a,input{touch-action:manipulation}button:focus-visible,a:focus-visible,.scrolltable:focus-visible{outline:3px solid #16719a;outline-offset:3px}button:disabled{cursor:default}button,.primary{transition:background-color .15s,color .15s}.primary{background:var(--green);color:#fffef6;border-radius:8px;padding:13px 20px;text-decoration:none;font-size:1rem}.primary:hover{color:white;background:#21664e}.round{background:var(--paper);border-radius:50%;width:40px;height:40px;flex-shrink:0}.round:hover{background:var(--soft)}.link{font-weight:600;color:var(--green);text-decoration:underline;text-underline-offset:4px;white-space:nowrap}.hidden,.jump:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}#print{display:none}
 .wrap{width:min(1180px,91%);margin-inline:auto}.bar{display:flex;align-items:center;height:76px;gap:21px}.logo{display:flex;align-items:center;font:550 1.76rem/1 var(--serif);color:var(--ink);letter-spacing:-.05em;gap:10px;padding-top:5px;text-decoration:none}.logo svg{color:var(--red);margin-top:-6px}.by{font-size:.94rem;color:var(--muted);padding-left:19px;border-left:1px solid #bfc7c1}.spacer{flex:1}.bar button{font-size:.95rem}.bar .primary{padding:11px 17px}
@@ -48,3 +52,85 @@ nav.wrap{gap:clamp(1rem,2.3vw,38px)}
 @media(max-width:540px){.workbook{gap:4px}.foldhero figcaption{font-size:.85rem}.foldhero figcaption span{flex:1}.foldhero figcaption button{min-height:42px}.watchfold{margin-bottom:15px}}
 
 .playcover{position:absolute;inset:0;display:block;width:100%;height:100%;background-color:var(--paper)}.playcover img{height:100%;width:100%;object-fit:cover}.playcover[hidden]{display:none}.playcover span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--paper);background:#142621ca;border:1.5px solid white;border-radius:50%;width:clamp(44px,6vw,74px);aspect-ratio:1;display:grid;place-items:center;font-size:clamp(14px,1.8vw,22px);padding-left:4px}.playcover span[hidden]{display:none}.playcover:focus-visible{outline-offset:-4px}
+
+/* The shop's short, tightly spaced headlines sit above open, readable text. */
+body{letter-spacing:.005em}
+h1,h2,.logo,.identity h1,.foldhead h1,.duohead h1{
+  font-family:var(--serif);font-weight:400;line-height:1;letter-spacing:-.013em;
+  text-transform:uppercase;font-synthesis:none;text-wrap:balance
+}
+.logo{font-size:clamp(2.05rem,3vw,2.5rem);gap:.55rem;padding-top:0;white-space:nowrap}
+.logo svg{margin:0}
+.by{font-size:.9rem;letter-spacing:.02em}
+nav.wrap{justify-content:space-between;gap:15px}
+nav a,.eyebrow,.region,.textbtn,.circleplay+span,h3{
+  font-family:var(--narrow);text-transform:uppercase;letter-spacing:.025em;font-weight:700
+}
+nav a{font-size:clamp(1.14rem,1.56vw,1.4rem);line-height:1;color:var(--ink)}
+nav a[aria-current]{color:var(--red)}
+nav a svg{display:none}
+.eyebrow,.region{font-size:1.15rem;letter-spacing:.045em}
+.textbtn{font-size:1.1rem}
+h1{font-size:clamp(3.3rem,5.1vw,4.45rem)}
+.identity h1{font-size:clamp(3.25rem,6.18vw,5.4rem);margin:14px 0 12px;line-height:.98}
+h1 em{font-style:normal;font-weight:400;letter-spacing:inherit;color:inherit}
+h2{font-size:clamp(2.2rem,3vw,2.9rem);margin-bottom:12px}
+h3{font-size:1.48rem;line-height:1.1}
+.foldhead h1,.duohead h1{font-size:clamp(3.1rem,6.4vw,6rem)}
+.primary{font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:.91rem}
+p{letter-spacing:.01em;line-height:1.54}
+.lede,.sectionhead p,.foldhead p{font-size:1.12rem;color:var(--ink)}
+.watchfold{font-weight:600}
+.switch button{font-size:.9rem;font-weight:550}
+.choice b,.field b{font-weight:550}
+.metrics strong,.marketdata strong,.ledger strong{font-family:var(--sans);font-weight:640;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.metrics strong{font-size:clamp(1.55rem,2.4vw,2.05rem)}
+.metrics span,.summary span,small,.fine{font-size:.88rem}
+@media(max-width:1120px){
+ .switch button{font-size:.84rem}
+ nav a{font-size:1.08rem}
+ .choice b{font-size:.9rem}
+}
+@media(max-width:850px){
+ nav.wrap{gap:21px}
+ nav a{font-size:1.18rem}
+ .identity h1{font-size:clamp(3rem,13.5vw,5.25rem)}
+}
+@media(max-width:560px){
+ .logo{font-size:1.73rem;gap:6px}
+ .bar .primary{font-size:.75rem;letter-spacing:.025em;white-space:nowrap}
+ .bar .spacer{display:none}.bar .textbtn{margin-left:auto}
+ .bar .textbtn{font-size:1.04rem}
+ .bar{gap:12px}
+ h1,.foldhead h1,.duohead h1{font-size:clamp(2.8rem,12vw,3.8rem)}
+ .identity h1{font-size:14vw;margin:10px 0 8px}
+ h2{font-size:2.2rem}
+ .eyebrow{font-size:1rem;letter-spacing:.04em}
+ .metrics strong,.ledger strong{font-size:clamp(1.26rem,5.85vw,1.65rem)}
+ .metrics span{font-size:.79rem}
+ .switch button{font-size:.9rem}
+ .lede,.sectionhead p,.foldhead p{font-size:1.02rem}
+ .primary{font-size:.81rem}
+ .field label,.choice b{font-size:.93rem}
+}
+@media(max-width:399px){.bar .primary svg{display:none}}
+@media(max-width:365px){
+ .logo{font-size:1.57rem}
+ .bar{gap:9px}
+ .metrics span{font-size:.75rem}
+}
+@media print{
+ body{background:white;color:black;font-size:10.5pt}
+ #print h2{font-size:30pt}
+ #print h3{font-size:15pt}
+}
+
+.promo .link{white-space:normal}
+@media(max-width:365px){
+ .bar{gap:7px}
+ .bar .logo{font-size:1.4rem;gap:5px}
+ .bar .logo svg{width:23px;height:23px}
+ .bar .textbtn{font-size:.95rem}
+ .bar .primary{font-size:.72rem;letter-spacing:0;padding-inline:8px}
+ .switch button{font-size:.83rem}
+}
