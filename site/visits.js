@@ -57,6 +57,7 @@
   // playback, navigation clicks, control names or entered values are reported.
   const controls = {
     'brooklyn-delhi': '[data-set], [data-short], [data-scope], [data-trial], [data-volume], [data-bid], [data-oz], [data-reach], [data-direct], [data-lid], #still, #take',
+    'gummy-line': '[data-view], [data-period], [data-at], #start, #packStart, #left, #right',
     'production-floor': '[data-view], [data-n], [data-at], #start, .launch, #left, #right',
     'portfolio-studio': '[data-key], #lineup button, #rail button, #chips button, #hero'
   }[page];
