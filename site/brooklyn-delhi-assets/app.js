@@ -49,7 +49,7 @@ const jarNames=['Arkansas Glass','Boklan','OLU Pack'];
 const jarSwitch=()=>`<div class="switch jar-switch" role="group" aria-label="Glass supplier">${jarNames.map((v,i)=>`<button data-set="bulk" data-val="${i}" aria-pressed="${s.bulk===i}">${v}</button>`).join('')}</div>`;
 const toggle=()=>`<div class="choice"><b>Plant-based mayo</b>${seg('premium','Sunflower oil','Avocado oil')}</div><div class="choice jar-choice"><b>Glass supplier</b>${jarSwitch()}</div>`;
 const jarMeta=[
- ['Arkansas Glass','Jonesboro, Arkansas','8 oz · 70-450 thread','A0008-140C1C',link('ark','Fillmore prices')+' &nbsp; '+link('draw','Drawing')],
+ ['Arkansas Glass','Via Lancaster, PA','8 oz · 70-450 thread','A0008-140C1C',link('ark','Fillmore prices')+' &nbsp; '+link('draw','Drawing')],
  ['Xuzhou Boklan','Xuzhou, China','250 mL · gold twist-off','W-0-9',link('bok','Made-in-China')+' &nbsp; '+link('bokPrice','FOB listing')],
  ['OLU Pack','Xuzhou, China','250 mL · cylinder','Sauce jar series',link('olu','Made-in-China')]
 ];
@@ -58,7 +58,7 @@ function priceBreak(x){
  if(!g.gap)return 'Matching glass on hand covers every fill. No new jar purchase.';
  if(!g.next||g.saving<=.0001)return `Order <b>${num(g.cases)} cases</b> at ${usd(g.step[1])} per dozen. ${g.next?'The next tier increases delivered spend.':'This uses the lowest listed tier.'}`;
  const n=g.next[0];
- return `${g.upsize?'Buying':'Switching to'} <b>${num(n)} cases instead of ${num(g.cases)}</b> saves <b>${usd(g.stickerSaving)}</b> before freight. After ${usd((g.nextQty-g.exact)*g.inbound)} in estimated freight on the extra ${num(g.nextQty-g.exact)} jars, that leaves <b>${usd(g.saving)}</b> in savings.`;
+ return `${g.upsize?'Buying':'Switching to'} <b>${num(n)} cases instead of ${num(g.cases)}</b> saves <b>${usd(g.stickerSaving)}</b> before freight. ${g.extraFreight?'The extra freight costs '+usd(g.extraFreight)+', leaving '+usd(g.saving)+' in savings.':'The extra '+num(g.nextQty-g.exact)+' jars fit on the same number of pallets, so the estimated freight stays flat.'}`;
 }
 function stockNote(){
  const g=m.glass;
@@ -80,7 +80,7 @@ function supplierStrip(){
     <div class="origin-label">${city}</div><h3>${name}</h3><p>${spec}<br>${ref}</p>
     <div class="list-tag">${[usd(g.glassBase,3),'$0.21–0.25','$0.13'][i]}<span> / jar</span></div>
     <small>${[usd(g.glassBase*12)+' / 12 · glass only','FOB · 5,000 minimum','100,000 minimum'][i]}</small>
-    <div class="order-list">${row('Glass delivered / jar',usd(g.rate,3))}${row('With lid / jar',usd(g.rate+g.capRate,3))}${row('Jars to buy',num(gl.order))}${row('Jars left',num(gl.left))}${row('Freight + handling',usd(g.entry?g.entry.freight:g.inbound*g.order))}${row('Customs + broker',g.entry?usd(g.entry.customs+g.entry.broker):'—')}${row('Glass + lids¹',usd(x.packCash),'total')}${row('Run date',date(x.start)+(x.delay?' · +'+x.delay+'d':''))}</div>
+    <div class="order-list">${row(s.plant===1&&!g.local?'Glass to NYC / jar':'Glass delivered / jar',usd(g.rate,3))}${row('With lid / jar',usd(g.rate+g.capRate,3))}${row('Jars to buy',num(gl.order))}${row('Jars left',num(gl.left))}${row('Packed weight · est.',num(g.entry?g.entry.load.gross:g.domestic.gross)+' kg')}${row('Pallet positions',num(g.entry?g.entry.load.pallets:g.domestic.pallets))}${row('Glass lead time',g.order?g.lead+' days':'In stock')}${row('Est. freight',usd(g.entry?g.entry.freight:g.inbound*g.order))}${row('Customs + broker',g.entry?usd(g.entry.customs+g.entry.broker):'—')}${row('Glass + lids¹',usd(x.packCash),'total')}${row(s.plant===1&&!g.local?'Before Albany leg':'Run date',date(x.start)+(x.delay?' · +'+x.delay+'d':''))}</div>
     <button data-set="bulk" data-val="${i}" aria-pressed="${sel}" class="choose-jar">${sel?icon('check',16)+' In the plan':'Use '+name}</button>
     <div class="jar-refs">${more}</div>
     </article>`}).join('')}</div>`;
@@ -98,16 +98,87 @@ Object.assign(urls,{
  hmf:'https://www.law.cornell.edu/cfr/text/19/24.24',
  formal:'https://www.law.cornell.edu/cfr/text/19/143.21'
 });
+Object.assign(urls,{
+ pallet250:'https://kangar.co.id/en/products/food-jar-250-ml-018017',
+ caseWeight:'https://www.burchbottle.com/8oz-Flint-Straight-Sided-Jar-70-450',
+ skid:'https://www.thecarycompany.com/8-oz-glass-straight-sided-jars-70-450',
+
+ ltl:'https://humble3pl.com/rates/northeast-ltl-rate-report/',
+ wm:'https://www.freightos.com/freight-resources/chargeable-and-volumetric-weight-calculator-freightos/',
+ fit40:'https://landedcost.co/blog/how-many-pallets-fit-in-a-container',
+ miles:'https://router.project-osrm.org/table/v1/driving/-76.353958,40.080335;-74.102179,40.664220;-73.753430,42.641163;-87.962220,42.004059;-98.587857,29.413492;-122.224296,47.473796?sources=0&destinations=1;2;3;4;5&annotations=distance'
+});
+for(const [k,row] of Object.entries(metroRates))urls[k]='https://www.freightos.com/routes/route/cn-shanghai-shanghai/'+row[1];
+const cashRange=([lo,hi])=>usd(lo,0)+'–'+usd(hi,0);
+function routeChoice(){
+ const l=lanes[s.plant],metro=metroRates[l.market],target=copackers[l.candidate];
+ const ocean=plan({...s,bulk:s.bulk||1}).glass,load=ocean.entry.load;
+ const gal=m.fill*.227/s.density/3.785411784;
+ return `<div class="route-choice">
+ <div><label for="plant">Proposed co-packer location</label>
+ <select id="plant">${lanes.map(({candidate,zip},i)=>`<option value="${i}" ${s.plant===i?'selected':''}>${copackers[candidate][2]} · ${zip}</option>`).join('')}</select>
+ <p>${link(target[6],target[1])} · Confirm the receiving dock.</p></div>
+ <div><div class="over">Sea freight estimate · ${ocean.source.short}</div>
+ <h3>Shanghai to ${metro[0]} · ${load.days.join('–')} days</h3>
+ <p>${num(load.cube,2)} m³ · ${num(load.gross)} kg packed, estimated. ${link(l.market,cashRange(load.band))} for ${load.service}. With factory time, allow ${load.low}–${load.high} days plus any extra delivery or inspection time.</p></div>
+ </div>${s.plant===1?note('The New York City estimate stops about 150 road miles short of Albany. Imported totals exclude that leg until you add trucking and update transit days below.',true):''}
+ ${target[5]&&gal<target[5]?note(`This ${num(gal,0)}-gallon pilot falls below ${target[1]}’s ${num(target[5])}-gallon minimum. Use this route for comparison only.`,true):''}`;
+}
+function domesticEvidence(g){
+ const d=g.domestic,l=lanes[s.plant];
+ if(!g.order)return '<p>Stock covers this run. No inbound glass freight.</p>';
+ return `<div class="freight-notes">
+ <h3>Lancaster to ${copackers[l.candidate][2]}</h3>
+ <p>${num(g.order/12)} cases on ${num(d.pallets)} ${d.pallets===1?'pallet':'pallets'} · about ${num(d.gross/.45359237)} lb total. I used Fillmore’s Lancaster, PA warehouse as the shipping point. Confirm the actual origin.</p>
+ ${row('Road distance · approx.',num(l.miles)+' mi')}
+ ${row('One pallet · distance median',usd(l.ltl[1],0))}
+ ${d.heavy?row('Heavy pallet · weight median','$370'):''}
+ ${row('Budget per pallet',usd(d.per),'total')}
+ <details id="ground-math"><summary>Check the pallet and rate</summary>
+ <p>${link('ark','Fillmore')} lists 12 × 9 × 4 in cases of 12 jars, 18 per layer and 378 cases per pallet. ${link('caseWeight','Burch Bottle')} lists a comparable case at 5.17 lb. I added 25 kg per pallet for the skid and wrap. ${link('skid','Cary')} lists a full pallet at 49 × 43 × 93 in. Confirm height and stackability.</p>
+ <p>${link('ltl','Humble’s 2026 Northeast LTL report')} puts the middle half of one-pallet loads in this ${link('miles','distance band')} at ${cashRange([l.ltl[0],l.ltl[2]])}. The 1,500–2,499 lb group runs $300–$480 across distances. Above 1,500 lb per pallet I use the higher median. I charge each started pallet separately. Get a consolidated rate for multiple pallets.</p>
+ ${field('arkTruck','Quoted $ per pallet',0,100000,.01,'$',2)}<small>Zero restores the benchmark. Transit is a separate planning assumption.</small>
+ </details></div>`;
+}
+function seaEvidence(g){
+ const l=lanes[s.plant],e=g.entry,b=e.load,k=g.source.route,metro=metroRates[l.market];
+ const bok=k==='bok';
+
+ const caseSize=bok?`The ${link('bok','Boklan listing')} gives 7 × 7 × 9.5 cm and 141 g gross. If that is one jar, ${num(g.order)} occupy ${num(g.order*.07*.07*.095,2)} m³ and weigh ${num(g.order*.141,1)} kg before outer packing.`:`${link('olu','OLU')} lists 20 × 20 × 30 cm and 2 kg for a package but gives no jar count. I used comparable 140 g glass until the factory supplies the packing list.`;
+ return `<div class="freight-notes">
+ <div class="over">Inbound glass · ${g.source.short}</div>
+ <h2>Shanghai to ${b.city}</h2>
+ <p>${num(g.order)} jars · ${num(b.pallets)} pallet positions · ${num(b.cube,2)} m³ · estimated ${num(b.gross)} kg packed.</p>
+ ${row(b.service,cashRange(b.band))}
+ ${row('Sea route · pickup to delivery',b.days.join('–')+' days')}
+ ${row(bok?'Factory after sample sign-off':'Factory · custom order',b.build.join('–')+' days')}
+ ${row('Combined range',b.low+'–'+b.high+' days','total')}
+ <p>For scheduling I used ${b.factory} days at the factory plus ${b.transit} in transit. That puts glass at the ${s.plant===1?'New York gateway':'destination'} around <b>${date(b.lead)}</b>. ${s.plant===1?'Add the Albany delivery leg. ':''}Allow extra time for sample approval, customs exams and dock appointments.</p>
+ <p class="fine">${link(l.market,'Freightos city benchmark')} · checked Dec 29, 2026. I used ${b.quote?'your transport override':'the midpoint of the published range'}. Shanghai is a routing assumption. Confirm the export port, delivery to ${l.zip}, insurance and included fees before committing.</p>
+ <details id="sea-math"><summary>How I sized and priced the shipment</summary>
+ <p>${caseSize}</p>
+ <p>${link('pallet250','Kangar’s 250 mL reference')} holds 4,335 jars on a 1,220 × 1,016 × 1,586 mm pallet. I reserve a full position even for a partial pallet. The weight allowance is 5% for packing plus 25 kg per skid.</p>
+ ${row(num(g.order)+' × '+b.grams+' g',num(b.net,2)+' kg')}
+ ${row('Loaded pallets',num(b.pallets)+' × '+num(b.cube/b.pallets,3)+' m³')}
+ <p>${b.fcl?`For a ${link('fit40','single layer')} I budget 20 positions per 40 ft container or nine per 20 ft. ${b.n40?b.n40+' × 40 ft at '+cashRange(metro[5])+' each. ':''}${b.n20?'One 20 ft at '+cashRange(metro[4])+'. ':''}The containers travel together. Verify floor space, payload and whether the remainder is cheaper as shared cargo.`:`For ${link('wm','shared containers')} I compare ${num(b.cube,2)} m³ with ${num(b.gross/1000,2)} metric tons. The higher figure is ${num(b.wm,2)}. I round up to the 5 or 10 m³ price band for budgeting.`}</p>
+ <p>Above 10 chargeable units the model switches to full containers. A forwarder may find a better split. Confirm jars per carton, pallet pattern and whether the load can be stacked.</p>
+ <div class="fields">${field(k+'Pack','Jars per pallet',100,10000)}${field(k+'Grams','Weight per jar',50,1000,1,'g')}</div>
+ </details>
+ <details id="quote-terms"><summary>Enter a forwarder’s quote</summary>
+ <p>Enter total transport to replace the midpoint. Add port or truck charges only when excluded. Zero for transport or transit restores the benchmark. Changing the plant or shipment size clears transport overrides.</p>
+ <div class="fields">${field(k+'Ocean','Transport quote',0,999999,.01,'$',2)}${field(k+'Port','Extra port charges',0,999999,.01,'$',2)}</div>
+ <div class="fields">${field(k+'Truck','Extra trucking',0,999999,.01,'$',2)}${field(k+'Broker','Broker + bond',0,999999,.01,'$',2)}</div>
+ <div class="fields">${field(k+'Build','Factory days',1,180)}${field(k+'Transit','Transit override',0,180,1,'days')}</div>
+ <small>Broker and bond are a placeholder. The published rate and time ranges above remain visible for comparison.</small>
+ </details>
+ ${row('Transport + extra charges',usd(e.freight))}${row('Broker and bond',usd(e.broker))}${row('Before duty and fees',usd(e.freight+e.broker),'total')}
+ </div>`;
+}
 function shipment(g){
- const e=g.entry,key=g.source.route;
- const fee=(suffix,label)=>field(key+suffix,label,0,999999,.01,'$',2);
+ const e=g.entry;
  const rateInput=(name,label,d=2,max=200)=>field(name,label,0,max,1/10**d,'%',d);
  return `<div class="shipment">
- <div class="over">China to U.S. co-packer</div><h2>What lands at the plant?</h2>
- <p>Budget for one ocean shipment of <b>${num(g.order)} jars</b>. Replace these estimates with a forwarder’s quote for the actual port, pallet count and delivery ZIP. Freight stays fixed when volume changes.${g.order>g.source.min?' <b>Volume exceeds the original budget. Requote freight.</b>':''}</p>
- <div class="fields">${fee('Ocean','Ocean + insurance')}${fee('Port','Port + handling')}</div>
- <div class="fields">${fee('Truck','Trucking to plant')}${fee('Broker','Broker + bond')}</div>
- ${row('Freight, handling and broker',usd(e.freight+e.broker),'total')}
+ ${seaEvidence(g)}
  <h3>Customs on ${usd(e.goods)} of goods</h3>
  <p class="fine">One formal entry. Both China options use the rates below. Customs value assumes the FOB amount, excluding separately invoiced freight, insurance and U.S. lids.</p>
  <div class="fields">${rateInput('generalDuty','Base duty')}${rateInput('section301','Section 301')}</div>
@@ -128,7 +199,7 @@ function comparison(){
  const capDelta=difference-x.lines[3].cash;
  const tie=Math.abs(difference)<.005;
  return `<div class="bid-break"><b>What would change my decision?</b>
- <p>${g.source.short} ${tie?'matches Arkansas on cash':'needs <strong>'+usd(Math.abs(difference))+(difference>0?' more':' less')+'</strong> in cash than Arkansas'}. ${ceiling>=-.004?`Ocean freight, port charges and trucking would need to total <strong>${usd(Math.max(0,ceiling))}</strong> to match Arkansas. The current budget is ${usd(e.freight)}.`:`Even with free transport and handling, the order costs ${usd(-ceiling)} more.`}</p>
+ <p>${g.source.short} ${tie?'matches Arkansas on cash':'needs <strong>'+usd(Math.abs(difference))+(difference>0?' more':' less')+'</strong> in cash than Arkansas'}. ${ceiling>=-.004?`Transport and handling would need to total <strong>${usd(Math.max(0,ceiling))}</strong> to match Arkansas. The current budget is ${usd(e.freight)}.`:`Even with free transport and handling, the order costs ${usd(-ceiling)} more.`}</p>
  <p>${Math.abs(cost)<.0005?'The two plans have the same cost per finished jar to the nearest tenth of a cent.':`At the delivered rates, ${g.source.short} ${cost>0?'adds':'saves'} ${num(Math.abs(cost)*100,2)}¢ per finished jar.`} ${x.start>us.start?`Production starts ${x.start-us.start} days later.`:x.start<us.start?`Production starts ${us.start-x.start} days earlier.`:'Both plans start on the same date.'}
  ${x.lines[3].cash>0?`If the listed price includes matching lids, ${g.source.short} ${Math.abs(capDelta)<.005?'matches Arkansas':`comes in ${usd(Math.abs(capDelta))} ${capDelta>0?'above':'below'} Arkansas`} on cash.`:''}</p>
  <button class="link" data-action="rfq">${icon('download',15)} Download ${m.glass.source.short} quote request</button></div>`;
@@ -151,12 +222,12 @@ function sourcingDetail(){
  ${note(fitNote(),g.clearance<0)}<p>${desc[s.bulk]}</p>`;
  return `<section class="jar-detail"><div class="two"><div>
  <div class="over">Selected source</div><h2>${g.source.name}</h2>${assumptions}
- <div class="fields">${g.local?unitField('arkInbound','Freight / jar'):''}${field(g.source.lead,g.local?'Days to plant':'Days incl. clearance',1,180,1,'days')}</div>
+ <div class="fields">${g.local?field('jarLead','Days to plant',1,180,1,'days'):''}</div>
  ${row(num(l.order)+' jars × '+usd(g.glassBase,3)+'¹',usd(l.order*g.glassBase))}
- ${e?row('Ocean, port and truck',usd(e.freight))+row('Broker + bond',usd(e.broker))+row('Duty + U.S. fees',usd(e.customs)):row('Inbound freight',usd(g.inbound*l.order))}
- ${row('Glass at the plant',usd(l.cash),'total')}${row(cap.rate?num(cap.order)+' lids × '+usd(cap.rate,3):'Lids included in FOB',usd(cap.cash))}${row('Glass + lid purchase',usd(m.packCash),'total')}
+ ${e?row('Transport and handling',usd(e.freight))+row('Broker + bond',usd(e.broker))+row('Duty + U.S. fees',usd(e.customs)):row('Inbound freight',usd(g.inbound*l.order))}
+ ${row(s.plant===1&&!g.local?'Glass to NYC only':'Glass at the plant',usd(l.cash),'total')}${row(cap.rate?num(cap.order)+' lids × '+usd(cap.rate,3):'Lids included in FOB',usd(cap.cash))}${row('Glass + lid purchase',usd(m.packCash),'total')}
  <p class="fine">¹ Rates are rounded for display. ${g.local?'Lids come in 1,000s at $220 per case, $210 at three cases and $175 at six.':'The listing shows a lid. Confirm if it’s included and set the U.S. lid allowance to zero if so. Otherwise budget for separate matching lids in packs of 500, minimum 1,000.'}</p>
- ${e?fit:''}</div>${e?shipment(g):`<div>${fit}</div>`}</div>
+ ${e?fit:domesticEvidence(g)}</div>${e?shipment(g):`<div>${fit}</div>`}</div>
  ${comparison()}</section>`;
 }
 
@@ -398,16 +469,18 @@ const scheduleNote=()=>m.delay?note(`<b>${m.critical}</b> puts the run ${m.delay
 sections.buying=()=>`${head('Which jar would I buy?', 'I’d sample Arkansas Glass first. Compare what each order costs to deliver, what’s left after the run and when the co-packer can start.')}
 <div class="buy-inputs">${field('cases','Cases of six',100,10000)}${field('jarStock','Arkansas jars on hand',0,100000)}</div>
 <div class="jar-note"><b>${num(m.fill)} fills</b> for ${num(m.target)} saleable jars at ${num(s.reject,1)}% rejects. Only Arkansas uses the assumed stock of matching jars and lids.</div>
+${routeChoice()}
 ${supplierStrip()}
-<p class="jar-note">¹ Cash to buy and deliver the new jars and lids. Select either Chinese supplier to adjust ocean freight, trucking and customs. December 2026 listings and illustrative budgets. No supplier has quoted or approved this pack.</p>
+<p class="jar-note">¹ Estimated purchase cash for glass and lids. Choose a supplier to see the load, rates and timing. Public freight benchmarks are estimates. Ask for a written dock quote. The separate shipment to the warehouse stays outside this comparison.</p>
 ${sourcingDetail()}
 <div class="two jar-panel"><div><h2>Other inputs</h2>
 <div class="fields">${field('achaarStock','Achaar on hand',0,30000,1,'kg')}${s.premium?'<p class="fine">Avocado base has no starting stock.</p>':field('baseStock','Mayo on hand',0,30000,1,'kg')}</div></div>
 <div><h2>What the run commits</h2>${row('New material purchases',usd(m.cash),'total')}${row('Materials consumed',usd(m.materials))}${row('Ending stock at standard cost',usd(m.remain))}</div></div>
 ${scheduleNote()}<div class="toolbar"><h2>Draft orders</h2><button data-action="csv">${icon('download')} Purchase plan CSV</button></div>
 ${table(['Material','Need','On hand','Due in','Min. / pack','Order','Arrives','New spend'],m.lines.map(l=>[l.name+`<small>${l.from} · ${l.unit}</small>`,q(l,l.need),num(l.opening),num(l.inbound),num(l.min)+' / '+num(l.pack),`<b>${num(l.order)}</b>`,l.order?date(l.days):'—',usd(l.cash)]),'Open purchase recommendations')}
-<p class="fine">Assumes orders placed Jan 11, 2027. The Arkansas plan assumes 600 matching lids in stock and 1,000 due Jan 18. Imports start with no compatible lids or glass. Materials use the selected delivered rates for both existing and new stock. No orders are transmitted.</p><div class="workbook"><div><h3>Compare the three glass orders</h3><p>The Excel model starts with the 800-case pilot. Change the assumptions to test the next price break. The CSV above follows your changes here.</p></div><a download="Alex_Buckner_Glass_Pilot.xlsx" href="/brooklyn-delhi-assets/assets/glass-pilot.xlsx" class="link">${icon('download')} Glass model · Excel</a></div>${go('production','Review co-packer run','primary')}`;
+<p class="fine">Assumes orders placed Jan 11, 2027. The Arkansas plan assumes 600 matching lids in stock and 1,000 due Jan 18. Imports start with no compatible lids or glass. Materials use the selected delivered rates for both existing and new stock. No orders are transmitted.</p><div class="workbook"><div><h3>Compare the three glass orders</h3><p>Excel starts with the 800-case Bayonne pilot. Choose a receiving plant in the workbook to compare routes. The CSV uses your current selection.</p></div><a download="Alex_Buckner_Glass_Pilot.xlsx" href="/brooklyn-delhi-assets/assets/glass-pilot.xlsx" class="link">${icon('download')} Glass model · Excel</a></div>${go('production','Review co-packer run','primary')}`;
 sections.production=()=>`${head('Can the co-packer run on time?','Lot GA-01 · One simulated production slot. Check materials, target yield and the handoff to the warehouse.')}
+${routeChoice()}
 <div class="two"><div><h2>Run parameters</h2><div class="fields">${field('cases','Cases of six',100,10000)}${field('slot','Days to booked slot',3,100)}</div>
 <div class="fields">${field('process','Blend yield',80,100,.5,'%',1)}${field('reject','Pack rejects',0,15,.1,'%',1)}</div>
 <div class="fields">${rate('fillFee','Fee per fill') }${field('setup','Setup per run',0,50000,1,'$')}</div>
@@ -437,9 +510,16 @@ const scenarios=()=>table(['Mayo base','Glass route','Orders','Slot slip','Lande
 return [`<button class="scenario" aria-pressed="${on}" data-scenario="${i}">${on?icon('check',16):''} ${premium?'Avocado':'Sunflower'}</button>`,jarNames[bulk],usd(x.cash,0),x.delay?x.delay+' days':'On time',usd(x.unit),pct(x.margin),usd(x.gmPrice(.45))]}),'Scenario comparison');
 sections.economics=()=>`${head('Where does the shelf dollar go?','All six combinations use your current run size, channel terms and yield. Select a row to carry that choice through the entire plan.')}
 ${scenarios()}${note('<b>The retail test.</b> '+hurdle())}<div class="two edge"><div><h2>Channel assumptions</h2>${planInputs()}
-<div class="fields">${field('retail','Retail margin',0,65,.5,'%',1)}${field('distribution','Distributor margin',0,50,.5,'%',1)}</div><div class="fields">${field('trade','Trade allowance',0,40,.5,'%',1)}${field('freight','Freight to 3PL',0,50000,1,'$')}</div>
+<div class="fields">${field('retail','Retail margin',0,65,.5,'%',1)}${field('distribution','Distributor margin',0,50,.5,'%',1)}</div><div class="fields">${field('trade','Trade allowance',0,40,.5,'%',1)}${field('freight','3PL quote override',0,999999,.01,'$',2)}</div>
+<div class="freight-notes">
+ ${row('Filled cases to warehouse',usd(m.outbound.amount))}
+ <details id="outbound-math"><summary>How I costed the warehouse delivery</summary>
+ <p>Estimated ${num(s.cases)} six-packs on ${m.outbound.pallets} pallets. I assumed a 10 × 7 in case, 20 per layer and 8 layers on a 48 × 40 in pallet. Confirm stacking limits and gross weight after the first pack test.</p>
+ <p>${link('ltl','Humble’s Northeast LTL data')} gives ${m.outbound.pallets>6?'a rough comparison if split into lots of up to six pallets. Get a truckload bid before using this figure.':'a middle range by pallet count.'} I modeled ${cashRange([m.outbound.costs[0],m.outbound.costs[2]])}, with ${usd(m.outbound.costs[1],0)} as the base.</p>
+ <p>${s.plant>1?'This Northeast comparison may be a poor fit outside the region. ':''}The warehouse location and delivery requirements are unknown. Replace this sensitivity estimate with a dock-to-dock rate from ${copackers[lanes[s.plant].candidate][2]}. Zero restores the benchmark. Inbound empty glass is priced separately.</p>
+ </details></div>
 <h3>Cost per received jar</h3>
-${[['Ingredients',m.ingredients],['Packaging',m.packaging],['Co-packer and setup',m.conversion],['Freight to 3PL',s.freight]].map(([n,v])=>row(n,usd(v/m.received,3))).join('')}
+${[['Ingredients',m.ingredients],['Packaging',m.packaging],['Co-packer and setup',m.conversion],['Filled cases to 3PL',m.outbound.amount]].map(([n,v])=>row(n,usd(v/m.received,3))).join('')}
 ${row('Landed cost',usd(m.unit),'total')}</div>
 <div><h2>Retail to brand</h2>${bridge()}
 <div class="metrics duo">${stat('Gross margin',pct(m.margin))}${stat('Gross profit at sellout',usd(m.profit*m.received,0))}</div>
@@ -448,10 +528,10 @@ ${note(`A <b>${usd(m.gmPrice(.45))}</b> shelf price supports a 45% gross margin 
 function sources(){return `<h2 id="dialogtitle">Sources &amp; assumptions</h2><p>This is Alex Buckner’s independent proposal. All proposed Graza terms, costs and artwork are illustrative. Retail listings and co-packer capabilities link to their sources. Brooklyn Delhi has not endorsed it. Product concepts, recipe imagery and the chip film are AI-generated studies. The chip concept is an independent proposal. The 8 oz finished spread is a separate proposal. The original jar shown below is the brand’s existing achaar.</p>
 ${origin()}<p>Brooklyn Delhi’s ${link('recipe','aioli recipe')} and ${link('toast','tomato toast')} inspired this concept. The 20% starting weight share is an illustrative costing assumption.</p>
 ${evidence()}<p>PRESENCE reports the SPINS natural and conventional multi-outlet channels, powered in part by Circana. These data describe category sales, not purchase intent for this product.</p>
-<h3>How the model works</h3><p>The costs, terms, volumes, yields, production dates, lots and lead times are assumptions. Manufacturer names and published capabilities come from the linked sources. For glass, compare ${link("ark","Arkansas Glass via Fillmore")}, ${link("gold","Tecnocap closures")}, ${link("bok","Boklan")} (${link("bokPrice","FOB prices")}) and ${link("olu","OLU Pack")}. Prices and minimums come from public listings. Freight, import charges, imported lid cost, delivery and headspace are test assumptions. No quotes or partnerships have been arranged. This simulator runs locally without connecting to Cin7, QuickBooks or a supplier. Changes reset on reload.</p>
+<h3>How the model works</h3><p>The costs, terms, volumes, yields, production dates, lots and lead times are assumptions. Manufacturer names and published capabilities come from the linked sources. For glass, compare ${link("ark","Arkansas Glass via Fillmore")}, ${link("gold","Tecnocap closures")}, ${link("bok","Boklan")} (${link("bokPrice","FOB prices")}) and ${link("olu","OLU Pack")}. Prices and minimums come from public listings. Inbound glass freight uses ${link('ltl','Humble truck rates')} and ${link(lanes[s.plant].market,'Freightos sea routes')} as benchmarks. Import charges, lids, headspace and delivery remain assumptions. No quotes or partnerships have been arranged. This simulator runs locally without connecting to Cin7, QuickBooks or a supplier. Changes reset on reload.</p>
 <ul><li>Target output is six good jars per case. Fills round up for rejects. Ingredient input is fills × 227 g divided by blend yield. The two components sum to 100%.</li>
 <li>Draft buys cover shortages after existing and inbound quantities. The model applies minimums, pack sizes and the selected price-break rule. If no purchase is needed, it uses first-tier replacement cost. Existing stock is valued at the selected replacement rate, including glass.</li>
-<li>Inbound freight, duty and fees are spread over all jars purchased. Only the jars used enter the batch cost. Finished goods freight to the warehouse is separate. Landed cost includes materials consumed, conversion, setup and warehouse freight, divided by jars received. New order spend includes all new packs, excluding outstanding orders and labor.</li>
+<li>Inbound freight, duty and fees are spread over all jars purchased. Only the jars used enter the batch cost. The separate warehouse move uses a Northeast pallet-count benchmark until a quote is available. Confirm the warehouse ZIP and handling requirements. Landed cost includes materials consumed, conversion, setup and warehouse freight, divided by jars received. New order spend includes all new packs, excluding outstanding orders and labor.</li>
 <li>Gross margin uses net brand revenue after successive channel deductions. A 45% target is a test assumption. Input values are USD, calendar days from Jan 11, 2027 and unverified trial weights.</li>
 <li>Packaging fit, shelf life, storage conditions, label, certifications and co-packer process require review before any production decision.</li></ul>`}
 
@@ -476,7 +556,7 @@ function brief(){
 if(tab==='graza')return recipeBrief();if(tab==='chips')return chipBrief();
 return `<div class="eyebrow">Alex Buckner &nbsp; / &nbsp; Independent proposal</div><h2 id="dialogtitle">Roasted Garlic Achaar Aioli</h2>
 <div class="receipt"><img src="/brooklyn-delhi-assets/assets/jar.jpg" alt="Pilot jar"><div><h3>${s.premium?'Avocado':'Sunflower'} oil · ${m.glass.source.name}</h3><p>${num(s.cases)} six-packs at ${usd(s.price)} retail per jar. ${s.spread}% achaar by input weight. Lot GA-01.</p></div></div>
-<h3>The buying decision</h3><p>${stockNote()} ${m.glass.entry?`The order includes ${usd(m.glass.entry.freight)} transport and handling, ${usd(m.glass.entry.broker)} brokerage and bond, ${usd(m.glass.entry.duty)} duty and ${usd(m.glass.entry.mpf+m.glass.entry.hmf)} U.S. fees. Verify quotes and classification.`:''} ${m.delay?'The current plan misses the requested slot by '+m.delay+' days. Expedite '+m.critical.toLowerCase()+' or rebook.':'The current plan fits the proposed production date.'}</p>
+<h3>The buying decision</h3><p>${stockNote()} ${briefRoute()} ${m.glass.entry?`The order includes ${usd(m.glass.entry.freight)} transport and handling, ${usd(m.glass.entry.broker)} brokerage and bond, ${usd(m.glass.entry.duty)} duty and ${usd(m.glass.entry.mpf+m.glass.entry.hmf)} U.S. fees. Verify quotes and classification.`:''} ${m.delay?'The current plan misses the requested slot by '+m.delay+' days. Expedite '+m.critical.toLowerCase()+' or rebook.':'The current plan fits the proposed production date.'}</p>
 <p>${hurdle()}</p>
 <div class="briefgrid"><div>${row('New material orders',usd(m.cash))}${row('Run cost',usd(m.batch))}${row('Net revenue / jar',usd(m.net))}${row('Landed / jar',usd(m.unit))}${row('Gross margin',pct(m.margin),'total')}</div><div>${row('Proposed run',date(m.start))}${row('Warehouse ETA',date(m.eta))}${row('Jars received',num(m.received))}${row('Weekly demand',num(m.weekly,1))}${row('Weeks of cover',num(m.cover,1),'total')}</div></div>
 <h3>Production &amp; inventory</h3><p>Plan ${num(m.mix,2)} kg of blend for ${num(m.fill)} fills. Allow ${num(m.fill-m.target)} rejected jars. Confirm ${m.critical.toLowerCase()} by ${date(m.start-2)}.</p><p>${s.short?'Investigate the 18-jar receiving shortage. ':''}${reText()}</p><p class="fine">Simulated plan for 2027. Based on Brooklyn Delhi’s public recipe. Supplier listings are indicative. Freight and timing are estimates. Obtain quotes, validate product and process, and confirm the co-packer slot before placing orders.</p>
@@ -487,6 +567,7 @@ function paint(message=''){
  m=plan(s);
  const main=$('content'), old=document.activeElement,sel=old?.dataset?.field, scroll=main.querySelector('.scrolltable')?.scrollLeft||0;
  const locator=old?.dataset?.set?`[data-set="${old.dataset.set}"][data-val="${old.dataset.val}"]`:old?.dataset?.scenario?`[data-scenario="${old.dataset.scenario}"]`:old?.dataset?.view?`[data-view="${view}"]`:'';
+ const opened=[...main.querySelectorAll('details[open][id]')].map(x=>x.id);
  const playing=tab==='chips'?main.querySelector('#chip-film'):null;
  if(tab!=='chips')main.querySelector('video')?.pause();
  const next=document.createElement('template');
@@ -500,6 +581,7 @@ function paint(message=''){
   while(playing.nextSibling)playing.nextSibling.remove();
   main.prepend(before);main.append(next.content);
  }else{main.replaceChildren(next.content);wireFilm()}
+ for(const id of opened){const node=main.querySelector('details#'+id);if(node)node.open=true}
  if(scroll&&main.querySelector('.scrolltable'))main.querySelector('.scrolltable').scrollLeft=scroll;
  if(sel&&main.querySelector('[data-field="'+sel+'"]')){
    main.querySelector('[data-field="'+sel+'"]').replaceWith(old);old.focus({preventScroll:true});
@@ -524,6 +606,11 @@ function openModal(which){
 }
 function picture(i){view=(i+assets.length)%assets.length; paint(); if(D.open)openModal('zoom')}
 function save(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove()}
+function briefRoute(){
+ const g=m.glass,l=lanes[s.plant],dest=copackers[l.candidate][2],b=g.entry?.load;
+ if(!g.order)return '';
+ return b?`${dest} · ${g.source.short}, ${b.pallets} ${b.pallets===1?'pallet':'pallets'}, ${num(b.cube,2)} m³ and ${num(b.gross)} kg estimated. Shanghai to ${b.city}, ${b.service}. Allow ${b.factory} factory days and ${b.transit} transit days. ${s.plant===1?'Albany transfer needs a quote.':''}`:`${dest} · ${num(g.domestic.pallets)} ${g.domestic.pallets===1?'pallet':'pallets'} from Lancaster, PA. Budget ${usd(g.domestic.truck)} for inbound trucking.`;
+}
 function requestGlass(){
  const g=m.glass, l=m.lines[2], lid=m.lines[3], ref=jarMeta[s.bulk];
  const lines=[
@@ -544,7 +631,9 @@ function requestGlass(){
     'Please show FOB at the named origin port and any delivered option separately. Identify the producing factory, country of origin, proposed HS code, export carton volume and pallet gross weight.',
     'Split ocean freight, insurance, terminal charges and final truck delivery. Identify who imports the goods, and who pays for brokerage, bond, duty and U.S. fees. Show clearance time and transit separately.'
   ]),
-  'Delivery ZIP and process details to follow after co-packer selection.',
+  'Quote delivery to '+copackers[lanes[s.plant].candidate][2]+' '+lanes[s.plant].zip+' for comparison only. Confirm receiving address before booking.',
+  'Planning assumptions to check: '+briefRoute(),
+  'Provide loaded pallet dimensions, gross weights, stack limits and the number of jars per case and pallet. State factory, sailing and final delivery times separately.',
   'Target arrival for the original slot: '+date(s.slot-2)+', 2027. Can you meet that date?',
   'For quotation only. Do not ship samples or start work.'
  ];
@@ -556,16 +645,33 @@ function csv(){
  const rows=[['GA-01 simulation only','Supplier type','Material','Unit','Need','Opening','On order','MOQ','Pack','New buy','Delivered USD per unit','New spend USD','Lead days','Arrival if purchased','Ending units','Consumed USD'],...m.lines.map(l=>[l.id,l.from,l.name,l.unit,l.need.toFixed(6),l.opening,l.inbound,l.min,l.pack,l.order,l.rate.toFixed(6),l.cash.toFixed(2),l.days,l.order?date(l.days)+' 2027':'',l.left.toFixed(6),l.cost.toFixed(2)])];
  // Extend the glass row without changing the six-line purchase plan.
  const g=m.glass,e=g.entry;
- const cols=['Jar goods USD','Ocean incl insurance USD','Port USD','Truck or domestic freight USD','Broker and bond USD','Base duty USD','Section 301 USD','Other China duty USD','MPF USD','HMF USD','Inbound total USD'];
+ const cols=['Jar goods USD','Route transport USD','Extra port USD','Truck or domestic freight USD','Broker and bond USD','Base duty USD','Section 301 USD','Other China duty USD','MPF USD','HMF USD','Inbound total USD'];
  rows[0].push(...cols);
  const legs=e?[e.goods,e.ocean,e.port,e.truck,e.broker,e.general,e.section301,e.china,e.mpf,e.hmf,e.total]:
    [g.order*g.glassBase,0,0,g.order*g.inbound,0,0,0,0,0,0,g.order*g.inbound];
  for(const line of rows.slice(1))line.push(...(line[0]==='GLS'?legs.map(n=>n.toFixed(2)):cols.map(()=>'')));
+ const lane=lanes[s.plant],b=e?.load;
+ const info=['Destination ZIP','LTL or ocean market','Pallets','Weight kg est','Volume m3 est','Transport low USD','Transport high USD','Factory days','Route days','Reference link'];
+ const detail=['"'+lane.zip+'"',b?b.city:'Lancaster PA',b?b.pallets:g.domestic.pallets,(b?b.gross:g.domestic.gross).toFixed(2),b?b.cube.toFixed(3):'',b?b.band[0]:'',b?b.band[1]:'',b?b.factory:'',b?b.transit:'',urls[b?lane.market:'ltl']];
+ rows[0].push(...info);
+ for(const line of rows.slice(1))line.push(...(line[0]==='GLS'?detail:info.map(()=>'')));
  const blob=new Blob([rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob);
  save(u,'GA-01-purchase-plan.csv');setTimeout(()=>URL.revokeObjectURL(u),2500);
 }
+$('content').addEventListener('change',e=>{
+ if(e.target.id!=='plant')return;
+ s.plant=Number(e.target.value);s.freight=0;
+ for(const k of ['arkTruck','bokOcean','bokTruck','bokPort','bokTransit','oluOcean','oluTruck','oluPort','oluTransit'])s[k]=0;
+ paint('Destination changed. Transport overrides reset.');
+ $('plant').focus({preventScroll:true});
+});
 $('content').addEventListener('input',e=>{const el=e.target;if(el.dataset.field&&el.value!==''&&el.validity.valid){
- s[el.dataset.field]=el.valueAsNumber;paint();
+ s[el.dataset.field]=el.valueAsNumber;
+ if(el.dataset.field==='cases')s.freight=0;
+ if(['cases','reject','bokPack','oluPack','oluGrams','bokGrams'].includes(el.dataset.field)){
+   for(const k of ['bokOcean','bokTruck','bokPort','bokTransit','oluOcean','oluTruck','oluPort','oluTransit'])s[k]=0;
+ }
+ paint();
 }});
 $('content').addEventListener('focusout',e=>{
  const el=e.target;
