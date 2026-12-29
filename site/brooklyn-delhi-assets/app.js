@@ -51,11 +51,11 @@ sections.product=()=>`<div class="spread"><section class="gallery" aria-label="C
 <section class="identity"><div class="eyebrow">Brooklyn Delhi &nbsp; / &nbsp; Independent concept</div>
 <h1>Roasted Garlic<br><em>Achaar Aioli</em></h1>
 <p class="lede">An 8 oz plant-based spread inspired by Brooklyn Delhi’s tomato toast. ${go('market','Why this product?')}</p>
-<a class="watchfold" href="#graza"><span class="circleplay" aria-hidden="true">▶</span> Watch the achaar fold <span>5 sec</span></a>
+<a class="watchfold" href="#chips"><span class="circleplay" aria-hidden="true">▶</span> Watch the Graza chip film <span>5 sec</span></a>
 <div class="controls">${toggle()}${planInputs()}</div>
 <div class="metrics">${stat('Landed / jar',usd(m.unit))}${stat('Gross margin',pct(m.margin))}${stat('New orders',usd(m.cash,0))}</div>
 <div class="tip">${readout()}</div><div class="ctas">${go('materials','Explore the bill of materials','primary')}${go('economics','Compare margins')}</div></section></div>
-<div class="strip"><span>SKU &nbsp; <b>GA-08</b></span><span>Planned &nbsp; <b>${num(m.target)} jars</b></span><span>Warehouse ETA &nbsp; <b>${date(m.eta)}</b></span><button data-action="sources">${icon('info',16)} Illustrative data</button></div><a class="promo" href="#graza"><img src="/brooklyn-delhi-assets/assets/fold.jpg" alt="A spoonful of Roasted Garlic Achaar in mayo"><div><div class="eyebrow">Proposed recipe partnership</div><h2>Graza × Brooklyn Delhi</h2><p>Two existing products. One tasting. How many extra jars would cover the cost?</p><span class="link">Watch the film and test the numbers</span></div></a>`;
+<div class="strip"><span>SKU &nbsp; <b>GA-08</b></span><span>Planned &nbsp; <b>${num(m.target)} jars</b></span><span>Warehouse ETA &nbsp; <b>${date(m.eta)}</b></span><button data-action="sources">${icon('info',16)} Illustrative data</button></div><a class="promo" href="#graza"><img src="/brooklyn-delhi-assets/assets/fold.jpg" alt="A spoonful of Roasted Garlic Achaar in mayo"><div><div class="eyebrow">Proposed recipe partnership</div><h2>Graza × Brooklyn Delhi</h2><p>Two existing products. One tasting. How many extra jars would cover the cost?</p><span class="link">Test the tasting budget</span></div></a>`;
 
 Object.assign(urls,{
   "sproutBD": "https://shop.sprouts.com/store/sprouts/products/21125121-brooklyn-delhi-mango-chutney-9-oz",
@@ -159,15 +159,14 @@ function partnership(){
  return {spend,needed,lift}
 }
 const motionPolicy=matchMedia('(prefers-reduced-motion: reduce)');
-const filmHTML=()=>`<figure class="foldhero" id="first-fold"><div class="cinema">
-<video id="spoon" muted playsinline preload="metadata" poster="/brooklyn-delhi-assets/assets/opening.jpg" aria-label="A spoon folds roasted garlic achaar through mayo beside an open Brooklyn Delhi jar." controls>
-<source src="/brooklyn-delhi-assets/assets/fold.webm" type='video/webm; codecs="av01.0.08M.08"'>
-<source src="/brooklyn-delhi-assets/assets/fold.mp4" type="video/mp4">
-</video><button class="playcover" id="still" aria-label="Play the five-second spoon fold"><img src="/brooklyn-delhi-assets/assets/opening.jpg" alt=""><span aria-hidden="true">▶</span></button></div>
-<figcaption><span>Recipe film · 5 seconds &nbsp; / &nbsp; AI study of the existing 9 oz jar</span><button type="button" class="link" id="take">Play film</button></figcaption>
+const filmHTML=()=>`<figure class="foldhero" id="chip-film"><div class="cinema">
+<video id="chip-video" muted playsinline preload="metadata" poster="/brooklyn-delhi-assets/assets/chips-poster.jpg" aria-label="Golden potato chips fall around a proposed Graza and Brooklyn Delhi chip bag." controls>
+<source src="/brooklyn-delhi-assets/assets/chips.mp4" type="video/mp4">
+</video><button class="playcover" id="still" aria-label="Play the five-second chip film"><img src="/brooklyn-delhi-assets/assets/chips-poster.jpg" alt=""><span aria-hidden="true">▶</span></button></div>
+<figcaption><span>Chip film · 5 seconds &nbsp; / &nbsp; AI concept for a proposed collaboration</span><button type="button" class="link" id="take">Play film</button></figcaption>
 </figure>`;
 function wireFilm(){
- const clip=$('spoon'),btn=$('take');
+ const clip=$('chip-video'),btn=$('take');
  if(!clip||!btn)return;
  clip.muted=true;
  const sync=()=>{btn.textContent=clip.ended?'Replay film':clip.paused?'Play film':'Pause film'};
@@ -190,14 +189,14 @@ function wireFilm(){
  },{threshold:[0,.46]});
  watcher.observe(clip);
 }
-motionPolicy.addEventListener('change',e=>{if(e.matches)$('spoon')?.pause()});
+motionPolicy.addEventListener('change',e=>{if(e.matches)$('chip-video')?.pause()});
 
 
 function recipeStory(){
  const t=partnership();
  return `<div class="eyebrow">Independent proposal &nbsp; / &nbsp; Brooklyn Delhi × Graza</div>
  <section class="foldhead"><h1>One spoonful of achaar.</h1><p>Chitra’s aioli recipe already calls for olive oil. I’d start there.</p></section>
- ${filmHTML()}
+ <figure class="foldhero"><img src="/brooklyn-delhi-assets/assets/fold.jpg" alt="Roasted garlic achaar and mayo beside the original 9 oz jar."><figcaption>Recipe study · AI concept based on Brooklyn Delhi’s 9 oz jar. <a href="#chips">Watch the chip film</a></figcaption></figure>
  <div class="two pitch"><div><h2>It started with a jar.</h2><p>In ${link('story','a photo from Brooklyn Delhi’s story')}, Chitra and Ben are eating by the kitchen window, plates in hand.</p>
  <p>Chitra started documenting her family’s recipes in Brooklyn. In 2014, she and Ben made small batches of achaar and sold them at New York markets. I’d give a new customer the same chance to taste what’s in the jar.</p></div>
  <div><h2>A recipe both brands can share.</h2><p>Take Brooklyn Delhi’s ${link('recipe','Spicy Roasted Garlic Aioli')}. Mash the achaar, then whisk in mayo, olive oil and fresh lemon. I’d try ${link('grazaOil','Graza Drizzle')} here and serve it on a piece of warm toast with a slice of tomato.</p>
@@ -212,7 +211,7 @@ function recipeStory(){
  <small>Planning assumptions only. The sample budget includes staffing, ingredients, materials and fees. Replace it with store-specific quotes and use actual jar contribution before booking.</small></section>
  <div class="two block"><div><div class="over">Before a shared label</div><h2>Check the oil spec.</h2><p>${link('product','Roasted Garlic Achaar')} contains canola oil. Graza says all the oil in its ${link('grazaMayo','Garlic Aioli')} comes from olives. Adding even a spoonful of the current achaar changes that.</p><p>For a packaged version, I’d ask Chitra to taste an olive-oil trial against her original, then verify formula cost and process with the co-packer before discussing packaging.</p></div>
  <div><div class="over">Where that leaves the pilot</div><h2>Two recipes, two jobs.</h2><p>The ${go('materials','pilot bill of materials')} models the simpler tomato-toast spread. Its starting 20% achaar is a costing assumption by weight. The tasting adds oil and lemon separately, as in the published aioli recipe.</p><p>I’d keep the ${go('product','8 oz concept')} on stock glass until repeat orders justify the larger buy.</p></div></div>
- <a class="promo nextchip" href="#chips"><img src="/brooklyn-delhi-assets/assets/graza.jpg" alt="Speculative roasted garlic achaar chip bag"><div><div class="eyebrow">A second test &nbsp; / &nbsp; If the tasting works</div><h2>Could the flavor travel to the snack aisle?</h2><p>A dry seasoning would have to earn its place there. Test the cost of a run and the sales it takes to recover it.</p><span class="link">Explore the chip economics</span></div></a>`;
+ <a class="promo nextchip" href="#chips"><img src="/brooklyn-delhi-assets/assets/graza.jpg" alt="Speculative roasted garlic achaar chip bag"><div><div class="eyebrow">A second test &nbsp; / &nbsp; If the tasting works</div><h2>Could the flavor travel to the snack aisle?</h2><p>A dry seasoning would have to earn its place there. Test the cost of a run and the sales it takes to recover it.</p><span class="link">Watch the chip film and check the costs</span></div></a>`;
 }
 function recipeBrief(){
  const t=partnership();
@@ -228,6 +227,7 @@ function recipeBrief(){
 function graza(){
  const c=chipPlan();
  return `<section class="duohead"><div><div class="eyebrow">Independent collaboration proposal</div><h1>Graza × Brooklyn Delhi</h1><p>Roasted Garlic Achaar Potato Chips &nbsp; / &nbsp; 5.5 oz</p></div><a class="link" href="#graza">Return to tasting</a></section>
+ ${filmHTML()}
 
  <div class="two pitch"><div><h2>Give achaar a first bite.</h2><p>Brooklyn Delhi’s ${link('chaat','potato chip chaat')} features chickpea tikka masala and two chutneys. A garlic achaar chip would be a new idea. Graza already cooks ${link('oilchips','chips in extra virgin olive oil')}. I’d test a lemon-forward roasted garlic seasoning with chile, turmeric and a light jaggery finish. Dry seasoning keeps wet achaar out of the bag.</p>
  <p>Graza already sells ${link('sproutAioli','garlic aioli')} and ${link('oilchips','Hot ’n Sweet chips')}. This test would put the tang of achaar first. Let shoppers taste the proposed chip alongside the original achaar. Can they recognize the garlic, lemon and slow warmth of the jar?</p></div>
@@ -329,7 +329,7 @@ ${row('Landed cost',usd(m.unit),'total')}</div>
 <div class="metrics duo">${stat('Gross margin',pct(m.margin))}${stat('Gross profit at sellout',usd(m.profit*m.received,0))}</div>
 ${note(`A <b>${usd(m.gmPrice(.45))}</b> shelf price supports a 45% gross margin with these assumptions. ${m.gmPrice(.45)<=200?'<button class="link" data-set="price" data-val="'+m.gmPrice(.45)+'">Use this price</button>':''}`)}
 <p class="fine">Gross profit assumes all received jars sell. It excludes ongoing storage, outbound fulfillment, returns, commissions, overhead and taxes. Calculations use unrounded values.</p></div></div>`;
-function sources(){return `<h2 id="dialogtitle">Sources &amp; assumptions</h2><p>This is Alex Buckner’s independent proposal. All proposed Graza terms, costs and artwork are illustrative. Retail listings and co-packer capabilities link to their sources. Brooklyn Delhi has not endorsed it. Product concepts, recipe imagery and the spoon film are AI-generated studies. The film shows the existing achaar in use. The 8 oz finished spread is a separate proposal. The original jar shown below is the brand’s existing achaar.</p>
+function sources(){return `<h2 id="dialogtitle">Sources &amp; assumptions</h2><p>This is Alex Buckner’s independent proposal. All proposed Graza terms, costs and artwork are illustrative. Retail listings and co-packer capabilities link to their sources. Brooklyn Delhi has not endorsed it. Product concepts, recipe imagery and the chip film are AI-generated studies. The chip concept is an independent proposal. The 8 oz finished spread is a separate proposal. The original jar shown below is the brand’s existing achaar.</p>
 ${origin()}<p>Brooklyn Delhi’s ${link('recipe','aioli recipe')} and ${link('toast','tomato toast')} inspired this concept. The 20% starting weight share is an illustrative costing assumption.</p>
 ${evidence()}<p>PRESENCE reports the SPINS natural and conventional multi-outlet channels, powered in part by Circana. These data describe category sales, not purchase intent for this product.</p>
 <h3>How the model works</h3><p>The costs, terms, volumes, yields, production dates, lots and lead times are assumptions. Manufacturer names and published capabilities come from the linked sources. No quotes or partnerships have been arranged. This simulator runs locally without connecting to Cin7, QuickBooks or a supplier. Changes reset on reload.</p>
@@ -371,12 +371,12 @@ function paint(message=''){
  m=plan(s);
  const main=$('content'), old=document.activeElement,sel=old?.dataset?.field, scroll=main.querySelector('.scrolltable')?.scrollLeft||0;
  const locator=old?.dataset?.set?`[data-set="${old.dataset.set}"][data-val="${old.dataset.val}"]`:old?.dataset?.scenario?`[data-scenario="${old.dataset.scenario}"]`:old?.dataset?.view?`[data-view="${view}"]`:'';
- const playing=tab==='graza'?main.querySelector('#first-fold'):null;
- if(tab!=='graza')main.querySelector('video')?.pause();
+ const playing=tab==='chips'?main.querySelector('#chip-film'):null;
+ if(tab!=='chips')main.querySelector('video')?.pause();
  const next=document.createElement('template');
  next.innerHTML=sections[tab]();
  if(playing){
-  const marker=next.content.querySelector('#first-fold');
+  const marker=next.content.querySelector('#chip-film');
   const before=document.createDocumentFragment();
   while(next.content.firstChild!==marker)before.append(next.content.firstChild);
   marker.remove();
