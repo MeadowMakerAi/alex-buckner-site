@@ -4,7 +4,7 @@ const initial = Object.freeze({premium:0,bulk:0,testLocations:8,testDuration:4,j
  retail:35,distribution:22,trade:6,fillFee:.48,setup:425,freight:0,
  regular:2.90,avocado:4.55,achaar:7.80,headspace:10,optimize:1,plant:0,arkTruck:0,
  skidL:1220,skidW:1016,skidH:1586,
- bokPack:4335,oluPack:4335,bokGrams:141,oluGrams:140,
+ bokPack:3332,oluPack:4335,bokGrams:141,oluGrams:140,
  bokTransit:0,oluTransit:0,bokBuild:25,oluBuild:50,
  bokOcean:0,bokPort:0,bokTruck:0,bokBroker:150,
  oluOcean:0,oluPort:0,oluTruck:0,oluBroker:150,
@@ -42,13 +42,19 @@ const lanes=[
 function trucking(s,qty){
  const lane=lanes[s.plant],pallets=Math.ceil(qty/4536),cases=qty/12;
  const gross=cases*5.17*.45359237+25*pallets;
- const heavy=pallets>0&&gross/pallets>=1500*.45359237;
- const per=s.arkTruck||Math.max(lane.ltl[1],heavy?370:0);
- return {pallets,gross,heavy,per,truck:Math.round(per*pallets*100)/100};
+ // A light last pallet must not dilute the weight of the full pallets.
+ const full=Math.floor(cases/378),extra=cases%378;
+ const tier=n=>n*5.17+25/.45359237>=1500?Math.max(lane.ltl[1],370):lane.ltl[1];
+ const fullRate=s.arkTruck||tier(378),lastRate=s.arkTruck||tier(extra);
+ const truck=Math.round((full*fullRate+(extra?lastRate:0))*100)/100;
+ return {pallets,gross,full,extra,fullRate,lastRate,truck};
 }
 function oceanPlan(s,key,qty){
  const lane=lanes[s.plant], [city,slug,small,medium,short,long,lclDays,fclDays]=metroRates[lane.market];
- const capacity=s[key+'Pack'],grams=s[key+'Grams'],pallets=Math.ceil(qty/capacity);
+ // Respect the external carton footprint as well as the reference pallet.
+ // A 150 mm skid and one layer of protective clearance are provisional.
+ const cap=Math.floor(s.skidL/70)*Math.floor(s.skidW/70)*Math.max(1,Math.floor((s.skidH-150)/95)-1);
+ const capacity=key==='bok'?Math.min(s.bokPack,cap):s.oluPack,grams=s[key+'Grams'],pallets=Math.ceil(qty/capacity);
  const net=qty*grams/1000,gross=net*1.05+25*pallets;
  const cube=pallets*s.skidL*s.skidW*s.skidH/1e9;
  const wm=Math.max(cube,gross/1000),fcl=wm>10;

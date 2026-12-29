@@ -132,11 +132,13 @@ function domesticEvidence(g){
  <p>${num(g.order/12)} cases on ${num(d.pallets)} ${d.pallets===1?'pallet':'pallets'} · about ${num(d.gross/.45359237)} lb total. I used Fillmore’s Lancaster, PA warehouse as the shipping point. Confirm the actual origin.</p>
  ${row('Road distance · approx.',num(l.miles)+' mi')}
  ${row('One pallet · distance median',usd(l.ltl[1],0))}
- ${d.heavy?row('Heavy pallet · weight median','$370'):''}
- ${row('Budget per pallet',usd(d.per),'total')}
+ ${row('Heavy pallet · weight median','$370')}
+ ${d.full?row(d.full+' full × '+usd(d.fullRate),usd(d.full*d.fullRate)):''}
+ ${d.extra?row('Partial · '+d.extra+' cases',usd(d.lastRate)):''}
+ ${row('Estimated truck cost',usd(d.truck),'total')}
  <details id="ground-math"><summary>Check the pallet and rate</summary>
  <p>${link('ark','Fillmore')} lists 12 × 9 × 4 in cases of 12 jars, 18 per layer and 378 cases per pallet. ${link('caseWeight','Burch Bottle')} lists a comparable case at 5.17 lb. I added 25 kg per pallet for the skid and wrap. ${link('skid','Cary')} lists a full pallet at 49 × 43 × 93 in. Confirm height and stackability.</p>
- <p>${link('ltl','Humble’s 2026 Northeast LTL report')} puts the middle half of one-pallet loads in this ${link('miles','distance band')} at ${cashRange([l.ltl[0],l.ltl[2]])}. The 1,500–2,499 lb group runs $300–$480 across distances. Above 1,500 lb per pallet I use the higher median. I charge each started pallet separately. Get a consolidated rate for multiple pallets.</p>
+ <p>${link('ltl','Humble’s 2026 Northeast LTL report')} puts the middle half of one-pallet loads in this ${link('miles','distance band')} at ${cashRange([l.ltl[0],l.ltl[2]])}. The 1,500–2,499 lb group runs $300–$480 across distances. I test each pallet separately and use the higher median at 1,500 lb or more. Get a consolidated rate for multiple pallets.</p>
  ${field('arkTruck','Quoted $ per pallet',0,100000,.01,'$',2)}<small>Zero restores the benchmark. Transit is a separate planning assumption.</small>
  </details></div>`;
 }
@@ -154,15 +156,15 @@ function seaEvidence(g){
  ${row(bok?'Factory after sample sign-off':'Factory · custom order',b.build.join('–')+' days')}
  ${row('Combined range',b.low+'–'+b.high+' days','total')}
  <p>For scheduling I used ${b.factory} days at the factory plus ${b.transit} in transit. That puts glass at the ${s.plant===1?'New York gateway':'destination'} around <b>${date(b.lead)}</b>. ${s.plant===1?'Add the Albany delivery leg. ':''}Allow extra time for sample approval, customs exams and dock appointments.</p>
- <p class="fine">${link(l.market,'Freightos city benchmark')} · checked Dec 29, 2026. I used ${b.quote?'your transport override':'the midpoint of the published range'}. Shanghai is a routing assumption. Confirm the export port, delivery to ${l.zip}, insurance and included fees before committing.</p>
+ <p class="fine">${link(l.market,'Freightos city benchmark')} · checked Dec 29, 2026. I used ${b.quote?'your transport override':'the midpoint of the published range'}. Shanghai is a routing assumption. For an FOB price, request a port-to-dock rate to ${l.zip}. Exclude any origin charges the supplier already pays. Check insurance and delivery fees.</p>
  <details id="sea-math"><summary>How I sized and priced the shipment</summary>
  <p>${caseSize}</p>
- <p>${link('pallet250','Kangar’s 250 mL reference')} holds 4,335 jars on a 1,220 × 1,016 × 1,586 mm pallet. I reserve a full position even for a partial pallet. The weight allowance is 5% for packing plus 25 kg per skid.</p>
+ <p>${link('pallet250','Kangar’s 250 mL reference')} holds 4,335 jars on a 1,220 × 1,016 × 1,586 mm pallet. ${bok?'For Boklan, I cap that at 3,332. The listed package fits 17 across by 14 deep. I allow 14 layers after reserving 150 mm for the skid and one layer for protection. ':''}I reserve a full position even for a partial pallet. The weight allowance is 5% for packing plus 25 kg per skid.</p>
  ${row(num(g.order)+' × '+b.grams+' g',num(b.net,2)+' kg')}
  ${row('Loaded pallets',num(b.pallets)+' × '+num(b.cube/b.pallets,3)+' m³')}
  <p>${b.fcl?`For a ${link('fit40','single layer')} I budget 20 positions per 40 ft container or nine per 20 ft. ${b.n40?b.n40+' × 40 ft at '+cashRange(metro[5])+' each. ':''}${b.n20?'One 20 ft at '+cashRange(metro[4])+'. ':''}The containers travel together. Verify floor space, payload and whether the remainder is cheaper as shared cargo.`:`For ${link('wm','shared containers')} I compare ${num(b.cube,2)} m³ with ${num(b.gross/1000,2)} metric tons. The higher figure is ${num(b.wm,2)}. I round up to the 5 or 10 m³ price band for budgeting.`}</p>
  <p>Above 10 chargeable units the model switches to full containers. A forwarder may find a better split. Confirm jars per carton, pallet pattern and whether the load can be stacked.</p>
- <div class="fields">${field(k+'Pack','Jars per pallet',100,10000)}${field(k+'Grams','Weight per jar',50,1000,1,'g')}</div>
+ <div class="fields">${field(k+'Pack','Jars per pallet',100,bok?3332:10000)}${field(k+'Grams','Weight per jar',50,1000,1,'g')}</div>
  </details>
  <details id="quote-terms"><summary>Enter a forwarder’s quote</summary>
  <p>Enter total transport to replace the midpoint. Add port or truck charges only when excluded. Zero for transport or transit restores the benchmark. Changing the plant or shipment size clears transport overrides.</p>
@@ -188,7 +190,7 @@ function shipment(g){
  ${row('Merchandise processing',usd(e.mpf))}${row('Harbor maintenance',usd(e.hmf))}
  ${row('Duty and U.S. fees',usd(e.customs),'total')}
  <p class="fine">December 2026 planning case. Check ${link('hts','HTS 7010.90.5035')} for a 250 mL commercial packing jar with a mouth at least 38 mm across. Have a broker confirm the drawing, valuation, ${link('formal','entry type')}, exclusions and any additional duties at entry.</p>
- <p class="fine">${link('list301','9903.88.03')} · ${link('china','9903.05.31')} · ${link('mpf','Processing fee')} · ${link('hmf','Harbor fee')}</p>
+ <p class="fine">${link('list301','9903.88.03')} · ${link('china','CBP 9903.05.31')} · ${link('mpf','Processing fee')} · ${link('hmf','Harbor fee')}</p>
  </div>`;
 }
 function comparison(){
