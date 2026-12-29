@@ -1,10 +1,14 @@
 Alex Buckner
 Production studies
 
-Both films show selected moments from my 3D production simulations. They do not establish installed performance or equipment qualification.
+From part to production
+Original film by Alex Buckner showing the part, tray and proposed layout.
 
-Vape-Jet staffing study, November 11, 2026
-The two-person replay shows the line and the transfer of a 50-unit tray. The rack views sample six deliveries of three totes each. At the end of the shift, 1,818 units were on the assigned racks and 303 remained on the cart. All were awaiting quality review. Counts are simulated. The model assumes no time for breaks, setup or cleanup. Handling times and physical clearances require on-site checks.
+Tin packaging
+An excerpt from the whole-line view of an eight-hour packaging simulation, shown at 10×. The controls above the model and an unrelated navigation link have been removed. Counts and operator timing are modeled.
+
+Filler to press
+An excerpt from the paired conveyor process tour at the modeled speed. The sequence shows tray transfer. Equipment fit, safety and cycle times require physical testing.
 
 Standard Bots Thor
 Geometry by Standard Bots, licensed under CC BY 4.0.

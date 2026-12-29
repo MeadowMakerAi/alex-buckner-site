@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planning a production floor | Alex Buckner</title>
-<meta name="description" content="A 26-second walkthrough and a four-week simulation of two ways to run a gummy line.">
+<meta name="description" content="Compare two gummy line layouts and watch three production studies from my 3D planner.">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:title" content="Planning a production floor | Alex Buckner">
 <meta property="og:description" content="How I tested a second kettle before committing to the equipment.">
@@ -86,21 +86,29 @@ footer{font-size:11px}
 .study-head,.steps{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .study-head h2{font-size:clamp(32px,3.5vw,54px)}
 .study-head a,.standalone{font:13px/1.4 var(--mono);white-space:nowrap}
-.lead,.credits p{max-width:68ch}
-.lead{margin:18px 0 30px}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(26px,3.5vw,55px)}
-.pair article{display:flex;flex-direction:column;border-top:1px solid var(--rule)}
-.pair h3{margin:14px 0;font-size:clamp(21px,2.1vw,31px);letter-spacing:-.04em;font-stretch:112%}
-.pair .frame{aspect-ratio:16/9}
-.pair .play{bottom:5%;left:3%}
-.pair p{margin:16px 0;max-width:62ch}
-.standalone{align-self:flex-start;margin-top:auto}
+.credits p{max-width:68ch}
+.studies{margin-top:30px}
+.studies article{border-top:1px solid var(--rule);display:grid;grid-template-columns:minmax(0,1.98fr) minmax(290px,1fr);gap:clamp(24px,3.3vw,54px);padding:28px 0 38px;scroll-margin-top:16px}
+.studies h3{margin:0;font-size:clamp(24px,2.2vw,34px);line-height:1.1;letter-spacing:-.04em;font-stretch:112%}
+.studies .frame{aspect-ratio:16/9}
+#operator .frame{aspect-ratio:1920/968}
+.studies p{margin:15px 0;max-width:60ch;line-height:1.5}
+.studies .kicker{font:13px/1.35 var(--mono);margin:2px 0 14px;color:#525256}
+.standalone{display:inline-block;padding:12px 0}
 .steps{border-bottom:1px solid var(--rule);gap:4px}
 .steps button{min-height:48px;display:block;font-size:15px;font-weight:550;position:relative}
 .steps button:hover,.steps button[aria-current=true]{text-decoration:underline 3px var(--orange);text-underline-offset:6px}
-.credits{margin-top:34px}
-@media(max-width:820px){.pair{grid-template-columns:1fr}.lead{margin-bottom:22px}.pair .play{font-size:14px;padding:9px 12px}}
-@media(max-width:575px){.study-head{align-items:flex-start;flex-direction:column-reverse;gap:14px}.study-head a{align-self:flex-end}.steps button{font-size:clamp(11px,3.3vw,15px)}.pair p,.lead{font-size:16px}.study-jump{font-size:15px}}
+@media(max-width:850px){
+ .studies{margin-top:20px}
+ .studies article{grid-template-columns:1fr;gap:14px;padding:23px 0 22px}
+ .studies .play{font-size:14px;padding:9px 12px}
+ .study-text{display:contents}
+ .study-meta{grid-row:1}
+ .studies .kicker{margin:0 0 8px}
+ .studies p{margin:0}
+ .standalone{padding:0 0 6px}
+}
+@media(max-width:575px){.study-head{align-items:flex-start;flex-direction:column-reverse;gap:12px}.study-head a{align-self:flex-end}.steps button{font-size:clamp(11px,3.3vw,15px)}.studies p{font-size:16px}.study-jump{font-size:15px}}
 </style>
 </head>
 <body>
@@ -136,7 +144,7 @@ footer{font-size:11px}
 </div>
 <figcaption id="note" aria-live="polite">I measured the space and drew a 2D floor plan. Then I modeled the building, equipment and product components in 3D CAD.</figcaption>
 </figure>
-<a href="#line-studies" class="study-jump">Watch the Vape-Jet and robotic arm studies ↓</a>
+<a href="#line-studies" class="study-jump">Watch three production studies ↓</a>
 <noscript><a href="media/floor/line-study.mp4">Watch the film</a></noscript>
 </section>
 <aside aria-labelledby="question" id="study">
@@ -167,46 +175,72 @@ footer{font-size:11px}
 </main>
 <section id="line-studies" aria-labelledby="studies-title">
   <div class="study-head">
-    <h2 id="studies-title">Two production studies</h2>
+    <h2 id="studies-title">Three production studies</h2>
     <a href="#floor-title">Back to floor ↑</a>
   </div>
-  <p class="lead">I modeled a filling line that runs trays of 50 units. Would another operator increase output? Could a robotic arm transfer a tray to the capping press?</p>
-  <div class="pair">
-    <article aria-labelledby="manual-title" id="operator">
-      <h3 id="manual-title">Vape-Jet staffing study</h3>
-      <div class="frame">
-        <img src="media/floor/crew-study.jpg" alt="An operator carrying a tray from the Vape-Jet filler toward the capping press." loading="lazy">
-        <button class="launch" aria-label="Play the 15-second Vape-Jet staffing simulation"><span class="play">Play 0:15</span></button>
-        <video hidden controls playsinline muted preload="none" aria-label="Two-person Vape-Jet simulation showing a tray transfer and the two assigned racks filling up" poster="media/floor/crew-study.jpg" src="media/floor/crew-study.mp4"></video>
+  <div class="studies">
+    <article aria-labelledby="route-title" id="route">
+      <div class="study-player">
+        <div class="frame">
+          <img src="media/floor/part-to-production.jpg" alt="The complete modeled cell with the filling and capping stations in front of the storage racks." loading="lazy">
+          <button class="launch" aria-label="Play study 1, From part to production (0:34)"><span class="play">Play 0:34</span></button>
+          <video hidden controls playsinline muted preload="none" aria-labelledby="route-title" aria-describedby="route-copy" poster="media/floor/part-to-production.jpg" src="media/floor/part-to-production.mp4"></video>
+        </div>
+        <div class="steps" role="group" aria-label="Jump to a step in study 1"><button data-at="4">Model the part</button><button data-at="10">Load the tray</button><button data-at="21.8">Trace the route</button></div>
       </div>
-      <div class="steps" role="group" aria-label="Jump to a step in the staffing study">
-        <button data-at="0">Line</button><button data-at="2.5">Transfer</button><button data-at="5">QA racks</button><button data-at="12">Output</button>
+      <div class="study-text">
+        <div class="study-meta">
+          <p class="kicker">01 / 3D model</p>
+          <h3 id="route-title">From part to production</h3>
+        </div>
+        <p id="route-copy">I modeled one part, then designed a tray to carry 50 at a time. Tracing the tray from filling to packing helped me decide where to put the holding racks and how much room to leave for transfers.</p>
+        <a class="standalone" href="media/floor/part-to-production.mp4">Open film 1 (MP4) ↗</a>
       </div>
-      <p>In a simulated eight-hour shift, one operator packed 1,900 units. Two packed <strong>2,121</strong>. Crews of three and four reached the same total sooner, then ran out of storage. Before adding a third person, I’d check how long finished goods wait for quality approval.</p>
-      <a class="standalone" href="media/floor/crew-study.mp4">Open staffing film ↗</a>
+    </article>
+    <article aria-labelledby="operator-title" id="operator">
+      <div class="study-player">
+        <div class="frame">
+          <img src="media/floor/tin-line.jpg" alt="A tin line running from the hopper on the left to an operator at the collection table on the right." loading="lazy">
+          <button class="launch" aria-label="Play study 2, Where do the tins back up? (0:36)"><span class="play">Play 0:36</span></button>
+          <video hidden controls playsinline muted preload="none" aria-labelledby="operator-title" aria-describedby="operator-copy" poster="media/floor/tin-line.jpg" src="media/floor/tin-line.mp4"></video>
+        </div>
+        <div class="steps" role="group" aria-label="Jump to a step in study 2"><button data-at="0">Whole line</button><button data-at="19.4">Table backs up</button><button data-at="32">Replenishment</button></div>
+      </div>
+      <div class="study-text">
+        <div class="study-meta">
+          <p class="kicker">02 / Line simulation at 10×</p>
+          <h3 id="operator-title">Where do the tins back up?</h3>
+        </div>
+        <p id="operator-copy">Watch the collection table on the right. By the end, the line has counted <strong>100 tins</strong>. The operator has packed 60 into the tote and 40 are still in process. Before paying for a faster machine, I’d time how long it takes to clear the table and replenish the line.</p>
+        <a class="standalone" href="media/floor/tin-line.mp4">Open film 2 (MP4) ↗</a>
+      </div>
     </article>
     <article aria-labelledby="robot-title" id="robot">
-      <h3 id="robot-title">Thor robotic arm</h3>
-      <div class="frame">
-        <img src="media/floor/thor-study.jpg" alt="A Standard Bots Thor robotic arm transferring a filled tray to the press." loading="lazy">
-        <button class="launch" aria-label="Play the 26-second Thor robotic arm study"><span class="play">Play 0:26</span></button>
-        <video hidden controls playsinline muted preload="none" aria-label="Thor tray handling simulation with the revised press opening" poster="media/floor/thor-study.jpg" src="media/floor/thor-study.mp4"></video>
+      <div class="study-player">
+        <div class="frame">
+          <img src="media/floor/tray-transfer.jpg" alt="A Standard Bots Thor arm carrying a filled tray between the Vape-Jet filler and the Squish-e press." loading="lazy">
+          <button class="launch" aria-label="Play study 3, From filler to press (0:41)"><span class="play">Play 0:41</span></button>
+          <video hidden controls playsinline muted preload="none" aria-labelledby="robot-title" aria-describedby="robot-copy" poster="media/floor/tray-transfer.jpg" src="media/floor/tray-transfer.mp4"></video>
+        </div>
+        <div class="steps" role="group" aria-label="Jump to a step in study 3"><button data-at="0">Whole cell</button><button data-at="6">Tray transfer</button><button data-at="24">At the press</button></div>
       </div>
-      <div class="steps" role="group" aria-label="Jump to a step on the robotic line">
-        <button data-at="0">Load</button><button data-at="5">Transfer</button><button data-at="12">Cap guide</button><button data-at="16">Clearance</button><button data-at="21">Stack</button>
+      <div class="study-text">
+        <div class="study-meta">
+          <p class="kicker">03 / Process tour at 1×</p>
+          <h3 id="robot-title">From filler to press</h3>
+        </div>
+        <p id="robot-copy">I used the model to check whether the Thor arm could move a full tray from the Vape-Jet filler to the capping press. Watch the gripper as it sets the tray down. I’d test that clearance with a loaded tray before fixing either machine in place.</p>
+        <a class="standalone" href="media/floor/tray-transfer.mp4">Open film 3 (MP4) ↗</a>
       </div>
-      <p>The arm could reach the press, but the empty cap guide needed 149 mm to come out. The press opened only 125 mm. In CAD, a thinner spacer increased the opening to 155 mm. That left <strong>6 mm of clearance</strong> to verify on the machine.</p>
-      <a class="standalone" href="media/floor/thor-study.mp4">Open robotic arm film ↗</a>
     </article>
   </div>
   <details class="credits">
-    <summary>Study assumptions and model credits</summary>
-    <p>The Vape-Jet film shows the two-person run from my November 11 staffing study. One person handled filling and capping. The other packed the units and moved the totes. Each tote held 101 units. The 18 rack positions held 1,818 units and the three totes on the cart held 303. I assumed continuous work with no breaks, setup or cleanup.</p>
-    <p>The separate arm study uses a proposed 45 mm spacer in place of a 75 mm spacer. The moving guide has other close clearances, including 2 mm above the bodies on entry. Physical fit, handling times and equipment safety still require testing.</p>
-    <p>Both films use excerpts from my 3D simulations. The staffing film skips ahead between rack deliveries. I adapted the materials, pose and motion of the <a href="https://huggingface.co/datasets/standardbots/simready-thor/tree/e24589a4c162bf87091b5c72547e1eeb0d092aca">Standard Bots Thor model</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="media/floor/study-credits.txt">Model credits and licenses</a></p>
+    <summary>What I modeled and what I’d test on the floor</summary>
+    <p>These films show proposed equipment layouts and simulated moves. I’d check the timing, clearances and safe operation on the physical line before using the model to set production targets.</p>
+    <p>The tin sequence shows part of an eight-hour packaging simulation, played at ten times the modeled speed. The counts describe that moment in the run. I’d need a full shift of observations to tell whether the backlog persists.</p>
+    <p>The arm sequence shows one transfer at the modeled speed. It ends before the press completes its cycle. I adapted the mounting, materials, pose and motion of the <a href="https://huggingface.co/datasets/standardbots/simready-thor/tree/e24589a4c162bf87091b5c72547e1eeb0d092aca">Standard Bots Thor model</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="media/floor/study-credits.txt">Model credits and licenses</a></p>
   </details>
 </section>
-
 <footer><span>Alex Buckner</span><a href="media/floor/line-study.mp4">Open film (MP4) ↗</a></footer>
 <script>
 const el = id => document.getElementById(id);
@@ -302,7 +336,7 @@ const players = [...document.querySelectorAll('video')];
 for (const player of players) player.addEventListener('play',()=>{
   players.forEach(other=>{if(other!==player&&!other.paused)other.pause()});
 });
-for (const article of document.querySelectorAll('.pair article')) {
+for (const article of document.querySelectorAll('.studies article')) {
   const player = article.querySelector('video');
   const launch = article.querySelector('.launch');
   const steps = [...article.querySelectorAll('.steps button')];
