@@ -4,7 +4,7 @@
 const retailPlan=(()=>{
  const defaults={counters:1,sandwiches:100,conversion:5,weeks:8,repeat:0,support:5,
   lead:21,buffer:1,short:0};
- let t={...defaults},oz=8;
+ let t={...defaults},oz=8,allStores=false;
  const urlsForPilot={
   founder:'https://www.modernretail.co/operations/we-make-a-premium-product-brooklyn-delhis-chitra-agrawal-on-the-changing-grocery-landscape-for-startups/',
   counter:'https://greenegrape.com/pages/deli-counter',
@@ -56,7 +56,7 @@ const retailPlan=(()=>{
  }
  function current(){
   const p=priceLab.values();
-  t.counters=Math.min(t.counters,p.stores);
+  t.counters=allStores?p.stores:Math.min(t.counters,p.stores);
   return forecast(p,priceLab.solve(p),t,oz);
  }
  const dateAt=(z,d)=>new Date(Date.UTC(2027,0,11+z.eta+d)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
@@ -117,7 +117,7 @@ const retailPlan=(()=>{
  }
 
  function score(z){
-  return `<div class="st-overline">${keyTerms(z)}</div>
+  return `<div class="st-overline">Estimate · ${keyTerms(z)}</div>
    <div class="st-big"><div><span>Week 1 demand · jars</span><b>${qty(z.base+z.first)}</b></div><div><span>Added contribution</span><b class="${z.delta<0?'bad':''}">${difference(z.delta)}</b></div></div>
    <p>${z.n?`Weekly demand per featured store · ${qty(z.p.velocity)} to ${qty(z.p.velocity+z.first/z.n)} jars before repeats. The test adds ${count(z.extra,'sale')} in ${count(z.w,'week')}.`:`Shelf sales only. Choose a counter to compare the ${z.w}-week test.`}</p>
    ${row('Margin after support',`<span id="st-margin">${adjusted(z)}</span>`)}
@@ -138,7 +138,7 @@ const retailPlan=(()=>{
    ${row('Additional gross profit',difference(z.extra*(z.x.net-z.unit)))}
    ${row('Brand support',usd(z.spend))}
    ${row('Cost per new buyer',z.buyers?usd(z.spend/z.buyers):'N/A')}
-   ${row('Break-even conversion',z.breakEven===null?'Unreachable':!z.n?'N/A':num(Math.ceil(z.breakEven*1000-1e-8)/10,1)+'%')}
+   ${row('Break-even conversion',z.breakEven===null?'Unreachable':!z.n?'N/A':z.breakEven>.4?'Above 40% limit':num(Math.ceil(z.breakEven*1000-1e-8)/10,1)+'%')}
    ${row('Added contribution',difference(z.delta),'total')}
    <p>¹ Before repeats or stock limits. Break-even covers support after service costs. ${limitNote(z)}</p>`;
  }
@@ -147,7 +147,7 @@ const retailPlan=(()=>{
   return `<section class="st-plan" id="retail">
    <div class="eyebrow">Sell-through &nbsp; / &nbsp; Proposed retail test</div>
    <h1>Greene Grape deli pilot</h1>
-   <div class="st-story"><p>Greene Grape once served ${link('founder','Brooklyn Delhi’s tomato achaar on a sandwich')}. I’d test the garlic aioli at its ${link('counter','Fort Greene counter')} and sell jars at pickup.</p>
+   <div class="st-story"><p>Greene Grape once served ${link('founder','Brooklyn Delhi’s tomato achaar on a sandwich')}. I’d test roasted garlic achaar aioli at its ${link('counter','Fort Greene counter')} and sell jars at pickup.</p>
    <p><b>Proposed special</b><br>${link('menu','House-roasted turkey')}, sharp cheddar, pickled red onion, arugula and achaar aioli on toasted sourdough.</p></div>
    <div class="st-grid">
     <section class="st-tools">
@@ -186,13 +186,13 @@ const retailPlan=(()=>{
   $('st-mobile').innerHTML=`<span>${adjusted(z)} margin</span><span>Order by ${dateAt(z,z.order)}</span>`;
   $('st-terms').innerHTML=`${z.p.retail}% retail margin. Average shopper price ${usd(z.x.paid)}. Brand net ${usd(z.x.net,3)} per jar. Promotions change the price paid. Enter any lift separately. ${go('price','Edit buyer terms')}`;
   const root=$('retail');
-  root.querySelectorAll('[data-reach]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.reach===(z.n===0?'off':z.n===1?'one':z.n===z.p.stores?'all':'')));
+  root.querySelectorAll('[data-reach]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.reach===(allStores?'all':z.n===0?'off':z.n===1?'one':'')));
   root.querySelectorAll('[data-oz]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.oz===oz));
   $('live').textContent=`${qty(z.base+z.first)} jars per week at launch. ${rate(z.after)} after support. Order by ${dateAt(z,z.order)}.`;
  }
  function sync(except){
   const p=priceLab.values();
-  t.counters=Math.min(p.stores,t.counters);
+  t.counters=allStores?p.stores:Math.min(p.stores,t.counters);
   for(const el of $('retail').querySelectorAll('[data-st]')){
    const k=el.dataset.st,v=t[k]??p[k];
    if(k==='counters')el.max=p.stores;
@@ -210,14 +210,20 @@ const retailPlan=(()=>{
     t.support=cap;
     $('st-support').focus({preventScroll:true});
    }else if(weight)oz=+weight;
-   else if(reach)t.counters=reach==='off'?0:reach==='one'?1:priceLab.values().stores;
+   else if(reach){
+    allStores=reach==='all';
+    t.counters=reach==='off'?0:reach==='one'?1:priceLab.values().stores;
+   }
    else return;
    sync();update();
   });
   root.addEventListener('input',e=>{
    const el=e.target,k=el.dataset.st;
    if(!k||el.value===''||!el.validity.valid)return;
-   if(Object.hasOwn(t,k))t[k]=el.valueAsNumber;
+   if(Object.hasOwn(t,k)){
+    t[k]=el.valueAsNumber;
+    if(k==='counters')allStores=t.counters===priceLab.values().stores;
+   }
    else priceLab.set(k,el.valueAsNumber);
    sync(el);update();
   });
@@ -283,7 +289,7 @@ const retailPlan=(()=>{
     ${go('sell-through','Change demand or lead time')}</section>
    <section>${schedule(z)}${go('production','Review the next run')}</section></div>
    <div class="st-review"><h2>First eight weeks</h2>
-   ${table(['Week of','Opening','Demand','Sold','Unfilled','Closing','Stock left'],z.moves.map(r=>[date(z.eta+(r.week-1)*7),num(r.open),num(r.demand),num(r.ship),r.miss?`<b class="danger">${num(r.miss)}</b>`:'—',num(r.close),`<div class="mini"><i style="width:${r.close/z.stock*100}%"></i></div>`]),'First eight weeks of retail inventory')}
+   ${table(['Week of','Opening','Demand','Sold','Unfilled','Closing','Stock left'],z.moves.map(r=>[date(z.eta+(r.week-1)*7),num(r.open),num(r.demand),num(r.ship),r.miss?`<b class="danger">${num(r.miss)}</b>`:'0',num(r.close),`<div class="mini"><i style="width:${r.close/z.stock*100}%"></i></div>`]),'First eight weeks of retail inventory')}
    <p>First lot only. The projection rounds cumulative demand to whole jars and assumes stores replenish as shoppers buy.</p></div>
    ${cinView(sim,{cases:p.cases,short:c.short},'GA-0'+z.v.oz)}`;
  }
@@ -342,5 +348,5 @@ const retailPlan=(()=>{
    <p>Planning assumptions only. No agreement with Greene Grape. <a href="https://alexbuckner.com/brooklyn-delhi#sell-through">Open the pilot</a></p>
    <button class="primary noprint" data-action="print">Print or save PDF</button></div>`;
  }
- return {render,bind,report,brief,summary,current,sources:urlsForPilot,weight:v=>{oz=v},receive:v=>{t.short=v},reset(){t={...defaults};oz=8}};
+ return {render,bind,report,brief,summary,current,sources:urlsForPilot,weight:v=>{oz=v},receive:v=>{t.short=v},reset(){t={...defaults};oz=8;allStores=false}};
 })();
