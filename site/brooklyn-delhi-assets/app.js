@@ -80,7 +80,7 @@ function jarComparison(){
  const missing=options.some(x=>nycOnly(x.glass));
  const city=copackers[lanes[s.plant].candidate][2];
  return `<section class="unit-panel" aria-labelledby="unit-title">
- <h2 id="unit-title">Landed cost per jar</h2>
+ <h2 id="unit-title">Landed cost per empty jar</h2>
  <p>Estimates for ${city}. The highlighted price includes one empty jar, its lid, inbound freight and any applicable duties, fees and brokerage.</p>
  <table class="unit-table" aria-labelledby="unit-title" aria-describedby="unit-scope">
  <thead><tr><th scope="col">Supplier</th><th scope="col" class="part">Delivered glass</th><th scope="col" class="part">Lid</th><th scope="col" class="unit-sum">Jar + lid</th><th scope="col" class="qty">Jars to buy</th><th scope="col">Order total</th></tr></thead>
@@ -112,7 +112,7 @@ function supplierStrip(options){
     ${row('Jars left',num(gl.left))}${row('Packed weight · est.',num(g.entry?g.entry.load.gross:g.domestic.gross)+' kg')}
     ${row('Pallet positions',num(g.entry?g.entry.load.pallets:g.domestic.pallets))}${row('Glass lead time',g.order?g.lead+' days':'In stock')}
     ${row('Est. freight',usd(g.entry?g.entry.freight:g.inbound*g.order))}${row('Customs + broker',g.entry?usd(g.entry.customs+g.entry.broker):'—')}
-    ${row('Order total',usd(x.packCash),'total')}${row(s.plant===1&&!g.local?'Before Albany leg':'Run date',date(x.start)+(x.delay?' · +'+x.delay+'d':''))}</div>
+    ${row('Order total',usd(x.packCash),'total')}${row(nycOnly(g)?'Before Albany leg':'Run date',date(x.start)+(x.delay?' · +'+x.delay+'d':''))}</div>
     <div class="jar-filled">${row("Filled jar at warehouse",usd(x.unit))}</div>
     <button data-set="bulk" data-val="${i}" aria-pressed="${sel}" class="choose-jar">${sel?icon('check',16)+' In the plan':'Use '+name}</button>
     <div class="jar-refs">${more}</div>
@@ -120,7 +120,7 @@ function supplierStrip(options){
 }
 function fitNote(){
  const g=m.glass,v=num(g.required,1),d=g.clearance;
- if(g.local)return d<0?`<b>Hold the order.</b> The planned fill and headspace exceed the published overflow volume by ${num(-d,1)} mL. Trial a larger jar.`:`<b>${num(d,1)} mL to spare</b> after the headspace allowance, using the drawing’s 8.20 fl oz overflow (${num(g.source.capacity,1)} mL). Confirm with a filled sample.`;
+ if(g.local)return d<0?`<b>Hold the order.</b> The planned fill and headspace exceed the published overflow volume by ${num(-d,1)} mL. Trial a larger jar.`:`<b>${num(d,1)} mL to spare</b> after the headspace allowance, using the drawing’s 8.20 fl oz overflow (${num(g.source.capacity,1)} mL). Confirm with a filled sample. At this headspace, density must be at least ${num(Math.ceil(1000*227/(g.source.capacity-s.headspace))/1000,3)} g/mL.`;
  return `<b>${v} mL required.</b> ${d<0?'That exceeds the nominal 250 mL size. Request a larger sample and drawing.':'The listing gives nominal size only. Ask for a drawing with overflow capacity, neck finish and tolerances.'}`;
 }
 Object.assign(urls,{
@@ -154,7 +154,7 @@ function routeChoice(){
  <div><div class="over">Sea freight estimate · ${ocean.source.short}</div>
  <h3>Shanghai to ${metro[0]} · ${load.days.join('–')} days</h3>
  <p>${num(load.cube,2)} m³ · ${num(load.gross)} kg packed, estimated. ${link(l.market,cashRange(load.band))} for ${load.service}. With factory time, allow ${load.low}–${load.high} days plus any extra delivery or inspection time.</p></div>
- </div>${s.plant===1?note('The freight benchmark ends in New York City. For each import, add the truck cost to Albany and update transit time below.',true):''}
+ </div>${s.plant===1?note('The benchmark ends in New York City. '+(nycOnly(ocean)?'Add the truck cost to Albany for '+ocean.source.short+'.':'The '+ocean.source.short+' total includes the trucking you entered.')+' Check transit time separately.',nycOnly(ocean)):''}
  ${target[5]&&gal<target[5]?note(`This ${num(gal,0)}-gallon pilot falls below ${target[1]}’s ${num(target[5])}-gallon minimum. Use this route for comparison only.`,true):''}`;
 }
 function domesticEvidence(g){
@@ -188,7 +188,7 @@ function seaEvidence(g){
  ${row('Sea route · pickup to delivery',b.days.join('–')+' days')}
  ${row(bok?'Factory after sample sign-off':'Factory · custom order',b.build.join('–')+' days')}
  ${row('Combined range',b.low+'–'+b.high+' days','total')}
- <p>For scheduling I used ${b.factory} days at the factory plus ${b.transit} in transit. That puts glass at the ${s.plant===1?'New York gateway':'destination'} around <b>${date(b.lead)}</b>. ${s.plant===1?'Add the Albany delivery leg. ':''}Allow extra time for sample approval, customs exams and dock appointments.</p>
+ <p>For scheduling I used ${b.factory} days at the factory plus ${b.transit} in transit. That puts glass at the ${s.plant===1&&!s[k+'Transit']?'New York gateway':'destination'} around <b>${date(b.lead)}</b>. ${s.plant===1&&!s[k+'Transit']?'Add the Albany delivery time. ':''}Allow extra time for sample approval, customs exams and dock appointments.</p>
  <p class="fine">${link(l.market,'Freightos city benchmark')} · checked Dec 29, 2026. I used ${b.quote?'your transport override':'the midpoint of the published range'}. Shanghai is a routing assumption. For an FOB price, request a port-to-dock rate to ${l.zip}. Exclude any origin charges the supplier already pays. Check insurance and delivery fees.</p>
  <details id="sea-math"><summary>How I sized and priced the shipment</summary>
  <p>${caseSize}</p>
@@ -567,7 +567,7 @@ function channelCheck(){
 
 const bridge=()=>{const retailer=s.price*s.retail/100,dist=(s.price-retailer)*s.distribution/100,trade=(s.price-retailer-dist)*s.trade/100;
  return row('Shelf price',usd(s.price))+row('Retailer margin','−'+usd(retailer))+row('Distributor margin','−'+usd(dist))+row('Trade allowance','−'+usd(trade))+row('Net to brand',usd(m.net),'total')+row('Landed cost','−'+usd(m.unit))+row('Gross profit per jar',usd(m.profit),'total');};
-const scenarios=()=>table(['Mayo base','Glass route','Orders','Slot slip','Landed / jar','Gross margin','Shelf for 45% GM'],[0,1,2,3,4,5].map(i=>{const premium=i%2,bulk=Math.floor(i/2),x=plan({...s,premium,bulk}),on=s.premium===premium&&s.bulk===bulk;
+const scenarios=()=>table(['Mayo base','Glass route','Orders','Slot slip','Landed / filled jar','Gross margin','Shelf for 45% GM'],[0,1,2,3,4,5].map(i=>{const premium=i%2,bulk=Math.floor(i/2),x=plan({...s,premium,bulk}),on=s.premium===premium&&s.bulk===bulk;
 return [`<button class="scenario" aria-pressed="${on}" data-scenario="${i}">${on?icon('check',16):''} ${premium?'Avocado':'Sunflower'}</button>`,jarNames[bulk],usd(x.cash,0),x.delay?x.delay+' days':'On time',usd(x.unit),pct(x.margin),usd(x.gmPrice(.45))]}),'Scenario comparison');
 sections.economics=()=>`${head('Where does the shelf dollar go?','All six combinations use your current run size, channel terms and yield. Select a row to carry that choice through the entire plan.')}
 ${scenarios()}${note('<b>The retail test.</b> '+hurdle())}<div class="two edge"><div><h2>Channel assumptions</h2>${planInputs()}
@@ -619,7 +619,7 @@ return `<div class="eyebrow">Alex Buckner &nbsp; / &nbsp; Independent proposal</
 <div class="receipt"><img src="/brooklyn-delhi-assets/assets/jar.jpg" alt="Pilot jar"><div><h3>${s.premium?'Avocado':'Sunflower'} oil · ${m.glass.source.name}</h3><p>${num(s.cases)} six-packs at ${usd(s.price)} retail per jar. ${s.spread}% achaar by input weight. Lot GA-01.</p></div></div>
 <h3>The buying decision</h3><p>${stockNote()} ${briefRoute()} ${m.glass.entry?`The order includes ${usd(m.glass.entry.freight)} transport and handling, ${usd(m.glass.entry.broker)} brokerage and bond, ${usd(m.glass.entry.duty)} duty and ${usd(m.glass.entry.mpf+m.glass.entry.hmf)} U.S. fees. Verify quotes and classification.`:''} ${m.delay?'The current plan misses the requested slot by '+m.delay+' days. Expedite '+m.critical.toLowerCase()+' or rebook.':'The current plan fits the proposed production date.'}</p>
 <p>${hurdle()}</p>
-<div class="briefgrid"><div>${row('New material orders',usd(m.cash))}${row('Run cost',usd(m.batch))}${row('Net revenue / jar',usd(m.net))}${row('Landed / jar',usd(m.unit))}${row('Gross margin',pct(m.margin),'total')}</div><div>${row('Proposed run',date(m.start))}${row('Warehouse ETA',date(m.eta))}${row('Jars received',num(m.received))}${row('Weekly demand',num(m.weekly,1))}${row('Weeks of cover',num(m.cover,1),'total')}</div></div>
+<div class="briefgrid"><div>${row('New material orders',usd(m.cash))}${row('Run cost',usd(m.batch))}${row('Net revenue / jar',usd(m.net))}${row('Landed / filled jar',usd(m.unit))}${row('Gross margin',pct(m.margin),'total')}</div><div>${row('Proposed run',date(m.start))}${row('Warehouse ETA',date(m.eta))}${row('Jars received',num(m.received))}${row('Weekly demand',num(m.weekly,1))}${row('Weeks of cover',num(m.cover,1),'total')}</div></div>
 <h3>Production &amp; inventory</h3><p>Plan ${num(m.mix,2)} kg of blend for ${num(m.fill)} fills. Allow ${num(m.fill-m.target)} rejected jars. Confirm ${m.critical.toLowerCase()} by ${date(m.start-2)}.</p><p>${s.short?'Investigate the 18-jar receiving shortage. ':''}${reText()}</p><p class="fine">Simulated plan for 2027. Based on Brooklyn Delhi’s public recipe. Supplier listings are indicative. Freight and timing are estimates. Obtain quotes, validate product and process, and confirm the co-packer slot before placing orders.</p>
 <div class="ctas noprint"><button class="primary" data-action="print">Print / Save PDF</button><button data-action="csv">${icon('download')} Purchase CSV</button><a download="Alex_Buckner_Glass_Pilot.xlsx" class="link" href="/brooklyn-delhi-assets/assets/glass-pilot.xlsx?v=units1">Base case · Excel</a></div>`;}
 
@@ -670,7 +670,7 @@ function save(url,name){const a=document.createElement('a');a.href=url;a.downloa
 function briefRoute(){
  const g=m.glass,l=lanes[s.plant],dest=copackers[l.candidate][2],b=g.entry?.load;
  if(!g.order)return '';
- return b?`${dest} · ${g.source.short}, ${b.pallets} ${b.pallets===1?'pallet':'pallets'}, ${num(b.cube,2)} m³ and ${num(b.gross)} kg estimated. Shanghai to ${b.city}, ${b.service}. Allow ${b.factory} factory days and ${b.transit} transit days. ${s.plant===1?'Albany transfer needs a quote.':''}`:`${dest} · ${num(g.domestic.pallets)} ${g.domestic.pallets===1?'pallet':'pallets'} from Lancaster, PA. Budget ${usd(g.domestic.truck)} for inbound trucking.`;
+ return b?`${dest} · ${g.source.short}, ${b.pallets} ${b.pallets===1?'pallet':'pallets'}, ${num(b.cube,2)} m³ and ${num(b.gross)} kg estimated. Shanghai to ${b.city}, ${b.service}. Allow ${b.factory} factory days and ${b.transit} transit days. ${nycOnly(g)?'Albany transfer needs a quote.':s.plant===1&&!s[g.source.route+'Transit']?'Confirm Albany transit time.':''}`:`${dest} · ${num(g.domestic.pallets)} ${g.domestic.pallets===1?'pallet':'pallets'} from Lancaster, PA. Budget ${usd(g.domestic.truck)} for inbound trucking.`;
 }
 function requestGlass(){
  const g=m.glass, l=m.lines[2], lid=m.lines[3], ref=jarMeta[s.bulk];
