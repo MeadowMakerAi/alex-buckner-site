@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Manage how this browser is counted in portfolio analytics.">
+<meta property="og:image" content="https://alexbuckner.com/img/share.jpg">
+<title>Visit settings | Alex Buckner</title>
+<style>
+@font-face{font-family:Geist;src:url(/fonts/geist.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Archivo;src:url(/fonts/archivo.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box}body{margin:auto;padding:clamp(24px,6vw,68px) 24px;max-width:700px;font:17px/1.5 Geist,Arial,sans-serif;color:#000;background:white}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px}
+header{border-bottom:1.5px solid;padding-bottom:15px}a{color:#1748c0;text-underline-offset:.18em}
+h1{font:700 clamp(32px,6vw,47px)/1.04 Archivo,Arial,sans-serif;letter-spacing:-.04em;margin:40px 0 18px}
+#status{font-weight:650}section{border-block:1px solid #c9c9cf;padding:6px 0 24px;margin:30px 0 20px}
+button{font:600 16px Geist,Arial,sans-serif;color:white;background:black;padding:14px 20px;min-height:46px;border:0;cursor:pointer}
+:focus-visible{outline:3px solid #1f5eff;outline-offset:4px}button:disabled{cursor:default;opacity:.6}
+</style>
+</head>
+<body>
+<header><strong>Alex Buckner</strong><a href="/">Portfolio</a></header>
+<main>
+<h1>Visit settings</h1>
+<p>Mark this browser as the site owner’s to keep your visits out of the portfolio’s visitor count. Vercel will report them separately under “Internal visit” when analytics is available.</p>
+<section>
+<p id="status" role="status">Checking this browser…</p>
+<button id="change" type="button" disabled>Mark this browser as mine</button>
+<noscript>Enable JavaScript to save a browser preference.</noscript>
+</section>
+<p>This setting stays in this browser on this site. Set it separately on each device or browser you use. Clearing site data removes it.</p>
+</main>
+<footer><a href="/">Return to portfolio</a></footer>
+<script>
+(() => {
+  const status = document.getElementById('status');
+  const button = document.getElementById('change');
+  const key = 'portfolio-owner';
+  function update(change) {
+    try {
+      const previous = localStorage.getItem(key) === 'yes';
+      if (change) {
+        if (previous) localStorage.removeItem(key);
+        else localStorage.setItem(key,'yes');
+      }
+      const owner = localStorage.getItem(key) === 'yes';
+      if (change && owner === previous) throw Error();
+      status.textContent = owner ? 'This browser is marked as the owner.' : 'This browser is unmarked.';
+      button.textContent = owner ? 'Remove owner label' : 'Mark this browser as mine';
+      button.disabled = false;
+    } catch {
+      status.textContent = 'This browser could not save the preference. Allow site storage and reload this page.';
+      button.disabled = true;
+    }
+  }
+  button.onclick = () => update(true);
+  window.addEventListener('pageshow', () => update(false));
+  update(false);
+})();
+</script>
+</body>
+</html>
