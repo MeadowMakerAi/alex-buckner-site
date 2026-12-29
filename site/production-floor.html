@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Planning a production floor | Alex Buckner</title>
-<meta name="description" content="Compare two gummy line layouts and watch three production studies from my 3D planner.">
+<title>A digital twin for manufacturing | Alex Buckner</title>
+<meta name="description" content="I used a digital twin to plan material flow, compare production lines and evaluate equipment costs before construction.">
 <meta name="robots" content="noindex, nofollow">
-<meta property="og:title" content="Planning a production floor | Alex Buckner">
-<meta property="og:description" content="How I tested a second kettle before committing to the equipment.">
+<meta property="og:title" content="A digital twin for manufacturing | Alex Buckner">
+<meta property="og:description" content="How I used a 3D model to plan for cGMP, compare layouts and test equipment investments before construction.">
 <meta property="og:image" content="https://alexbuckner.com/media/floor/floor.webp">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -117,7 +117,7 @@ footer{font-size:11px}
 </head>
 <body>
 <header><a href="/">Alex Buckner</a><span>Manufacturing</span></header>
-<h1 id="floor-title">Planning a production floor</h1>
+<h1 id="floor-title">A digital twin for manufacturing</h1>
 <main>
 <section class="viewer" aria-label="Production floor model">
 <div class="tools" role="group" aria-label="Choose a view">
@@ -146,14 +146,14 @@ footer{font-size:11px}
 <div class="switch" role="group" aria-label="Equipment layout"><button data-n="1" aria-pressed="true">One kettle</button><button data-n="2" aria-pressed="false">Two kettles</button></div>
 <span id="staff" class="hint"></span>
 </div>
-<figcaption id="note" aria-live="polite">I measured the space and drew a 2D floor plan. Then I modeled the building, equipment and product components in 3D CAD.</figcaption>
+<figcaption id="note" aria-live="polite">I measured the space and built a 3D model of the facility and equipment. Before construction, I mapped the flow of people and materials to test my cGMP plan against different layouts.</figcaption>
 </figure>
 <a href="#line-studies" class="study-jump">Watch three production studies ↓</a>
 <noscript><a href="media/floor/line-study.mp4">Watch the film</a></noscript>
 </section>
 <aside aria-labelledby="question" id="study">
-<h2 id="question">Would a second kettle pay off?</h2>
-<p>I simulated four weeks of gummy production. With a second kettle, I kept the same depositor, added a fourth operator and doubled the packing batch from 60 to 120 tins.</p>
+<h2 id="question">Throughput and capital planning</h2>
+<p>I simulated four weeks of gummy production with two layouts. In the second, I kept the same depositor, added a kettle and an operator, and doubled the packing batch from 60 to 120 tins.</p>
 <table aria-label="Four-week production simulation">
 <thead><tr><th scope="col">Simulation</th><th scope="col">1 kettle</th><th scope="col">2 kettles</th></tr></thead>
 <tbody>
@@ -164,7 +164,11 @@ footer{font-size:11px}
 <tr><th scope="row">Tins per labor hour, weeks 2–4</th><td>110</td><td>108</td></tr>
 </tbody>
 </table>
-<p>The larger crew could pack <strong>4,080 more tins a week</strong> after startup, but output per labor hour dipped. Before buying the kettle, I’d check whether the margin on new orders could cover the extra labor and equipment costs.</p>
+<p>After startup, the second layout produced <strong>4,080 more tins per week</strong> in the simulation. Output per labor hour fell from 110 to 108. I’d invest only if demand could support the extra volume and the margin covered the added labor and equipment.</p>
+<details>
+<summary>How the model connects to FM Command</summary>
+<p>I linked the 3D model to FM Command, the operations software I built. I can ask an AI agent how a change in the sales forecast would affect purchasing, hours on the line, inventory and margins.</p>
+</details>
 <details>
 <summary>What I’d test on the floor</summary>
 <p>At 30 seconds per mold, the crew kept up. When I doubled that time in the simulation, unfinished work began to pile up. I’d time that step with the crew first.</p>
