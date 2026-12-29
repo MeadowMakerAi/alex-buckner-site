@@ -88,7 +88,7 @@ footer{font-size:11px}
 .study-head a,.standalone{font:13px/1.4 var(--mono);white-space:nowrap}
 .lead,.credits p{max-width:68ch}
 .lead{margin:18px 0 30px}
-.pair{display:grid;grid-template-columns:minmax(0,980px);gap:clamp(26px,3.5vw,55px)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(26px,3.5vw,55px)}
 .pair article{display:flex;flex-direction:column;border-top:1px solid var(--rule)}
 .pair h3{margin:14px 0;font-size:clamp(21px,2.1vw,31px);letter-spacing:-.04em;font-stretch:112%}
 .pair .frame{aspect-ratio:16/9}
@@ -136,7 +136,7 @@ footer{font-size:11px}
 </div>
 <figcaption id="note" aria-live="polite">I measured the space and drew a 2D floor plan. Then I modeled the building, equipment and product components in 3D CAD.</figcaption>
 </figure>
-<a href="#line-studies" class="study-jump">Watch the robotic arm study ↓</a>
+<a href="#line-studies" class="study-jump">Watch the Vape-Jet and robotic arm studies ↓</a>
 <noscript><a href="media/floor/line-study.mp4">Watch the film</a></noscript>
 </section>
 <aside aria-labelledby="question" id="study">
@@ -167,11 +167,24 @@ footer{font-size:11px}
 </main>
 <section id="line-studies" aria-labelledby="studies-title">
   <div class="study-head">
-    <h2 id="studies-title">Robotic arm study</h2>
+    <h2 id="studies-title">Two production studies</h2>
     <a href="#floor-title">Back to floor ↑</a>
   </div>
-  <p class="lead">I followed a tray of 50 units from the Vape-Jet filler to the capping press. This film shows a time-compressed excerpt from my 3D simulation.</p>
+  <p class="lead">I modeled a filling line that runs trays of 50 units. Would another operator increase output? Could a robotic arm transfer a tray to the capping press?</p>
   <div class="pair">
+    <article aria-labelledby="manual-title" id="operator">
+      <h3 id="manual-title">Vape-Jet staffing study</h3>
+      <div class="frame">
+        <img src="media/floor/crew-study.jpg" alt="An operator carrying a tray from the Vape-Jet filler toward the capping press." loading="lazy">
+        <button class="launch" aria-label="Play the 15-second Vape-Jet staffing simulation"><span class="play">Play 0:15</span></button>
+        <video hidden controls playsinline muted preload="none" aria-label="Two-person Vape-Jet simulation showing a tray transfer and the two assigned racks filling up" poster="media/floor/crew-study.jpg" src="media/floor/crew-study.mp4"></video>
+      </div>
+      <div class="steps" role="group" aria-label="Jump to a step in the staffing study">
+        <button data-at="0">Line</button><button data-at="2.5">Transfer</button><button data-at="5">QA racks</button><button data-at="12">Output</button>
+      </div>
+      <p>In a simulated eight-hour shift, one operator packed 1,900 units. Two packed <strong>2,121</strong>. Crews of three and four reached the same total sooner, then ran out of storage. Before adding a third person, I’d check how long finished goods wait for quality approval.</p>
+      <a class="standalone" href="media/floor/crew-study.mp4">Open staffing film ↗</a>
+    </article>
     <article aria-labelledby="robot-title" id="robot">
       <h3 id="robot-title">Thor robotic arm</h3>
       <div class="frame">
@@ -188,8 +201,9 @@ footer{font-size:11px}
   </div>
   <details class="credits">
     <summary>Study assumptions and model credits</summary>
-    <p>The robotic arm study uses a proposed 45 mm spacer in place of a 75 mm spacer. The moving guide has other close clearances, including 2 mm above the bodies on entry. Physical fit, handling times and equipment safety still require testing.</p>
-    <p>I rendered this film from my production planner. I adapted the materials, pose and motion of the <a href="https://huggingface.co/datasets/standardbots/simready-thor/tree/e24589a4c162bf87091b5c72547e1eeb0d092aca">Standard Bots Thor model</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="media/floor/study-credits.txt">Model credits and licenses</a></p>
+    <p>The Vape-Jet film shows the two-person run from my November 11 staffing study. One person handled filling and capping. The other packed the units and moved the totes. Each tote held 101 units. The 18 rack positions held 1,818 units and the three totes on the cart held 303. I assumed continuous work with no breaks, setup or cleanup.</p>
+    <p>The separate arm study uses a proposed 45 mm spacer in place of a 75 mm spacer. The moving guide has other close clearances, including 2 mm above the bodies on entry. Physical fit, handling times and equipment safety still require testing.</p>
+    <p>Both films use excerpts from my 3D simulations. The staffing film skips ahead between rack deliveries. I adapted the materials, pose and motion of the <a href="https://huggingface.co/datasets/standardbots/simready-thor/tree/e24589a4c162bf87091b5c72547e1eeb0d092aca">Standard Bots Thor model</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="media/floor/study-credits.txt">Model credits and licenses</a></p>
   </details>
 </section>
 
