@@ -1,6 +1,6 @@
 /* One-SKU simulation. Currency USD, mass kg, lead times calendar days.
    No company operating data. All material rates are delivered to the plant. */
-const initial = Object.freeze({premium:0,bulk:0,testLocations:8,testDuration:4,jointCost:960,share:50,jarReturn:2.50,density:1,doors:20,bags:12000,chipPrice:6.99,royalty:5,launch:4500,oilGrams:52,oilRate:8.5,potato:.36,spice:.16,pouch:.24,fry:.48,transport:.16,cases:800,price:9.99,spread:20,process:96,reject:1.5,stores:160,velocity:4.5,buffer:1,slot:21,short:0,
+const initial = Object.freeze({premium:0,bulk:0,testLocations:8,testDuration:4,jointCost:960,share:50,jarReturn:2.50,density:1,doors:20,bags:12000,chipPrice:6.99,chipRetail:35,chipDist:22,chipTrade:6,royalty:5,launch:4500,oilGrams:52,oilRate:8.5,potato:.36,spice:.16,pouch:.24,fry:.48,transport:.16,cases:800,price:9.99,spread:20,process:96,reject:1.5,stores:160,velocity:4.5,buffer:1,slot:21,short:0,
  retail:35,distribution:22,trade:6,fillFee:.48,setup:425,freight:0,
  regular:2.90,avocado:4.55,achaar:7.80,headspace:10,optimize:1,plant:0,arkTruck:0,
  skidL:1220,skidW:1016,skidH:1586,

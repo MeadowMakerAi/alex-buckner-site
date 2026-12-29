@@ -119,7 +119,7 @@ const retailPlan=(()=>{
  function score(z){
   return `<div class="st-overline">Estimate · ${keyTerms(z)}</div>
    <div class="st-big"><div><span>Week 1 demand · jars</span><b>${qty(z.base+z.first)}</b></div><div><span>Added contribution</span><b class="${z.delta<0?'bad':''}">${difference(z.delta)}</b></div></div>
-   <p>${z.n?`Weekly demand per featured store · ${qty(z.p.velocity)} to ${qty(z.p.velocity+z.first/z.n)} jars before repeats. The test adds ${count(z.extra,'sale')} in ${count(z.w,'week')}.`:`Shelf sales only. Choose a counter to compare the ${z.w}-week test.`}</p>
+   <p>${z.n?`Weekly demand per featured store · ${qty(z.p.velocity)} to ${qty(z.p.velocity+z.first/z.n)} jars before repeats. The test adds ${count(z.extra,'sale')} in ${count(z.w,'week')}.${z.baseline>=z.stock&&z.first>0?' Shelf demand already uses the full run. Extra demand cannot cover support without more stock.':''}`:`Shelf sales only. Choose a counter to compare the ${z.w}-week test.`}</p>
    ${row('Margin after support',`<span id="st-margin">${adjusted(z)}</span>`)}
    ${z.n?row('Weekly cap per counter at '+z.p.goal+'%',supportLimit(z)===null?'None':usd(supportLimit(z))):''}
    ${row('Closing stock · week '+z.w,qty(z.stock-z.sold)+' jars')}
@@ -156,7 +156,7 @@ const retailPlan=(()=>{
      <h3>Sales per counter</h3>
      ${group('sandwiches','conversion','repeat','support')}
      <button class="link" id="st-cap"></button>
-     <p>Conversion counts new jar buyers per sandwich. Repeat buyers purchase one more jar four weeks later. Support covers samples, signs and kitchen subsidies beyond trade spend. The cap protects the target margin across all stores.</p>
+     <p>Conversion is the share of sandwich buyers who buy a jar. Repeats add one jar four weeks later. Support covers sampling, signs and kitchen costs beyond trade spend.</p>
      <h3>Retail price and promotions</h3>
      ${sizes()}${group('price','goal','sale','share','fund','trade')}
      <p id="st-terms"></p>
@@ -169,9 +169,9 @@ const retailPlan=(()=>{
    </div>
    <div class="st-grid st-review"><section id="st-proof"></section>
     <section><h3>How I’d measure the test</h3>
-    <p>Compare Greene Grape with a similar store selling the same jar without the sandwich. Match price, promotions and shelf placement.</p>
-    <p>Track sandwich tickets, paid jars, out-of-stocks and reorders. Subtract the comparison store’s change in weekly sales before attributing lift to the menu.</p>
-    <p>Track repeat purchases separately. Expand only if the test pays for itself and stores keep reordering.</p>
+    <p>Match Greene Grape with a store selling the jar at the same price and shelf placement, without the sandwich.</p>
+    <p>Count sandwich orders, paid jars and stockouts. Subtract the comparison store’s change in sales.</p>
+    <p>Expand if added sales cover support and stores reorder.</p>
     <p class="fine">Independent proposal. All figures are assumptions. Additional counters represent other stores. The model excludes kitchen stock and foodservice revenue.</p>
     <button class="primary" data-action="brief">Pilot brief ${icon('brief')}</button></section></div>
    </section>`;
@@ -285,12 +285,12 @@ const retailPlan=(()=>{
     ${row('Demand in week 1',qty(z.base+z.first)+' jars')}
     ${row('Reorder point',num(z.reorder)+' jars')}
     ${row('Stock cover',num(z.cover,1)+' weeks','total')}
-    <p>${c.short?'No credit assumed. Each received jar now costs '+usd(z.unit,3)+'. ':''}The reorder point covers demand through delivery plus safety stock.</p>
+    <p>${c.short?'No credit assumed. Each received jar now costs '+usd(z.unit,3)+'. ':''}The reorder point includes safety stock.</p>
     ${go('sell-through','Change demand or lead time')}</section>
    <section>${schedule(z)}${go('production','Review the next run')}</section></div>
    <div class="st-review"><h2>First eight weeks</h2>
    ${table(['Week of','Opening','Demand','Sold','Unfilled','Closing','Stock left'],z.moves.map(r=>[date(z.eta+(r.week-1)*7),num(r.open),num(r.demand),num(r.ship),r.miss?`<b class="danger">${num(r.miss)}</b>`:'0',num(r.close),`<div class="mini"><i style="width:${r.close/z.stock*100}%"></i></div>`]),'First eight weeks of retail inventory')}
-   <p>First lot only. The projection rounds cumulative demand to whole jars and assumes stores replenish as shoppers buy.</p></div>
+   <p>First lot only. Cumulative sales round to whole jars.</p></div>
    ${cinView(sim,{cases:p.cases,short:c.short},'GA-0'+z.v.oz)}`;
  }
  function production(z){
@@ -322,7 +322,9 @@ const retailPlan=(()=>{
   return `<section class="st-report">
    <div class="eyebrow">Greene Grape proposal &nbsp; / &nbsp; ${keyTerms(z)}</div>
    <h1>${title}</h1>
+   ${k==='production'?'<a href="#co-packers" class="link factory">Compare five 8 oz co-packers →</a>':''}
    <div class="st-strip">${stat('Counters / stores',z.n+' / '+z.p.stores)}${stat('Week 1 demand',qty(z.base+z.first))}${stat('After support',adjusted(z))}${stat('Order by',dateAt(z,z.order))}</div>
+   ${k==='inventory'&&z.cover>16?note(`<b>Confirm orders before scaling.</b> At this pace, ${num(z.moves[7].close)} jars would remain after eight weeks. Check shelf life and quote a smaller run.`,true):''}
    ${{economics:finance,inventory:stock,production}[k](z)}
    ${links(k)}</section>`;
  }
