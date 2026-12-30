@@ -100,7 +100,7 @@ const priceLab=(()=>{
   return `<section class="price-lab" id="lab">
    <div class="eyebrow">Achaar Aioli &nbsp; / &nbsp; Price test</div>
    <h1>Shelf price and cost limits</h1>
-   <p class="pl-intro">Compare two sizes with new packaging in Bayonne. Each price preset starts with 5,760 jars. Store count and weekly sales determine how long they last.</p>
+   <p class="pl-intro">Compare 6 oz and 8 oz jars with new packaging in Bayonne. The trial and channel options start at 5,184 jars. The three price bids start at 5,760.</p>
    <div class="pl-presets" role="group" aria-label="Load a full pricing scenario">${[0,1,2,3,6,4,5].map(i=>`<button data-trial="${i}">${presets[i][0]}</button>`).join('')}${go('costs','Compare bids →','cp-open')}</div>
    <p id="pl-context"></p>
    <div class="pl-grid">
@@ -293,7 +293,7 @@ const priceLab=(()=>{
   return `<section class="price-lab" id="cost-plan">
    <div class="eyebrow">Achaar Aioli &nbsp; / &nbsp; 8 oz cost plan</div>
    <h1>Shelf price and batch size</h1>
-   <p class="pl-intro">Compare $8.99 with a $7.99 promotion against $8.49 every day. Both bids use the same production costs.</p>
+   <p class="pl-intro">Compare three shelf prices and their promotions. The $8.99 and $8.49 bids use the same production costs. The $7.99 bid assumes lower prices for mayo and filling.</p>
    <div class="cp-volume"><h3>Jars per run</h3>
     <div class="pl-presets" role="group" aria-label="Compare run sizes in jars">${lots.map(n=>`<button data-volume="${n}">${num(n*6)}</button>`).join('')}</div>
    </div>
