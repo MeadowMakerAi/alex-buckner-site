@@ -18,6 +18,7 @@ for(const key of ['brief','reset']) $(key).insertAdjacentHTML('afterbegin',icon(
 const tabs={product:'Overview',market:'Market',price:'Price test',costs:'Cost plan','sell-through':'Sell-through',economics:'Margins',inventory:'Inventory',production:'Production',materials:'Materials',buying:'Purchasing'};
 const chipTabs={chips:'Proposal','chip-retail':'Retail','trial-costs':'Trial costs','chip-test':'Shelf test',graza:'Tasting'};
 const chipAnchors=['chip-retail','trial-costs','chip-test'];
+const conceptCaption='This is a concept product only.';
 const assets=[['jar','Concept jar','A glass jar of roasted garlic achaar aioli on a golden backdrop'],['toast','Tomato toast','Aioli on a slice of heirloom tomato toast'],['dip','Serving idea','Golden fries with chili-speckled aioli'],['case','Six-pack','Six jars packed in one corrugated shipper']];
 const urls={product:'https://brooklyndelhi.com/products/roasted-garlic-achaar',recipe:'https://brooklyndelhi.com/blogs/recipes/spicy-roasted-garlic-aioli-curry-ketchup-recipe',toast:'https://brooklyndelhi.com/blogs/recipes/tomato-toast',sales:'https://www.pmidpi.com/blog/newsletter/summer-sauce/',oil:'https://www.foodnavigator.com/Article/2026/03/11/premium-condiments-rise-as-classic-mayo-and-ketchup-sales-slip/'};
 const link=(k,t)=>`<a target="_blank" rel="noreferrer" href="${urls[k]}">${t}</a>`;
@@ -94,7 +95,7 @@ function jarComparison(){
     <td class="unit-sum">${g.order?usd(g.rate+g.capRate,3):'In stock'}</td>
     <td class="qty">${num(g.order)}</td><td>${usd(x.packCash)}</td></tr>`
  }).join('')}</tbody></table>
- <p id="unit-scope">${missing?'<b>* Priced to New York City only. Add delivery to Albany.</b> ':''}New orders account for stock on hand and supplier pack sizes.</p>
+ <p id="unit-scope">${missing?'<b>* Priced to New York City only. Add delivery to Albany.</b> ':''}The order total uses separate quantities for jars and lids. Each reflects available stock, minimum orders and pack sizes.</p>
  </section>${supplierStrip(options)}`;
 }
 
@@ -284,10 +285,10 @@ function changeScope(){
  return `<div class="switch st-mode" role="group" aria-label="Select plan"><button data-scope="pilot" aria-pressed="${retail}">Deli forecast</button><button data-scope="purchase" aria-pressed="${!retail}">8 oz purchase plan</button></div>`;
 }
 const testLink=()=>'<a class="pl-link" href="#price">Compare 6 oz and 8 oz <span aria-hidden="true">→</span></a>';
-sections.product=()=>`<div class="spread"><section class="gallery" aria-label="Concept photography">${gallery()}</section>
-<section class="identity"><div class="eyebrow">Brooklyn Delhi &nbsp; / &nbsp; Independent concept</div>
+sections.product=()=>`<div class="spread"><section class="gallery" aria-label="Achaar aioli gallery">${gallery()}</section>
+<section class="identity"><div class="eyebrow">Brooklyn Delhi &nbsp; / &nbsp; Independent proposal</div>
 <h1>Roasted Garlic<br><em>Achaar Aioli</em></h1>
-<p class="lede">A plant-based spread inspired by ${link('toast','Brooklyn Delhi’s tomato toast')}.</p>
+<p class="lede">A plant-based spread inspired by ${link('toast','Brooklyn Delhi’s tomato toast')}.<br><small>${conceptCaption}</small></p>
 <div class="st-home"><div class="eyebrow">Greene Grape deli pilot</div><p>Offer the spread on a sandwich. Track jar sales at pickup before committing to a full run.</p><div class="ctas">${go('sell-through','Model deli sales','primary')}${go('costs','Compare shelf prices')}</div><div class="ctas cost-jump">${go('price','Compare 8 oz and 6 oz →')}</div></div>
 <a class="chip-feature" href="#chips"><img src="/brooklyn-delhi-assets/assets/chips-poster.jpg" alt="Proposed Graza chip bag"><span><b>Graza × Brooklyn Delhi</b><span>Olive oil chips · Film and trial costs →</span></span></a>
 </section></div><div class="st-buy"><div><h2>8 oz purchase plan</h2><p>This supplier comparison uses existing stock. The deli forecast assumes a fresh packaging order.</p><div class="controls">${toggle()}${planInputs()}</div>
@@ -405,7 +406,7 @@ const filmHTML=()=>`<figure class="foldhero" id="chip-film"><div class="cinema">
 <video id="chip-video" muted playsinline preload="metadata" poster="/brooklyn-delhi-assets/assets/chips-poster.jpg" aria-label="Golden potato chips fall around a proposed Graza and Brooklyn Delhi chip bag." controls>
 <source src="/brooklyn-delhi-assets/assets/chips.mp4" type="video/mp4">
 </video><button class="playcover" id="still" aria-label="Play the five-second chip film"><img src="/brooklyn-delhi-assets/assets/chips-poster.jpg" alt=""><span aria-hidden="true">▶</span></button></div>
-<figcaption><span>AI concept film · No agreement with either brand</span><button type="button" class="link" id="take">Play film</button></figcaption>
+<figcaption><span>${conceptCaption}</span><button type="button" class="link" id="take">Play film</button></figcaption>
 </figure>`;
 function wireFilm(){
  const clip=$('chip-video'),btn=$('take');
@@ -437,7 +438,7 @@ function recipeStory(){
  const t=partnership();
  return `<div class="eyebrow">Independent proposal &nbsp; / &nbsp; Brooklyn Delhi × Graza</div>
  <section class="foldhead"><h1>Roasted garlic achaar tasting</h1><p>Measure sales of the existing achaar and oil before developing a new product.</p></section>
- <figure class="foldhero"><img src="/brooklyn-delhi-assets/assets/fold.jpg" alt="Roasted garlic achaar and mayo beside the original 9 oz jar."><figcaption>Original 9 oz achaar · AI concept image. <a href="#chips">Watch the chip film</a></figcaption></figure>
+ <figure class="foldhero"><img src="/brooklyn-delhi-assets/assets/fold.jpg" alt="Roasted garlic achaar and mayo beside the original 9 oz jar."><figcaption>Proposed tasting with the original 9 oz achaar. <a href="#chips">Watch the chip film</a></figcaption></figure>
  <div class="two pitch"><div><h2>Store selection</h2><p>Brooklyn Delhi started selling ${link('story','achaar at New York markets')}. I’d start with stores that stock both the achaar and Graza Drizzle. Compare jar and oil sales against similar stores without tastings.</p></div>
  <div><h2>Two recipes on toast</h2><p>Start with the achaar and mayo from ${link('toast','tomato toast')}. For the second sample, follow Brooklyn Delhi’s ${link('recipe','aioli recipe')} with ${link('grazaOil','Graza Drizzle')} and lemon.</p></div></div>
  <section class="block"><div class="over">Existing products</div><h2>Tasting budget and break-even sales</h2>
@@ -457,7 +458,7 @@ function recipeBrief(){
  <h2 id="dialogtitle">Roasted garlic achaar tasting</h2><div class="receipt"><img src="/brooklyn-delhi-assets/assets/fold.jpg" alt="Illustration of achaar and mayo"><p>Serve Brooklyn Delhi’s spicy aioli with Graza Drizzle alongside a simpler spread of Roasted Garlic Achaar and mayo. Offer both on tomato toast.</p></div>
  <h3>Sales and reorders</h3><p>Compare changes in weekly sales of 9 oz achaar at tasting stores and matched stores without tastings. Track reorders. Graza would measure oil sales separately.</p>
  <div class="briefgrid"><div>${row('Test stores',num(s.testLocations))}${row('Test weeks',num(s.testDuration))}${row('Joint spend',usd(s.jointCost))}${row('Brooklyn Delhi share',s.share+'%')}</div><div>${row('Cost to Brooklyn Delhi',usd(t.spend))}${row('Contribution per jar',usd(s.jarReturn))}${row('Extra jars needed',num(t.needed))}${row('Extra jars per store per week',num(t.lift,2),'total')}</div></div>
- <h3>Product development</h3><p>Roasted Garlic Achaar contains canola oil. To meet Graza’s olive oil specification for a packaged aioli, reformulate the achaar and mayo.</p><p class="fine">Estimated costs and AI concept image. No agreement with either brand. See the tasting study for sources.</p>
+ <h3>Product development</h3><p>Roasted Garlic Achaar contains canola oil. To meet Graza’s olive oil specification for a packaged aioli, reformulate the achaar and mayo.</p><p class="fine">This tasting is a proposal. Costs are estimates. Neither brand has agreed to participate.</p>
  <div class="ctas noprint"><button class="primary" data-action="print">Print / Save PDF</button></div>`
 }
 
@@ -515,7 +516,7 @@ function graza(){
  ${row('Weekly bags per store to sell out',num(c.bags/(s.doors*6),1),'total')}
  <p>Check the required pace against Graza’s existing flavors before booking. Match trial stores with similar stores at the same prices. Track total chip and jar sales in both groups.</p>
  <p>Allow for lost sales of other flavors. Expand only if both brands earn more after launch costs.</p>
- <a class="link" href="#graza">Compare an in-store tasting →</a></div><figure><img class="wide" src="/brooklyn-delhi-assets/assets/graza.jpg" alt="Proposed 5.5 oz roasted garlic achaar chip bag"><figcaption>AI-generated packaging concept</figcaption></figure></div>`;
+ <a class="link" href="#graza">Compare an in-store tasting →</a></div><figure><img class="wide" src="/brooklyn-delhi-assets/assets/graza.jpg" alt="Proposed 5.5 oz roasted garlic achaar chip bag"><figcaption>${conceptCaption}</figcaption></figure></div>`;
 }
 
 function chipButton(price){return `<button data-set="chipPrice" data-val="${price}" class="selectprice" aria-pressed="${s.chipPrice===price}">${s.chipPrice===price?icon('check'):''} ${usd(price)}</button>`;}
@@ -527,7 +528,7 @@ const evidence=()=>`<div class="marketdata">
 <div><strong>+23%</strong><p>Avocado oil mayo sales growth in 2025. Overall mayo sales fell 1%.</p><small>${link('oil','SPINS via FoodNavigator')} · Mar 11, 2026</small></div></div>`;
 const origin=()=>`<div class="origin"><img src="/brooklyn-delhi-assets/assets/reference.png" alt="Original Brooklyn Delhi Roasted Garlic Achaar jar"><div><h3>Roasted Garlic Achaar</h3><p>Brooklyn Delhi lists garlic, lemon juice, canola oil, spices including chili and turmeric, salt, jaggery and distilled vinegar. Both mayo options retain the achaar’s canola oil.</p><small>${link('product','Label and original image © Brooklyn Delhi')}</small></div></div>`;
 sections.market=()=>`${head('Retail prices and demand','Use comparable products to set an 8 oz test price.')}${testLink()}
-<div class="two market"><div><img class="wide" src="/brooklyn-delhi-assets/assets/toast.jpg" alt="Concept photography of tomato toast and the proposed jar"><small>Tomato toast · AI serving concept</small></div>
+<div class="two market"><div><img class="wide" src="/brooklyn-delhi-assets/assets/toast.jpg" alt="Tomato toast beside the proposed jar of achaar aioli"><small>${conceptCaption}</small></div>
 <div><h2>Recipe and use</h2><p>Brooklyn Delhi’s ${link('toast','tomato toast')} combines achaar and mayo. The proposed spread uses those two ingredients. Brooklyn Delhi’s ${link('recipe','aioli recipe')} also adds olive oil and lemon.</p>
 ${evidence()}<p>These are category trends. The deli test measures demand for this spread.</p>
 <h3>Retail test</h3><p>Compare sunflower and avocado oil bases in a blind tasting. Reveal the price, then track purchases, repeat sales and jars sold per store per week against similar stores.</p>
@@ -632,8 +633,8 @@ ${note(`A <b>${usd(m.gmPrice(.45))}</b> shelf price supports a 45% gross margin 
 <p class="fine">Assumes all jars sell. Excludes storage, fulfillment, returns, commissions, overhead and taxes.</p></div></div>${channelCheck()}`;
 function sources(){Object.assign(urls,retailPlan.sources);
  const chipRefs=`<h3>Graza olive oil chips</h3><p>${catalog()} Confirm local availability with ${link('wholesale','UNFI')}. Online prices come from ${link('chipsSM','Sprouts')}, ${link('chipsFM','The Fresh Market')} and ${link('chipsT','Target')}.</p><p>${link('snacks','Circana via Conagra, p. 12')} covers chili-lime snacks. Costs, rates and store counts are estimates. Cash recovery assumes prompt payment and no proceeds from unsold bags. Neither brand has agreed to terms.</p>`;
- if(tab==='chips'||tab==='graza')return `<h2 id="dialogtitle">Sources &amp; assumptions</h2>${chipRefs}<h3>Recipe and tasting</h3><p>${link('chaat','Potato chip chaat')}, ${link('recipe','roasted garlic aioli')} and ${link('oilchips','Graza’s chips')} informed this concept. Tasting costs and sales targets are estimates. Film and packaging are AI concepts.</p>`;
- return `<h2 id="dialogtitle">Sources &amp; assumptions</h2><p>Alex Buckner’s independent proposal. Brooklyn Delhi has not endorsed it. Graza terms and costs are illustrative. The spread, chip packaging, recipe images and film are AI concepts. The 9 oz achaar below is Brooklyn Delhi’s existing product.</p>
+ if(tab==='chips'||tab==='graza')return `<h2 id="dialogtitle">Sources &amp; assumptions</h2>${chipRefs}<h3>Recipe and tasting</h3><p>${link('chaat','Potato chip chaat')}, ${link('recipe','roasted garlic aioli')} and ${link('oilchips','Graza’s chips')} informed this concept. Tasting costs and sales targets are estimates. The chips are a concept product only.</p>`;
+ return `<h2 id="dialogtitle">Sources &amp; assumptions</h2><p>The aioli and chips are concept products only. Brooklyn Delhi already sells the 9 oz achaar. I developed this proposal independently. Neither brand has agreed to the terms shown.</p>
 ${origin()}<p>Brooklyn Delhi’s ${link('recipe','aioli recipe')} and ${link('toast','tomato toast')} inspired the spread. Initial costs assume 20% achaar by weight.</p>
 ${evidence()}<p>PRESENCE reports SPINS data from natural and conventional retail channels, powered in part by Circana. Category sales alone cannot establish demand for the spread.</p>
 <h3>Deli forecast</h3><p>${link('founder','Chitra Agrawal’s account')} of a tomato achaar sandwich inspired the ${link('counter','Greene Grape')} proposal. No retail agreement or sales history is assumed. Price test sets costs and terms. Sell-through adds incremental jar sales and counter support. Inventory and production assume the first lot arrives on February 6, 2027.</p><h3>8 oz purchase plan</h3><p>Costs, terms, volumes, yields, lots and dates are estimates. Links document plant capabilities and supplier listings for ${link("ark","Arkansas Glass")}, ${link("gold","Tecnocap lids")}, ${link("bok","Boklan")} (${link("bokPrice","FOB prices")}) and ${link("olu","OLU Pack")}. Freight estimates use ${link('ltl','Humble truck rates')} and ${link(lanes[s.plant].market,'Freightos sea routes')}. Confirm import costs, lids, headspace and final delivery. No quotes or partnerships are in place. This local model has no connection to Cin7, QuickBooks or suppliers. Reloading resets it.</p>
@@ -652,7 +653,7 @@ function chipBrief(){
  <div>${row('Setup cost',usd(s.launch,0))}${row('Cash to fund run',usd(c.outlay,0))}${row('Bags to recover cash',num(c.recover))}${row('Test stores',num(s.doors),'total')}</div></div>
  <h3>At full sell-through</h3><p>Brooklyn Delhi would earn ${usd(c.fee*s.bags,0)} in royalties. Graza would retain ${usd(c.profit,0)} (${pct(c.margin)}) after setup, before overhead, additional selling expenses and development.</p>
  <h3>Six-week test</h3><p>At ${num(s.chipPace,1)} bags per store per week, projected sales are ${num(c.sold)} bags. Brooklyn Delhi would earn ${usd(c.fee*c.sold,0)}. ${chipDecision(c)}</p>
- <p class="fine">Illustrative terms and costs. AI packaging concept. No agreement with either brand. <a href="https://alexbuckner.com/brooklyn-delhi#chip-retail">UNFI and retail sources</a>.</p>
+ <p class="fine">${conceptCaption} Terms and costs are estimates. Neither brand has agreed to a partnership. <a href="https://alexbuckner.com/brooklyn-delhi#chip-retail">UNFI and retail sources</a>.</p>
  <div class="ctas noprint"><button class="primary" data-action="print">Print / Save PDF</button></div>`;
 }
 function brief(){
@@ -665,7 +666,7 @@ return `<div class="eyebrow">Alex Buckner &nbsp; / &nbsp; Independent proposal</
 <h3>Glass and delivery</h3><p>${stockNote()} ${briefRoute()} ${m.glass.entry?`The order includes ${usd(m.glass.entry.freight)} transport and handling, ${usd(m.glass.entry.broker)} brokerage and bond, ${usd(m.glass.entry.duty)} duty and ${usd(m.glass.entry.mpf+m.glass.entry.hmf)} U.S. fees. Verify quotes and classification.`:''} ${m.delay?'The current plan misses the requested slot by '+m.delay+' days. Expedite '+m.critical.toLowerCase()+' or rebook.':'The current plan fits the proposed production date.'}</p>
 <p>${hurdle()}</p>
 <div class="briefgrid"><div>${row('New material orders',usd(m.cash))}${row('Run cost',usd(m.batch))}${row('Net revenue / jar',usd(m.net))}${row('Landed / filled jar',usd(m.unit))}${row('Gross margin',pct(m.margin),'total')}</div><div>${row('Proposed run',date(m.start))}${row('Warehouse ETA',date(m.eta))}${row('Jars received',num(m.received))}${row('Weekly demand',num(m.weekly,1))}${row('Weeks of cover',num(m.cover,1),'total')}</div></div>
-<h3>Production &amp; inventory</h3><p>Plan ${num(m.mix,2)} kg of blend for ${num(m.fill)} fills. Allow ${num(m.fill-m.target)} rejected jars. Confirm ${m.critical.toLowerCase()} by ${date(m.start-2)}.</p><p>${s.short?`Investigate the ${num(6*s.short)}-jar receiving shortage. `:''}${reText()}</p><p class="fine">2027 simulation based on Brooklyn Delhi’s public recipe. Verify quotes, process and co-packer availability.</p>
+<h3>Production &amp; inventory</h3><p>Plan ${num(m.mix,2)} kg of ingredients for ${num(m.fill)} fills. Allow ${num(m.fill-m.target)} rejected jars. Confirm ${m.critical.toLowerCase()} by ${date(m.start-2)}.</p><p>${s.short?`Investigate the ${num(6*s.short)}-jar receiving shortage. `:''}${reText()}</p><p class="fine">${conceptCaption} The simulation uses Brooklyn Delhi’s public recipe and a proposed 2027 schedule. Verify quotes, process and co-packer availability.</p>
 <div class="ctas noprint"><button class="primary" data-action="print">Print / Save PDF</button><button data-action="csv">${icon('download')} Purchase CSV</button><a download="Alex_Buckner_Glass_Pilot.xlsx" class="link" href="/brooklyn-delhi-assets/assets/glass-pilot.xlsx?v=units1">Base case · Excel</a></div>`;}
 
 
